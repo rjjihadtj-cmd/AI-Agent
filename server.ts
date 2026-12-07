@@ -14,26 +14,41 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-// Shared server-side Gemini clients (never exposed to the browser)
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+function getServerGeminiKey(): string {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    process.env.API_KEY,
+  ];
+  for (const raw of candidates) {
+    const val = raw?.trim();
+    if (val && val !== 'MY_GEMINI_API_KEY') return val;
+  }
+  return '';
+}
 
-// Dedicated v1beta client required for Live API (BidiGenerateContent)
-const liveAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
+function getAiClient(): GoogleGenAI {
+  return new GoogleGenAI({
+    apiKey: getServerGeminiKey(),
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
     },
-  },
-});
+  });
+}
+
+function getLiveAiClient(): GoogleGenAI {
+  return new GoogleGenAI({
+    apiKey: getServerGeminiKey(),
+    apiVersion: 'v1beta',
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
 
 const ALLOWED_MODELS = new Set([
   'gemini-2.5-flash',
@@ -339,8 +354,7 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
 ];
 
 function hasConfiguredApiKey(): boolean {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  return Boolean(key && key !== 'MY_GEMINI_API_KEY');
+  return Boolean(getServerGeminiKey());
 }
 
 function formatGeminiError(err: unknown): { status: number; message: string } {
@@ -524,8 +538,10 @@ async function startServer() {
       }
     });
 
+    const serverAi = getAiClient();
+
     async function runGenerate(modelName: string) {
-      const apiPromise = ai.models.generateContent({
+      const apiPromise = serverAi.models.generateContent({
         model: modelName,
         contents: validatedContents,
         config: {
@@ -640,11 +656,11 @@ async function startServer() {
     const contextParam = reqUrl.searchParams.get('ctx');
     const systemInstruction = buildSystemInstruction(contextParam);
 
-    let activeSession: Awaited<ReturnType<typeof liveAi.live.connect>> | null = null;
+    let activeSession: Awaited<ReturnType<ReturnType<typeof getLiveAiClient>['live']['connect']>> | null = null;
     let isClosing = false;
     const pendingClientMessages: string[] = [];
 
-    const sessionPromise = liveAi.live.connect({
+    const sessionPromise = getLiveAiClient().live.connect({
       model: 'gemini-4-live',
       config: {
         responseModalities: [Modality.AUDIO],
