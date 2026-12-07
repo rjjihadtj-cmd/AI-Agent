@@ -1,0 +1,6 @@
+{
+  "name": "AETHER — Holographic AI Personal Assistant",
+  "description": "Futuristic single-file holographic AI personal assistant with audio-reactive full-body core, bilingual Bengali & English voice control, and Gemini function calling for mobile actions.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

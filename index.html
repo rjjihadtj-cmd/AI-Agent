@@ -1,0 +1,3406 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AETHER — Holographic AI Personal Assistant</title>
+  <meta name="description" content="Zero-tap hands-free AI personal assistant by RJ JIHAD with full-body animated anime companion, real-time lip-sync, Bangla & English voice control, camera vision, and AndroidBridge integration." />
+  <meta property="og:title" content="AETHER — Holographic AI Personal Assistant" />
+  <meta property="og:description" content="Zero-tap hands-free AI companion with real-time lip-sync, Bangla & English sweet voice, camera vision, and Android APK phone control." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#060913" />
+
+  <script>
+    (() => {
+      try {
+        document.documentElement.classList.add('dark');
+        const saved = JSON.parse(localStorage.getItem('aether_settings_v3') || '{}');
+        document.documentElement.setAttribute('data-outfit', saved.outfitTheme || 'cyan');
+      } catch {
+        document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-outfit', 'cyan');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'Noto Sans Bengali', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Noto Sans Bengali', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#060913',
+            abyss: '#0f172a',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root,
+    html,
+    html.dark {
+      --bg-canvas: #060913;
+      --bg-elevated: #0f172a;
+      --text-primary: #f8fafc;
+      --surface-glass: rgba(15, 23, 42, 0.62);
+      --surface-glass-strong: rgba(10, 15, 30, 0.90);
+      --surface-blur: 22px;
+      --accent-primary: #7dd3fc;
+      --accent-secondary: #fbcfe8;
+      --accent-tertiary: #ddd6fe;
+      --accent-glow: rgba(125, 211, 252, 0.34);
+      --accent-glow-2: rgba(251, 207, 232, 0.28);
+      --border-hairline: rgba(186, 230, 253, 0.20);
+      --border-hover: rgba(186, 230, 253, 0.46);
+      --grid-line: rgba(186, 230, 253, 0.036);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-outfit="pastel"] {
+      --accent-primary: #bae6fd;
+      --accent-secondary: #fbcfe8;
+      --accent-glow: rgba(186, 230, 253, 0.34);
+      --accent-glow-2: rgba(251, 207, 232, 0.30);
+      --border-hairline: rgba(221, 214, 254, 0.22);
+      --border-hover: rgba(251, 207, 232, 0.48);
+    }
+
+    html[data-outfit="sakura"] {
+      --accent-primary: #f9a8d4;
+      --accent-secondary: #fecdd3;
+      --accent-glow: rgba(249, 168, 212, 0.36);
+      --accent-glow-2: rgba(186, 230, 253, 0.24);
+      --border-hairline: rgba(249, 168, 212, 0.24);
+      --border-hover: rgba(249, 168, 212, 0.50);
+    }
+
+    html[data-outfit="violet"] {
+      --accent-primary: #c4b5fd;
+      --accent-secondary: #bae6fd;
+      --accent-glow: rgba(196, 181, 253, 0.36);
+      --accent-glow-2: rgba(186, 230, 253, 0.26);
+      --border-hairline: rgba(196, 181, 253, 0.24);
+      --border-hover: rgba(196, 181, 253, 0.50);
+    }
+
+    html[data-outfit="emerald"] {
+      --accent-primary: #6ee7b7;
+      --accent-secondary: #a5f3fc;
+      --accent-glow: rgba(110, 231, 183, 0.34);
+      --accent-glow-2: rgba(165, 243, 252, 0.26);
+      --border-hairline: rgba(110, 231, 183, 0.24);
+      --border-hover: rgba(110, 231, 183, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #060913 !important;
+      color: #f8fafc !important;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .cyber-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(34, 211, 238, 0.13) 0%, rgba(244, 114, 182, 0.08) 34%, rgba(15, 23, 42, 0.94) 68%, #060913 100%),
+        linear-gradient(165deg, #060913 0%, #0b1224 55%, #0f172a 100%);
+    }
+
+    .cyber-grid-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.95) 25%, rgba(0, 0, 0, 0.2) 85%);
+      animation: grid-drift 32s linear infinite;
+    }
+
+    @keyframes grid-drift {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 46px 46px, 46px 46px; }
+    }
+
+    #bokehCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .night-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: rgba(3, 5, 12, 0.44);
+      opacity: 0;
+      transition: opacity 450ms ease;
+    }
+    html[data-night="true"] .night-veil {
+      opacity: 1;
+    }
+
+    .glass-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(var(--surface-blur));
+      -webkit-backdrop-filter: blur(var(--surface-blur));
+      border: 1px solid var(--border-hairline);
+      box-shadow:
+        0 14px 36px -12px rgba(2, 6, 23, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 200ms var(--ease-out-expo), transform 200ms var(--ease-out-expo);
+    }
+
+    .glass-panel:hover {
+      border-color: var(--border-hover);
+    }
+
+    .glass-modal {
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.88),
+        0 0 36px -10px var(--accent-glow);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    .hud-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-primary);
+    }
+
+    /* Voice Orb animations */
+    .voice-orb {
+      position: relative;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      box-shadow: 0 0 28px -4px var(--accent-glow), 0 0 16px -4px var(--accent-glow-2);
+      transition: transform 180ms var(--ease-out-expo), box-shadow 220ms ease;
+    }
+    .voice-orb:active {
+      transform: scale(0.93);
+    }
+    .voice-orb::before,
+    .voice-orb::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-primary);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+    .voice-orb[data-state="listening"]::before {
+      opacity: 1;
+      animation: orb-pulse 1.5s var(--ease-out-expo) infinite;
+    }
+    .voice-orb[data-state="listening"]::after {
+      opacity: 1;
+      border-color: var(--accent-secondary);
+      animation: orb-pulse 1.5s var(--ease-out-expo) 0.55s infinite;
+    }
+    .voice-orb[data-state="thinking"]::before {
+      opacity: 1;
+      border-color: var(--accent-secondary);
+      border-style: dashed;
+      animation: orb-spin 2.2s linear infinite;
+    }
+    .voice-orb[data-state="speaking"]::before,
+    .voice-orb[data-state="gesturing"]::before {
+      opacity: 1;
+      animation: orb-speak 0.75s ease-in-out infinite alternate;
+    }
+    .voice-orb[data-state="gesturing"]::after {
+      opacity: 0.75;
+      border-color: var(--accent-secondary);
+      animation: orb-pulse 1.3s var(--ease-out-expo) infinite;
+    }
+
+    @keyframes orb-pulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+    @keyframes orb-spin {
+      from { transform: rotate(0deg) scale(1.06); }
+      to { transform: rotate(360deg) scale(1.06); }
+    }
+    @keyframes orb-speak {
+      0% { transform: scale(0.98); opacity: 0.45; }
+      100% { transform: scale(1.22); opacity: 0.92; }
+    }
+
+    @keyframes scan-line {
+      0% { transform: translateY(0%); opacity: 0.85; }
+      50% { opacity: 1; }
+      100% { transform: translateY(280px); opacity: 0.85; }
+    }
+    .scan-laser {
+      animation: scan-line 2.4s ease-in-out infinite alternate;
+    }
+
+    input[type="range"].cyber-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+    }
+    input[type="range"].cyber-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .avatar-aura {
+      filter: drop-shadow(0 0 28px var(--accent-glow));
+    }
+
+    .subtitle-line {
+      transition: opacity 380ms ease, transform 380ms var(--ease-out-expo);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cyber-grid-lines,
+      .voice-orb::before,
+      .voice-orb::after,
+      .scan-laser {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#060913] text-slate-100 antialiased selection:bg-sky-400/30 selection:text-white">
+  <div class="cyber-backdrop" aria-hidden="true"></div>
+  <div class="cyber-grid-lines" aria-hidden="true"></div>
+  <canvas id="bokehCanvas" aria-hidden="true"></canvas>
+  <div class="night-veil" aria-hidden="true"></div>
+
+  <!-- TOP 100vh CLEAN HERO STAGE -->
+  <main class="relative z-10 min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6 max-w-6xl mx-auto">
+    <!-- Minimal Corner Controls (Zero Clutter) -->
+    <div class="w-full flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display text-sm sm:text-base font-semibold tracking-widest text-slate-100">AETHER</span>
+        <span id="nightModeBadge" class="hidden items-center text-[11px] font-mono text-indigo-300">Night</span>
+        <div id="stageTimersRow" class="hidden flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <button id="btnCornerSettings" type="button" title="Settings" aria-label="Settings" class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full glass-panel text-slate-200 hover:text-white transition">
+        <i data-lucide="settings" class="w-4 h-4 text-sky-300"></i>
+      </button>
+    </div>
+
+    <!-- CENTERPIECE: Full-Body Animated Cute Anime AI Girl -->
+    <div class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
+      <div id="avatarBackGlow" class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl opacity-35 pointer-events-none transition-all duration-300" style="background: radial-gradient(circle, var(--accent-primary) 0%, var(--accent-secondary) 55%, transparent 78%);"></div>
+
+      <svg id="animeAvatarSvg" viewBox="0 0 420 620" class="h-[58dvh] sm:h-[62dvh] max-h-[540px] w-auto select-none cursor-pointer avatar-aura" role="img" aria-label="AETHER Full-Body Anime AI Companion">
+        <defs>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff4ec" />
+            <stop offset="68%" stop-color="#ffe1cf" />
+            <stop offset="100%" stop-color="#f7c8b2" />
+          </linearGradient>
+          <linearGradient id="skinShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f3bba3" />
+            <stop offset="100%" stop-color="#e5a187" />
+          </linearGradient>
+          <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.62" />
+            <stop offset="65%" stop-color="#ff7aa8" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#ff7aa8" stop-opacity="0" />
+          </radialGradient>
+
+          <linearGradient id="hairMainGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#171b42" />
+            <stop offset="55%" stop-color="#262c68" />
+            <stop offset="88%" stop-color="#353f8a" />
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.92" />
+          </linearGradient>
+          <linearGradient id="hairBackGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e1230" />
+            <stop offset="65%" stop-color="#1b2152" />
+            <stop offset="100%" stop-color="#29357c" />
+          </linearGradient>
+          <linearGradient id="hairCrownSheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.1" />
+            <stop offset="45%" stop-color="#a5f3fc" stop-opacity="0.58" />
+            <stop offset="100%" stop-color="#f472b6" stop-opacity="0.15" />
+          </linearGradient>
+
+          <linearGradient id="irisGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e2954" />
+            <stop offset="48%" stop-color="#0891b2" />
+            <stop offset="88%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a5f3fc" />
+          </linearGradient>
+
+          <linearGradient id="jacketGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="55%" stop-color="#0f172a" />
+            <stop offset="100%" stop-color="#090f22" />
+          </linearGradient>
+          <linearGradient id="topInnerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#cbd5e1" />
+          </linearGradient>
+          <linearGradient id="skirtGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b" />
+            <stop offset="70%" stop-color="#172554" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </linearGradient>
+          <linearGradient id="neonTrimGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop id="svgAccentStop1" offset="0%" stop-color="#7dd3fc" />
+            <stop id="svgAccentStop2" offset="100%" stop-color="#fbcfe8" />
+          </linearGradient>
+          <linearGradient id="stockingGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#090d1a" />
+          </linearGradient>
+          <radialGradient id="floorRingGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.38" />
+            <stop offset="65%" stop-color="#f472b6" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Holographic Floor Ring -->
+        <g id="svgFloorRing" transform="translate(210, 578)">
+          <ellipse cx="0" cy="0" rx="135" ry="26" fill="url(#floorRingGrad)" />
+          <ellipse id="svgRingOuter" cx="0" cy="0" rx="124" ry="21" fill="none" stroke="url(#neonTrimGrad)" stroke-width="2" stroke-dasharray="14 8" opacity="0.82" />
+          <ellipse id="svgRingInner" cx="0" cy="0" rx="88" ry="13" fill="none" stroke="#a5f3fc" stroke-width="1.2" opacity="0.65" />
+        </g>
+
+        <!-- Back Hair Curtain -->
+        <g id="svgHairBackMid" style="transform-origin: 210px 150px;">
+          <path d="M132,148 C115,245 104,335 112,418 C135,405 154,412 172,424 C194,415 226,415 248,424 C266,412 285,405 308,418 C316,335 305,245 288,148 Z" fill="url(#hairBackGrad)" />
+        </g>
+        <g id="svgHairBackL" style="transform-origin: 155px 145px;">
+          <path d="M150,145 C112,192 92,282 96,388 C108,376 118,392 126,410 C138,348 150,262 162,175 Z" fill="url(#hairMainGrad)" />
+          <path d="M104,340 C102,366 106,386 116,396" fill="none" stroke="url(#neonTrimGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.78" />
+        </g>
+        <g id="svgHairBackR" style="transform-origin: 265px 145px;">
+          <path d="M270,145 C308,192 328,282 324,388 C312,376 302,392 294,410 C282,348 270,262 258,175 Z" fill="url(#hairMainGrad)" />
+          <path d="M316,340 C318,366 314,386 304,396" fill="none" stroke="url(#neonTrimGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.78" />
+        </g>
+
+        <!-- Flowing Outfit Ribbons -->
+        <g id="svgRibbonL" style="transform-origin: 185px 258px;">
+          <path d="M188,258 C170,295 162,332 168,364 L182,354 C180,326 186,295 196,264 Z" fill="url(#neonTrimGrad)" opacity="0.9" />
+        </g>
+        <g id="svgRibbonR" style="transform-origin: 235px 258px;">
+          <path d="M232,258 C250,295 258,332 252,364 L238,354 C240,326 234,295 224,264 Z" fill="url(#neonTrimGrad)" opacity="0.9" />
+        </g>
+
+        <!-- FULL BODY GROUP -->
+        <g id="svgBodyGroup" style="transform-origin: 210px 450px;">
+          <g id="svgLegs">
+            <path d="M174,382 L166,445 L196,445 L198,382 Z" fill="url(#skinGrad)" />
+            <path d="M166,440 L163,538 L192,538 L196,440 Z" fill="url(#stockingGrad)" />
+            <path d="M166,442 L196,442" stroke="url(#neonTrimGrad)" stroke-width="3" />
+            <path d="M222,382 L224,445 L254,445 L246,382 Z" fill="url(#skinGrad)" />
+            <path d="M224,440 L228,538 L257,538 L254,440 Z" fill="url(#stockingGrad)" />
+            <path d="M224,442 L254,442" stroke="url(#neonTrimGrad)" stroke-width="3" />
+            <path d="M160,528 L195,528 L198,574 C188,580 164,580 154,574 Z" fill="#0b1120" stroke="#334155" stroke-width="1.5" />
+            <path d="M156,568 L197,568" stroke="url(#neonTrimGrad)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M225,528 L260,528 L266,574 C256,580 232,580 222,574 Z" fill="#0b1120" stroke="#334155" stroke-width="1.5" />
+            <path d="M223,568 L264,568" stroke="url(#neonTrimGrad)" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <g id="svgSkirt">
+            <path d="M170,322 L250,322 L272,392 C240,400 180,400 148,392 Z" fill="url(#skirtGrad)" stroke="#334155" stroke-width="1.2" />
+            <path d="M184,324 L174,394 M200,324 L196,396 M220,324 L224,396 M236,324 L246,394" stroke="#0b1120" stroke-width="1.8" opacity="0.65" />
+            <path d="M151,386 C182,394 238,394 269,386" fill="none" stroke="url(#neonTrimGrad)" stroke-width="2.6" stroke-linecap="round" />
+            <rect x="171" y="317" width="78" height="10" rx="4" fill="#0b1120" stroke="url(#neonTrimGrad)" stroke-width="1.4" />
+            <circle cx="210" cy="322" r="3.5" fill="#7dd3fc" />
+          </g>
+
+          <g id="svgArmL" style="transform-origin: 164px 248px;">
+            <path d="M168,242 C146,268 138,308 143,344 L158,344 C156,312 162,282 176,258 Z" fill="url(#jacketGrad)" stroke="#334155" stroke-width="1.2" />
+            <path d="M142,338 L159,338" stroke="url(#neonTrimGrad)" stroke-width="2.4" />
+            <path d="M145,345 C143,360 148,370 154,370 C159,370 161,358 158,345 Z" fill="url(#skinGrad)" />
+          </g>
+
+          <g id="svgArmR" style="transform-origin: 256px 248px;">
+            <path d="M252,242 C274,268 282,308 277,344 L262,344 C264,312 258,282 244,258 Z" fill="url(#jacketGrad)" stroke="#334155" stroke-width="1.2" />
+            <path d="M261,338 L278,338" stroke="url(#neonTrimGrad)" stroke-width="2.4" />
+            <path d="M275,345 C277,360 272,370 266,370 C261,370 259,358 262,345 Z" fill="url(#skinGrad)" />
+          </g>
+
+          <g id="svgTorso">
+            <path d="M178,236 L242,236 L245,320 L175,320 Z" fill="url(#topInnerGrad)" />
+            <path d="M192,236 L210,255 L228,236" fill="none" stroke="url(#neonTrimGrad)" stroke-width="2.2" />
+            <polygon points="210,256 218,266 210,276 202,266" fill="url(#neonTrimGrad)" />
+            <path d="M168,240 C176,232 190,232 194,242 L190,308 L168,302 Z" fill="url(#jacketGrad)" stroke="#334155" stroke-width="1.2" />
+            <path d="M252,240 C244,232 230,232 226,242 L230,308 L252,302 Z" fill="url(#jacketGrad)" stroke="#334155" stroke-width="1.2" />
+            <path d="M191,246 L188,305 M229,246 L232,305" stroke="url(#neonTrimGrad)" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <path d="M199,205 L221,205 L224,239 C215,244 205,244 196,239 Z" fill="url(#skinGrad)" />
+          <path d="M199,208 C206,220 214,220 221,208 L221,218 C214,226 206,226 199,218 Z" fill="url(#skinShade)" opacity="0.55" />
+          <rect x="197" y="220" width="26" height="5" rx="2.5" fill="#0f172a" stroke="url(#neonTrimGrad)" stroke-width="1.2" />
+
+          <!-- HEAD GROUP -->
+          <g id="svgHeadGroup" style="transform-origin: 210px 212px;">
+            <path d="M150,152 C143,152 142,168 150,174" fill="url(#skinGrad)" stroke="#eab79d" stroke-width="1.1" />
+            <path d="M270,152 C277,152 278,168 270,174" fill="url(#skinGrad)" stroke="#eab79d" stroke-width="1.1" />
+
+            <path d="M146,144 C146,96 274,96 274,144" fill="none" stroke="#334155" stroke-width="4" />
+            <rect x="139" y="140" width="11" height="30" rx="5" fill="#0f172a" stroke="url(#neonTrimGrad)" stroke-width="1.8" />
+            <rect x="270" y="140" width="11" height="30" rx="5" fill="#0f172a" stroke="url(#neonTrimGrad)" stroke-width="1.8" />
+
+            <path d="M144,145 C144,72 276,72 276,145 C276,162 268,180 262,188 L158,188 C152,180 144,162 144,145 Z" fill="url(#hairMainGrad)" />
+            <path d="M153,128 C153,106 267,106 267,128 C267,168 258,195 232,208 C220,214 200,214 188,208 C162,195 153,168 153,128 Z" fill="url(#skinGrad)" />
+
+            <ellipse cx="173" cy="173" rx="14" ry="8" fill="url(#blushGrad)" />
+            <ellipse cx="247" cy="173" rx="14" ry="8" fill="url(#blushGrad)" />
+            <path d="M209,165 C208,169 209,171 211,172" fill="none" stroke="#d99b82" stroke-width="1.4" stroke-linecap="round" />
+
+            <!-- Open Eyes -->
+            <g id="svgEyesOpen">
+              <g transform="translate(180, 152)">
+                <ellipse cx="0" cy="0" rx="15" ry="16" fill="#ffffff" />
+                <ellipse cx="1" cy="1" rx="11.5" ry="13.5" fill="url(#irisGrad)" />
+                <ellipse cx="1" cy="1" rx="5.5" ry="6.8" fill="#07122b" />
+                <circle cx="-3.5" cy="-4.5" r="4.2" fill="#ffffff" />
+                <circle cx="5" cy="5.5" r="2.1" fill="#e0f2fe" />
+                <path d="M-8,8 C-3,12 5,12 9,8" fill="none" stroke="#67e8f9" stroke-width="1.6" opacity="0.85" stroke-linecap="round" />
+                <path d="M-16,-4 C-11,-17 11,-17 16,-4" fill="none" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round" />
+                <path d="M-17,-6 L-20,-10" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M-10,14 C-4,16 4,16 10,14" fill="none" stroke="#334155" stroke-width="1" opacity="0.55" />
+              </g>
+              <g transform="translate(240, 152)">
+                <ellipse cx="0" cy="0" rx="15" ry="16" fill="#ffffff" />
+                <ellipse cx="-1" cy="1" rx="11.5" ry="13.5" fill="url(#irisGrad)" />
+                <ellipse cx="-1" cy="1" rx="5.5" ry="6.8" fill="#07122b" />
+                <circle cx="-5.5" cy="-4.5" r="4.2" fill="#ffffff" />
+                <circle cx="3" cy="5.5" r="2.1" fill="#e0f2fe" />
+                <path d="M-9,8 C-5,12 3,12 8,8" fill="none" stroke="#67e8f9" stroke-width="1.6" opacity="0.85" stroke-linecap="round" />
+                <path d="M-16,-4 C-11,-17 11,-17 16,-4" fill="none" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round" />
+                <path d="M17,-6 L20,-10" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M-10,14 C-4,16 4,16 10,14" fill="none" stroke="#334155" stroke-width="1" opacity="0.55" />
+              </g>
+            </g>
+
+            <!-- Blinking Eyes -->
+            <g id="svgEyesBlink" style="display: none;">
+              <path d="M165,153 C174,160 186,160 195,153" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+              <path d="M225,153 C234,160 246,160 255,153" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <!-- Happy Curved Eyes -->
+            <g id="svgEyesHappy" style="display: none;">
+              <path d="M165,155 C174,142 186,142 195,155" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M225,155 C234,142 246,142 255,155" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Eyebrows -->
+            <g id="svgBrows">
+              <path d="M167,131 C174,127 186,127 193,131" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M227,131 C234,127 246,127 253,131" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" />
+            </g>
+
+            <!-- 4-SHAPE TRUE LIP-SYNC MOUTH SYSTEM -->
+            <g id="svgMouthGroup" transform="translate(210, 189)">
+              <g id="svgMouthClosed">
+                <path d="M-8,-1 C-3,3.5 3,3.5 8,-1" fill="none" stroke="#9f3e56" stroke-width="2.1" stroke-linecap="round" />
+                <path d="M-3,3.2 C-1,4.2 1,4.2 3,3.2" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.55" stroke-linecap="round" />
+              </g>
+              <g id="svgMouthO" style="display: none;">
+                <ellipse cx="0" cy="1" rx="4.5" ry="4.5" fill="#7a2039" stroke="#9f3e56" stroke-width="1.4" />
+                <ellipse cx="0" cy="2.8" rx="2.6" ry="1.6" fill="#fb7185" />
+              </g>
+              <g id="svgMouthA" style="display: none;">
+                <path d="M-8,-2 C-4,-3 4,-3 8,-2 C8,6 4,9 0,9 C-4,9 -8,6 -8,-2 Z" fill="#7a2039" stroke="#9f3e56" stroke-width="1.3" />
+                <path d="M-6,-1.5 L6,-1.5 L5,1 C2,1.5 -2,1.5 -5,1 Z" fill="#fff8f6" />
+                <ellipse cx="0" cy="5.5" rx="4.5" ry="2.4" fill="#fb7185" />
+              </g>
+              <g id="svgMouthE" style="display: none;">
+                <path d="M-9,-1.5 C-3,-2.5 3,-2.5 9,-1.5 C8,4.2 4,5.5 0,5.5 C-4,5.5 -8,4.2 -9,-1.5 Z" fill="#7a2039" stroke="#9f3e56" stroke-width="1.3" />
+                <path d="M-7,-1 L7,-1 L6,1.2 C2,1.6 -2,1.6 -6,1.2 Z" fill="#fff8f6" />
+                <ellipse cx="0" cy="3.5" rx="4.5" ry="1.5" fill="#fb7185" />
+              </g>
+            </g>
+
+            <!-- Front Bangs & Flowing Side Locks -->
+            <g id="svgBangsL" style="transform-origin: 185px 96px;">
+              <path d="M150,122 C142,148 140,185 147,225 C154,205 159,174 162,142 C166,130 174,122 184,118 C178,136 176,146 180,153 C186,142 192,126 198,116 C198,132 200,144 205,149 C208,136 210,122 212,110 C192,94 162,102 150,122 Z" fill="url(#hairMainGrad)" />
+            </g>
+            <g id="svgBangsR" style="transform-origin: 235px 96px;">
+              <path d="M270,122 C278,148 280,185 273,225 C266,205 261,174 258,142 C254,130 246,122 236,118 C242,136 244,146 240,153 C234,142 228,126 222,116 C222,132 220,144 215,149 C212,136 210,122 208,110 C228,94 258,102 270,122 Z" fill="url(#hairMainGrad)" />
+            </g>
+
+            <path d="M168,115 C192,102 228,102 252,115" fill="none" stroke="url(#hairCrownSheen)" stroke-width="5" stroke-linecap="round" opacity="0.72" />
+            <g id="svgAhoge" style="transform-origin: 210px 88px;">
+              <path d="M210,90 C205,72 218,62 228,68 C218,72 214,80 212,90 Z" fill="url(#hairMainGrad)" stroke="url(#neonTrimGrad)" stroke-width="0.8" />
+            </g>
+            <g id="svgHairpin" transform="translate(244, 118) rotate(18)">
+              <rect x="-8" y="-3" width="16" height="5" rx="2.5" fill="url(#neonTrimGrad)" />
+              <circle cx="6" cy="-0.5" r="2.2" fill="#ffffff" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- BOTTOM OF HERO: 1-Line Fading Subtitle + Floating Voice Control Pill -->
+    <div class="w-full flex flex-col items-center gap-3 shrink-0">
+      <!-- Subtle 1-Line Fading Subtitle -->
+      <p id="liveSubtitle" class="subtitle-line opacity-0 translate-y-1 max-w-xl w-full text-center text-xs sm:text-sm font-medium text-sky-100/95 truncate px-4 h-5 pointer-events-none"></p>
+
+      <!-- Sleek Floating Voice Control Pill -->
+      <div id="voiceControlPill" class="glass-panel rounded-full px-2.5 py-2 flex items-center gap-2 sm:gap-3 shadow-2xl">
+        <!-- 1. Auto-Listen Status Toggle -->
+        <button id="btnAutoListenPill" type="button" title="Toggle Zero-Tap Auto-Listen" class="flex min-h-[44px] items-center gap-2 rounded-full bg-slate-900/75 hover:bg-slate-800/80 border border-slate-700/70 px-3.5 py-2 text-xs font-medium text-slate-200 transition whitespace-nowrap shrink-0">
+          <span id="autoListenDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+          <span id="autoListenText">Auto Off</span>
+        </button>
+
+        <!-- 2. Glowing Mic Toggle Orb (Inline Crisp SVG — Never Blank) -->
+        <button id="btnVoiceOrb" type="button" data-state="idle" title="Tap to Speak / Interrupt" aria-label="Microphone Toggle" class="voice-orb flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-950">
+          <span id="orbIconWrap" class="flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- 3. Camera Vision Button -->
+        <button id="btnPillCamera" type="button" title="Camera Vision Scanner" aria-label="Camera Vision" class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-slate-900/75 hover:bg-sky-400/20 border border-slate-700/70 hover:border-sky-300/45 text-sky-300 transition shrink-0">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+        </button>
+
+        <!-- 4. Settings Icon -->
+        <button id="btnPillSettings" type="button" title="Settings" aria-label="Settings" class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-slate-900/75 hover:bg-pink-400/20 border border-slate-700/70 hover:border-pink-300/45 text-pink-300 transition shrink-0">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quiet Scroll-Down Cue to History Below Fold -->
+      <a href="#historySection" id="btnScrollHistory" class="flex items-center gap-1.5 text-xs text-slate-400 hover:text-sky-200 transition py-1">
+        <span>History & Tools</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+  </main>
+
+  <!-- BELOW THE FOLD: COLLAPSIBLE HISTORY & TOOLS SECTION -->
+  <section id="historySection" class="relative z-10 w-full max-w-5xl mx-auto px-4 pb-12 pt-4">
+    <div class="glass-panel rounded-3xl overflow-hidden">
+      <!-- Collapsible Section Header -->
+      <button id="btnToggleHistory" type="button" aria-expanded="true" class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-900/40 transition">
+        <div class="flex items-center gap-3">
+          <i data-lucide="history" class="w-5 h-5 text-sky-300"></i>
+          <div>
+            <h2 class="font-display text-base font-semibold text-white">History & Tools</h2>
+            <p class="text-xs text-slate-400">Text chat fallback, transcripts, action logs, notes, and phone shortcuts</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="historyChevronWrap" class="text-slate-300 transition-transform duration-200">
+            <i data-lucide="chevron-up" class="w-5 h-5"></i>
+          </span>
+        </div>
+      </button>
+
+      <!-- Collapsible Body -->
+      <div id="historyBody" class="border-t border-slate-800/80 p-4 sm:p-5 space-y-5">
+        <!-- Quick Text Input Fallback & Prompt Chips -->
+        <div class="space-y-2">
+          <form id="textPromptForm" class="flex items-center gap-2">
+            <input id="textPromptInput" type="text" autocomplete="off" placeholder="Type a command or message in বাংলা or English..." class="flex-1 min-w-0 min-h-[44px] rounded-2xl bg-slate-900/85 border border-slate-700/80 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-300" />
+            <button type="submit" class="min-h-[44px] px-4 rounded-2xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-xs font-semibold text-sky-100 flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+              <span>Send</span>
+            </button>
+          </form>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-quick-prompt="তোমাকে কে বানিয়েছে?" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-sky-400/15 border border-slate-800 hover:border-sky-300/40 px-2.5 py-1 text-[11px] text-sky-200 transition">তোমাকে কে বানিয়েছে?</button>
+            <button type="button" data-quick-prompt="Play lofi chill beats on YouTube" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-pink-400/15 border border-slate-800 hover:border-pink-300/40 px-2.5 py-1 text-[11px] text-pink-200 transition">Play on YouTube</button>
+            <button type="button" data-quick-prompt="Hello Aether, how are you?" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-violet-400/15 border border-slate-800 hover:border-violet-300/40 px-2.5 py-1 text-[11px] text-violet-200 transition">Hello Aether</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Conversation Transcripts -->
+          <div class="rounded-2xl bg-slate-950/65 border border-slate-800/80 p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-sky-300">Conversation Transcript</h3>
+              <button id="btnClearLog" type="button" class="text-xs text-slate-400 hover:text-rose-300 transition">Clear</button>
+            </div>
+            <div id="tabPanelChat" class="h-64 overflow-y-auto hud-scroll space-y-2.5 pr-1"></div>
+          </div>
+
+          <!-- Executed Action Logs -->
+          <div class="rounded-2xl bg-slate-950/65 border border-slate-800/80 p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-pink-300">Executed Action Logs</h3>
+              <span id="bridgeStatusLabel" class="text-[11px] font-mono text-slate-400">Web Mode</span>
+            </div>
+            <ul id="actionLogsList" class="h-64 overflow-y-auto hud-scroll space-y-1.5 text-xs text-slate-300 pr-1">
+              <li class="text-slate-500">No actions executed yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Saved Notes & Active Timers -->
+          <div class="rounded-2xl bg-slate-950/65 border border-slate-800/80 p-4 space-y-3">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-amber-300">Saved Notes & Timers</h3>
+            <form id="addNoteForm" class="flex gap-2">
+              <input id="noteInput" type="text" placeholder="Save a quick note..." class="flex-1 min-w-0 min-h-[40px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-pink-300" />
+              <button type="submit" class="min-h-[40px] rounded-xl bg-pink-400/20 hover:bg-pink-400/30 border border-pink-300/35 px-3.5 text-xs font-medium text-pink-100 transition">Save</button>
+            </form>
+            <ul id="notesList" class="space-y-1.5 text-xs max-h-32 overflow-y-auto hud-scroll"></ul>
+            <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-400">Active Timers</span>
+                <button id="btnQuickTimer5" type="button" class="text-[11px] font-mono text-amber-300 hover:text-amber-200">+ 5m Timer</button>
+              </div>
+              <div id="timersList" class="space-y-1.5 text-xs text-slate-400">No active timers.</div>
+            </div>
+          </div>
+
+          <!-- Manual Tool Shortcuts & Outfit Aura -->
+          <div class="rounded-2xl bg-slate-950/65 border border-slate-800/80 p-4 space-y-3">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-violet-300">Manual Tool Shortcuts</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              <button type="button" data-app="youtube" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-400/40 px-2 py-2 text-xs text-slate-200 transition">YouTube</button>
+              <button type="button" data-app="whatsapp" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 border border-slate-800 hover:border-emerald-400/40 px-2 py-2 text-xs text-slate-200 transition">WhatsApp</button>
+              <button type="button" data-app="facebook" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">Facebook</button>
+              <button type="button" data-app="telegram" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-400/40 px-2 py-2 text-xs text-slate-200 transition">Telegram</button>
+              <button type="button" data-app="instagram" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-pink-500/15 border border-slate-800 hover:border-pink-400/40 px-2 py-2 text-xs text-slate-200 transition">Instagram</button>
+              <button type="button" data-app="maps" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-slate-200 transition">Maps</button>
+              <button type="button" data-app="phone" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">Dialer</button>
+              <button type="button" data-app="calculator" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-violet-500/15 border border-slate-800 hover:border-violet-400/40 px-2 py-2 text-xs text-slate-200 transition">Calculator</button>
+              <button type="button" id="btnHistoryUpload" class="min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-pink-500/15 border border-slate-800 hover:border-pink-400/40 px-2 py-2 text-xs text-pink-200 transition">Image OCR</button>
+              <button type="button" data-routine="good_morning" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-amber-200 transition">Morning</button>
+              <button type="button" data-routine="focus_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-400/40 px-2 py-2 text-xs text-cyan-200 transition">Focus 25m</button>
+              <button type="button" data-routine="night_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-400/40 px-2 py-2 text-xs text-indigo-200 transition">Night</button>
+            </div>
+
+            <!-- Outfit & Aura -->
+            <div class="pt-2 border-t border-slate-800/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono text-slate-400">Aura Palette</span>
+                <span id="activeOutfitLabel" class="text-[11px] font-mono text-sky-300">CYBER CYAN</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-outfit-pick="pastel" class="outfit-btn min-h-[36px] rounded-lg text-[11px] font-medium bg-sky-300/15 text-pink-200 border border-pink-300/35 transition">Pastel</button>
+                <button type="button" data-outfit-pick="cyan" class="outfit-btn min-h-[36px] rounded-lg text-[11px] font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-400/45 transition">Cyan</button>
+                <button type="button" data-outfit-pick="sakura" class="outfit-btn min-h-[36px] rounded-lg text-[11px] font-medium bg-pink-500/15 text-pink-200 border border-pink-400/30 transition">Sakura</button>
+                <button type="button" data-outfit-pick="violet" class="outfit-btn min-h-[36px] rounded-lg text-[11px] font-medium bg-violet-500/15 text-violet-200 border border-violet-400/30 transition">Violet</button>
+                <button type="button" data-outfit-pick="emerald" class="outfit-btn min-h-[36px] rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 transition">Mint</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN-APP PICTURE-IN-PICTURE (PiP) MINI APP OVERLAY -->
+  <div id="pipAppOverlay" class="hidden fixed bottom-24 right-4 z-40 w-72 sm:w-80 rounded-2xl glass-modal p-4 space-y-2.5 text-slate-100">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="smartphone" class="w-4 h-4 text-sky-300 shrink-0"></i>
+        <span id="pipAppTitle" class="text-xs font-semibold truncate text-white">App Launcher</span>
+      </div>
+      <button id="btnClosePip" type="button" class="rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <p id="pipAppDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+    <div class="flex items-center gap-2">
+      <a id="pipAppLaunchLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 py-2 text-xs font-medium text-sky-100 transition">Open External</a>
+      <button id="btnPipDone" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-slate-300 transition">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL: FLOATING HOLOGRAPHIC YOUTUBE VIDEO PLAYER -->
+  <div id="youtubePlayerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="glass-modal w-full max-w-2xl rounded-3xl p-4 sm:p-5 space-y-3 text-slate-100 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95C1.96 8.9 1.96 12 1.96 12s0 3.1.46 4.81a2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95c.46-1.71.46-4.81.46-4.81s0-3.1-.46-4.81ZM9.95 15.05V8.95L15.27 12l-5.32 3.05Z"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="font-display text-sm sm:text-base font-semibold text-white truncate">Holographic YouTube Player</h2>
+            <p id="ytQueryLabel" class="text-[11px] font-mono text-sky-300 truncate">Ready</p>
+          </div>
+        </div>
+        <button id="btnCloseYoutube" type="button" aria-label="Close YouTube Player" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="ytSearchForm" class="flex items-center gap-2">
+        <input id="ytSearchInput" type="text" placeholder="Search song or video to play..." class="flex-1 min-w-0 min-h-[40px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+        <button type="submit" class="min-h-[40px] rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 px-3.5 text-xs font-medium text-rose-100 transition shrink-0">Play</button>
+      </form>
+
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-sky-300/30 aspect-video shadow-inner">
+        <iframe id="youtubePlayerIframe" title="AETHER YouTube Player" src="about:blank" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <span class="text-[11px] text-slate-400">Say <span class="text-sky-300 font-medium">“বন্ধ করো”</span> or “Close it” anytime to dismiss</span>
+        <div class="flex items-center gap-2">
+          <a id="ytOpenExternalBtn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 px-3 py-1.5 text-xs font-medium text-sky-100 transition">
+            Open in YouTube App
+          </a>
+          <button id="btnDismissYoutube" type="button" class="min-h-[38px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMERA VISION & IMAGE OCR ANALYZER -->
+  <div id="visionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
+    <div class="glass-modal w-full max-w-xl rounded-3xl p-4 sm:p-5 space-y-3.5 text-slate-100 max-h-[92dvh] overflow-y-auto hud-scroll">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="scan-eye" class="w-5 h-5 text-sky-300"></i>
+          <h2 class="font-display text-base font-semibold text-white">Camera Vision & Image OCR</h2>
+        </div>
+        <button id="btnCloseVision" type="button" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="visionTabCamera" class="min-h-[40px] rounded-lg py-1.5 text-xs font-medium bg-sky-400/25 text-sky-100 border border-sky-300/40 transition">
+          Live Camera
+        </button>
+        <button type="button" id="visionTabUpload" class="min-h-[40px] rounded-lg py-1.5 text-xs font-medium text-slate-400 hover:text-slate-100 border border-transparent transition">
+          Upload Photo / Screenshot
+        </button>
+      </div>
+
+      <div id="visionPaneCamera" class="space-y-3">
+        <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-sky-300/35 aspect-video flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-slate-400 bg-slate-950/90">
+            <i data-lucide="video" class="w-8 h-8 text-sky-400/70"></i>
+            <span>Starting camera scanner...</span>
+          </div>
+          <div class="pointer-events-none absolute inset-4 border border-sky-300/35 rounded-xl">
+            <div class="scan-laser w-full h-0.5 bg-gradient-to-r from-transparent via-sky-300 to-transparent shadow-[0_0_12px_#7dd3fc]"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnFlipCamera" type="button" class="min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-slate-200 flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-300"></i>
+            Flip Camera
+          </button>
+          <button id="btnCaptureAnalyze" type="button" class="min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-sky-300 to-pink-300 hover:opacity-95 px-4 py-2 text-xs font-semibold text-slate-950 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="aperture" class="w-4 h-4"></i>
+            Capture & Explain Aloud
+          </button>
+        </div>
+      </div>
+
+      <div id="visionPaneUpload" class="hidden space-y-3">
+        <label id="uploadDropzone" for="imageFileInput" class="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-pink-300/40 bg-slate-900/70 hover:bg-slate-900 p-6 cursor-pointer transition text-center">
+          <i data-lucide="upload-cloud" class="w-8 h-8 text-pink-300"></i>
+          <span class="text-xs font-medium text-slate-200">Tap to select or drop screenshot / photo</span>
+          <span class="text-[11px] text-slate-400">PNG, JPEG, WEBP — OCR, Translation & Solving</span>
+          <input id="imageFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </label>
+
+        <div id="uploadPreviewWrap" class="hidden space-y-2">
+          <div class="relative rounded-2xl overflow-hidden border border-pink-300/35 bg-slate-950 max-h-56 flex items-center justify-center">
+            <img id="uploadPreviewImg" alt="Selected preview" class="max-h-56 w-auto object-contain" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-vision-preset="Read all visible text accurately (OCR) and summarize concisely." class="vision-preset rounded-lg bg-slate-900 hover:bg-sky-500/20 border border-slate-700 px-2.5 py-1 text-[11px] text-sky-200">Read Text</button>
+            <button type="button" data-vision-preset="Translate all text in this image into natural Bengali." class="vision-preset rounded-lg bg-slate-900 hover:bg-pink-500/20 border border-slate-700 px-2.5 py-1 text-[11px] text-pink-200">Translate বাংলা</button>
+            <button type="button" data-vision-preset="Explain what this object or problem is clearly." class="vision-preset rounded-lg bg-slate-900 hover:bg-violet-500/20 border border-slate-700 px-2.5 py-1 text-[11px] text-violet-200">Explain</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1 border-t border-slate-800">
+        <input id="visionPromptInput" type="text" value="Describe what you see or read any visible text clearly." placeholder="What should Aether look for?" class="w-full min-h-[42px] rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-300" />
+        <button id="btnAnalyzeUploaded" type="button" class="hidden min-h-[44px] w-full rounded-xl bg-gradient-to-r from-pink-300 to-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition">
+          Analyze Selected Image
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
+    <div class="glass-modal w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-4 text-slate-100 max-h-[92dvh] overflow-y-auto hud-scroll">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-pink-300"></i>
+          <h2 class="font-display text-base font-semibold text-white">Voice & Companion Settings</h2>
+        </div>
+        <button id="btnCloseSettings" type="button" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="serverKeyBanner" class="rounded-xl bg-slate-900/85 border border-sky-300/25 px-3 py-2.5 text-xs flex items-center justify-between">
+        <span class="text-slate-300">Gemini Cloud Engine</span>
+        <span id="serverKeyState" class="font-mono text-sky-300">Checking...</span>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="settingEngine" class="block text-slate-300 mb-1 font-medium">Conversation Engine</label>
+          <select id="settingEngine" class="w-full min-h-[42px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-300">
+            <option value="auto">Zero-Tap Continuous + Sweet Voice (Recommended)</option>
+            <option value="live">Gemini Live Native Audio (Aoede / Kore)</option>
+            <option value="rest">Streaming + Sweet Browser Female Voice</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="settingVoicePreset" class="block text-slate-300 mb-1 font-medium">Live Female Voice</label>
+            <select id="settingVoicePreset" class="w-full min-h-[42px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-300">
+              <option value="Aoede">Aoede (Sweet & Warm)</option>
+              <option value="Kore">Kore (Bright & Cute)</option>
+              <option value="Zephyr">Zephyr (Gentle & Soft)</option>
+            </select>
+          </div>
+          <div>
+            <label for="settingLanguage" class="block text-slate-300 mb-1 font-medium">Voice Language</label>
+            <select id="settingLanguage" class="w-full min-h-[42px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-300">
+              <option value="auto">Auto (বাংলা + EN)</option>
+              <option value="bn-BD">বাংলা (Bangla)</option>
+              <option value="en-US">English</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="settingPitch" class="text-slate-300 font-medium">Sweet Voice Pitch</label>
+            <span id="pitchValueLabel" class="font-mono text-sky-300 tabular-nums">1.25</span>
+          </div>
+          <input id="settingPitch" type="range" min="1.00" max="1.45" step="0.01" value="1.25" class="cyber-range w-full" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="settingRate" class="text-slate-300 font-medium">Speaking Speed</label>
+            <span id="rateValueLabel" class="font-mono text-pink-300 tabular-nums">1.04</span>
+          </div>
+          <input id="settingRate" type="range" min="0.85" max="1.30" step="0.01" value="1.04" class="cyber-range w-full" />
+        </div>
+
+        <label class="flex items-center justify-between rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 cursor-pointer">
+          <div>
+            <div class="font-medium text-slate-200">Zero-Tap Auto-Listen</div>
+            <div class="text-[11px] text-slate-400">Restart listening automatically after replies</div>
+          </div>
+          <input id="settingAutoListen" type="checkbox" checked class="h-4 w-4 accent-sky-300" />
+        </label>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btnTestVoice" type="button" class="min-h-[44px] flex-1 rounded-xl bg-pink-400/20 hover:bg-pink-400/30 border border-pink-300/40 px-3 py-2 text-xs font-medium text-pink-100 transition">
+            Test Sweet Voice
+          </button>
+          <button id="btnSaveSettings" type="button" class="min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-sky-300 to-pink-300 px-3 py-2 text-xs font-semibold text-slate-950 transition">
+            Save & Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BUILT-IN CALCULATOR -->
+  <div id="calcModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-modal w-full max-w-xs rounded-3xl p-4 space-y-3 text-slate-100">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-sky-300">Calculator</span>
+        <button id="btnCloseCalc" type="button" class="rounded-lg p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="calcDisplay" class="rounded-2xl bg-slate-950 border border-slate-800 px-3.5 py-3 text-right font-mono text-2xl text-sky-200 overflow-x-auto tabular-nums">0</div>
+      <div id="calcKeys" class="grid grid-cols-4 gap-2 text-sm font-mono">
+        <button type="button" data-calc="C" class="min-h-[44px] rounded-xl bg-rose-500/20 text-rose-200 py-2.5 border border-rose-400/30">C</button>
+        <button type="button" data-calc="(" class="min-h-[44px] rounded-xl bg-slate-900 text-slate-200 py-2.5 border border-slate-800">(</button>
+        <button type="button" data-calc=")" class="min-h-[44px] rounded-xl bg-slate-900 text-slate-200 py-2.5 border border-slate-800">)</button>
+        <button type="button" data-calc="/" class="min-h-[44px] rounded-xl bg-sky-500/20 text-sky-200 py-2.5 border border-sky-400/30">÷</button>
+        <button type="button" data-calc="7" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">7</button>
+        <button type="button" data-calc="8" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">8</button>
+        <button type="button" data-calc="9" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">9</button>
+        <button type="button" data-calc="*" class="min-h-[44px] rounded-xl bg-sky-500/20 text-sky-200 py-2.5 border border-sky-400/30">×</button>
+        <button type="button" data-calc="4" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">4</button>
+        <button type="button" data-calc="5" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">5</button>
+        <button type="button" data-calc="6" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">6</button>
+        <button type="button" data-calc="-" class="min-h-[44px] rounded-xl bg-sky-500/20 text-sky-200 py-2.5 border border-sky-400/30">−</button>
+        <button type="button" data-calc="1" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">1</button>
+        <button type="button" data-calc="2" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">2</button>
+        <button type="button" data-calc="3" class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">3</button>
+        <button type="button" data-calc="+" class="min-h-[44px] rounded-xl bg-sky-500/20 text-sky-200 py-2.5 border border-sky-400/30">+</button>
+        <button type="button" data-calc="0" class="min-h-[44px] col-span-2 rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">0</button>
+        <button type="button" data-calc="." class="min-h-[44px] rounded-xl bg-slate-900 text-white py-2.5 border border-slate-800">.</button>
+        <button type="button" data-calc="=" class="min-h-[44px] rounded-xl bg-gradient-to-r from-sky-300 to-pink-300 text-slate-950 font-bold py-2.5">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP QUICK COMPOSER -->
+  <div id="waModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <form id="waForm" class="glass-modal w-full max-w-sm rounded-3xl p-4 space-y-3 text-slate-100">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider text-emerald-300">WhatsApp Quick Send</span>
+        <button id="btnCloseWa" type="button" class="rounded-lg p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="waPhoneInput" type="tel" required placeholder="+8801XXXXXXXXX" class="w-full min-h-[42px] rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+      <textarea id="waMsgInput" rows="3" required placeholder="Type your message..." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
+      <button type="submit" class="min-h-[44px] w-full rounded-xl bg-emerald-400 hover:bg-emerald-300 py-2 text-xs font-semibold text-slate-950 transition">Open WhatsApp</button>
+    </form>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[80] rounded-full glass-panel px-4 py-2 text-xs font-medium text-sky-100 shadow-2xl"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        SETTINGS: 'aether_settings_v3',
+        TASKS: 'aether_tasks_v1',
+        NOTES: 'aether_notes_v1',
+        PREFS: 'aether_prefs_v1',
+      };
+
+      const DEFAULT_SETTINGS = {
+        engineMode: 'auto',      // 'auto' | 'live' | 'rest'
+        voiceProfile: 'Aoede',   // 'Aoede' | 'Kore' | 'Zephyr'
+        pitch: 1.25,             // Bright sweet female pitch
+        rate: 1.04,              // Natural light speaking speed
+        language: 'auto',        // 'auto' | 'bn-BD' | 'en-US'
+        autoListen: false,       // Starts idle until user taps Mic or toggles Auto On
+        outfitTheme: 'cyan',
+      };
+
+      const OUTFIT_PALETTES = {
+        pastel: { label: 'PASTEL DREAM', c1: '#bae6fd', c2: '#fbcfe8' },
+        cyan: { label: 'CYBER CYAN', c1: '#7dd3fc', c2: '#fbcfe8' },
+        sakura: { label: 'SAKURA BLUSH', c1: '#f9a8d4', c2: '#fecdd3' },
+        violet: { label: 'PASTEL VIOLET', c1: '#c4b5fd', c2: '#bae6fd' },
+        emerald: { label: 'MINT AURA', c1: '#6ee7b7', c2: '#a5f3fc' },
+      };
+
+      const MALE_VOICE_RE = /\b(male|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|guy|thomas|fred|oliver|william)\b/i;
+      const STOP_LISTEN_RE = /(চুপ করো|চুপ থাকো|শোনা বন্ধ করো|বন্ধ হও|stop listening|mute mic|be quiet|pause listening)/i;
+      const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|close it|close youtube|close video|close app|stop video)$/i;
+      const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche)/i;
+
+      const state = {
+        settings: loadSettings(),
+        coreMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'gesturing'
+        isProcessing: false,
+        isListening: false,
+        gestureVariant: 0,
+        gestureTimer: null,
+        micPausedByUser: true,
+        nightMode: false,
+        happyUntil: 0,
+        nextBlinkAt: performance.now() + 2600,
+        blinkEndAt: 0,
+        subtitleFadeTimer: null,
+
+        // Speech & lip-sync tracking
+        ttsSpeaking: false,
+        ttsStartGraceUntil: 0,
+        ttsSafetyTimer: null,
+        ttsUnlocked: false,
+        audioUnlocked: false,
+        unlockAudioCtx: null,
+        syllableEnergy: 0,
+        lastBoundaryAt: 0,
+        speechQueueToken: 0,
+        activeRestAbort: null,
+
+        // Live WebSocket & Web Audio
+        liveWs: null,
+        liveReady: false,
+        liveMicCtx: null,
+        livePlayCtx: null,
+        liveAnalyser: null,
+        liveFreqData: null,
+        liveActiveSources: new Set(),
+        liveNextPlayTime: 0,
+        liveStream: null,
+        liveProcessor: null,
+        liveInputTranscriptBuf: '',
+        liveOutputTranscriptBuf: '',
+
+        // SpeechRecognition
+        recognition: null,
+        micListening: false,
+        restartListenTimer: null,
+
+        // History & Workspace
+        history: [],
+        actionLogs: [],
+        tasks: loadJson(STORAGE_KEYS.TASKS, []),
+        notes: loadJson(STORAGE_KEYS.NOTES, []),
+        prefs: loadJson(STORAGE_KEYS.PREFS, {}),
+        timers: [],
+
+        // Lo-Fi Ambient Synth
+        lofiCtx: null,
+        lofiTimer: null,
+        lofiPlaying: false,
+
+        // Vision / Camera
+        cameraStream: null,
+        cameraFacing: 'environment',
+        uploadedImageData: null,
+        uploadedMimeType: 'image/jpeg',
+
+        // Voices
+        cachedVoices: [],
+      };
+
+      // ---------- Utility Helpers ----------
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // Ignore quota issues
+        }
+      }
+
+      function loadSettings() {
+        const saved = loadJson(STORAGE_KEYS.SETTINGS, {});
+        return {
+          ...DEFAULT_SETTINGS,
+          ...saved,
+          pitch: clampNumber(Number(saved.pitch ?? DEFAULT_SETTINGS.pitch), 1.00, 1.45),
+          rate: clampNumber(Number(saved.rate ?? DEFAULT_SETTINGS.rate), 0.85, 1.30),
+        };
+      }
+
+      function clampNumber(n, min, max) {
+        if (Number.isNaN(n)) return min;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function setLucideIcon(wrapperId, iconName, className = 'w-4 h-4') {
+        const wrap = document.getElementById(wrapperId);
+        if (!wrap) return;
+        wrap.innerHTML = `<i data-lucide="${iconName}" class="${className}"></i>`;
+        if (window.lucide) {
+          window.lucide.createIcons({ nodes: [wrap] });
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBanner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function isBengaliText(text) {
+        return /[\u0980-\u09FF]/.test(text || '');
+      }
+
+      function sanitizeForSpeech(text) {
+        return String(text || '')
+          .replace(/[*_`~#<>]/g, ' ')
+          .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function showSubtitle(text, autoFadeMs = 3600) {
+        const el = document.getElementById('liveSubtitle');
+        if (!el) return;
+        const clean = sanitizeForSpeech(text);
+        if (!clean) return;
+        el.textContent = clean;
+        el.classList.remove('opacity-0', 'translate-y-1');
+        el.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(state.subtitleFadeTimer);
+        if (autoFadeMs > 0) {
+          state.subtitleFadeTimer = setTimeout(() => {
+            if (state.coreMode === 'idle') {
+              el.classList.remove('opacity-100', 'translate-y-0');
+              el.classList.add('opacity-0', 'translate-y-1');
+            }
+          }, autoFadeMs);
+        }
+      }
+
+      function hideSubtitleSoon(delayMs = 2600) {
+        const el = document.getElementById('liveSubtitle');
+        if (!el) return;
+        clearTimeout(state.subtitleFadeTimer);
+        state.subtitleFadeTimer = setTimeout(() => {
+          if (state.coreMode === 'idle') {
+            el.classList.remove('opacity-100', 'translate-y-0');
+            el.classList.add('opacity-0', 'translate-y-1');
+          }
+        }, delayMs);
+      }
+
+      // ---------- Outfit & Theme Enforcement ----------
+      function applyOutfitTheme(themeName) {
+        const key = OUTFIT_PALETTES[themeName] ? themeName : 'cyan';
+        state.settings.outfitTheme = key;
+        document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-outfit', key);
+
+        const pal = OUTFIT_PALETTES[key];
+        const stop1 = document.getElementById('svgAccentStop1');
+        const stop2 = document.getElementById('svgAccentStop2');
+        if (stop1) stop1.setAttribute('stop-color', pal.c1);
+        if (stop2) stop2.setAttribute('stop-color', pal.c2);
+
+        const label = document.getElementById('activeOutfitLabel');
+        if (label) label.textContent = pal.label;
+
+        document.querySelectorAll('.outfit-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-outfit-pick') === key;
+          btn.classList.toggle('ring-1', active);
+          btn.classList.toggle('ring-white/60', active);
+        });
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      }
+
+      // ---------- State Machine & Pill Indicators ----------
+      const ORB_SVGS = {
+        idle: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
+        listening: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12v-1"/><path d="M6 16V8"/><path d="M10 19V5"/><path d="M14 17V7"/><path d="M18 15V9"/><path d="M22 13v-2"/></svg>`,
+        thinking: `<svg viewBox="0 0 24 24" class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+        speaking: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+        gesturing: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`,
+      };
+
+      function syncAutoListenPill() {
+        const dot = document.getElementById('autoListenDot');
+        const txt = document.getElementById('autoListenText');
+        const active = state.settings.autoListen && !state.micPausedByUser;
+        if (dot) {
+          if (state.isListening || state.micListening) dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
+          else if (active) dot.className = 'h-2 w-2 rounded-full bg-sky-300';
+          else dot.className = 'h-2 w-2 rounded-full bg-slate-500';
+        }
+        if (txt) {
+          if (state.isListening || state.micListening) txt.textContent = 'Listening';
+          else if (active) txt.textContent = 'Auto On';
+          else txt.textContent = 'Auto Off';
+        }
+      }
+
+      function setCoreMode(mode) {
+        state.coreMode = mode;
+        const orb = document.getElementById('btnVoiceOrb');
+        if (orb) orb.setAttribute('data-state', mode);
+
+        const wrap = document.getElementById('orbIconWrap');
+        if (wrap) {
+          wrap.innerHTML = ORB_SVGS[mode] || ORB_SVGS.idle;
+        }
+        syncAutoListenPill();
+
+        if (mode !== 'speaking' && mode !== 'gesturing') {
+          setMouthShape('closed');
+        }
+        if (mode === 'idle') {
+          hideSubtitleSoon(2800);
+        }
+      }
+
+      function scheduleSpeechGestures() {
+        clearTimeout(state.gestureTimer);
+        const loop = () => {
+          const liveAudioActive = state.liveActiveSources.size > 0;
+          const ttsActuallySpeaking = state.ttsSpeaking && Boolean(window.speechSynthesis && window.speechSynthesis.speaking);
+          if (!liveAudioActive && !ttsActuallySpeaking && !state.ttsSpeaking) {
+            return;
+          }
+          if (Math.random() < 0.62) {
+            state.gestureVariant = Math.floor(Math.random() * 4);
+            setCoreMode('gesturing');
+          } else {
+            setCoreMode('speaking');
+          }
+          state.gestureTimer = setTimeout(loop, 1100 + Math.random() * 1300);
+        };
+        state.gestureTimer = setTimeout(loop, 480 + Math.random() * 650);
+      }
+
+      function stopSpeechGestures() {
+        clearTimeout(state.gestureTimer);
+        state.gestureTimer = null;
+      }
+
+      // ---------- Ambient Bokeh Canvas ----------
+      function initBokehCanvas() {
+        const canvas = document.getElementById('bokehCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let resizeRaf = 0;
+
+        function sizeCanvas() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        sizeCanvas();
+        window.addEventListener('resize', () => {
+          cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(sizeCanvas);
+        });
+
+        const orbs = Array.from({ length: 24 }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 18 + Math.random() * 52,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.14 - Math.random() * 0.24,
+          alpha: 0.04 + Math.random() * 0.075,
+          pink: i % 2 === 0,
+        }));
+
+        function drawBokeh() {
+          ctx.clearRect(0, 0, width, height);
+          const pal = OUTFIT_PALETTES[state.settings.outfitTheme] || OUTFIT_PALETTES.cyan;
+
+          for (const b of orbs) {
+            b.x += b.vx;
+            b.y += b.vy;
+            if (b.y < -b.r * 2) {
+              b.y = height + b.r;
+              b.x = Math.random() * width;
+            }
+            if (b.x < -b.r) b.x = width + b.r;
+            if (b.x > width + b.r) b.x = -b.r;
+
+            const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            const hex = b.pink ? pal.c2 : pal.c1;
+            grad.addColorStop(0, hexToRgba(hex, b.alpha * 1.4));
+            grad.addColorStop(0.55, hexToRgba(hex, b.alpha * 0.45));
+            grad.addColorStop(1, hexToRgba(hex, 0));
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          requestAnimationFrame(drawBokeh);
+        }
+        requestAnimationFrame(drawBokeh);
+      }
+
+      function hexToRgba(hex, a) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) || 125;
+        const g = parseInt(clean.slice(2, 4), 16) || 211;
+        const b = parseInt(clean.slice(4, 6), 16) || 252;
+        return `rgba(${r}, ${g}, ${b}, ${a})`;
+      }
+
+      // ---------- High-Detail SVG Anime Avatar Animation & True Lip-Sync ----------
+      const svgEl = {
+        hairBackL: document.getElementById('svgHairBackL'),
+        hairBackR: document.getElementById('svgHairBackR'),
+        hairBackMid: document.getElementById('svgHairBackMid'),
+        ribbonL: document.getElementById('svgRibbonL'),
+        ribbonR: document.getElementById('svgRibbonR'),
+        bangsL: document.getElementById('svgBangsL'),
+        bangsR: document.getElementById('svgBangsR'),
+        ahoge: document.getElementById('svgAhoge'),
+        bodyGroup: document.getElementById('svgBodyGroup'),
+        headGroup: document.getElementById('svgHeadGroup'),
+        armL: document.getElementById('svgArmL'),
+        armR: document.getElementById('svgArmR'),
+        brows: document.getElementById('svgBrows'),
+        eyesOpen: document.getElementById('svgEyesOpen'),
+        eyesBlink: document.getElementById('svgEyesBlink'),
+        eyesHappy: document.getElementById('svgEyesHappy'),
+        mouthClosed: document.getElementById('svgMouthClosed'),
+        mouthO: document.getElementById('svgMouthO'),
+        mouthA: document.getElementById('svgMouthA'),
+        mouthE: document.getElementById('svgMouthE'),
+        ringOuter: document.getElementById('svgRingOuter'),
+      };
+
+      function setMouthShape(shape) {
+        if (!svgEl.mouthClosed) return;
+        svgEl.mouthClosed.style.display = shape === 'closed' ? '' : 'none';
+        svgEl.mouthO.style.display = shape === 'O' ? '' : 'none';
+        svgEl.mouthA.style.display = shape === 'A' ? '' : 'none';
+        svgEl.mouthE.style.display = shape === 'E' ? '' : 'none';
+      }
+
+      function computeLiveOutputRms() {
+        if (!state.liveAnalyser || !state.liveFreqData || state.liveActiveSources.size === 0) return 0;
+        state.liveAnalyser.getByteTimeDomainData(state.liveFreqData);
+        let sum = 0;
+        for (let i = 0; i < state.liveFreqData.length; i++) {
+          const v = (state.liveFreqData[i] - 128) / 128;
+          sum += v * v;
+        }
+        return Math.sqrt(sum / state.liveFreqData.length);
+      }
+
+      function startAvatarAnimationLoop() {
+        let lastTs = performance.now();
+        let curHeadTilt = 0;
+        let curArmL = 0;
+        let curArmR = 0;
+        let curBrowY = 0;
+
+        function lerp(a, b, alpha) {
+          return a + (b - a) * alpha;
+        }
+
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+          const t = now * 0.001;
+          const smooth = 1 - Math.exp(-9 * dt);
+
+          const isSpeechMode = state.coreMode === 'speaking' || state.coreMode === 'gesturing';
+          const happyActive = now < state.happyUntil;
+          const excitement = isSpeechMode || happyActive ? 1.45 : 1.0;
+
+          // 1. Hair & Ribbon Breeze Physics
+          const sway1 = Math.sin(t * 1.45 * excitement) * 2.6 + Math.sin(t * 2.9) * 0.7;
+          const sway2 = Math.sin(t * 1.45 * excitement + 0.8) * 2.8;
+          const ribbonSway = Math.sin(t * 1.9 * excitement + 1.2) * 5.2;
+          const bangsSway = Math.sin(t * 1.65 * excitement + 0.4) * 1.4;
+
+          if (svgEl.hairBackL) svgEl.hairBackL.style.transform = `rotate(${sway1.toFixed(2)}deg)`;
+          if (svgEl.hairBackR) svgEl.hairBackR.style.transform = `rotate(${(-sway2).toFixed(2)}deg)`;
+          if (svgEl.hairBackMid) svgEl.hairBackMid.style.transform = `rotate(${(sway1 * 0.4).toFixed(2)}deg)`;
+          if (svgEl.ribbonL) svgEl.ribbonL.style.transform = `rotate(${ribbonSway.toFixed(2)}deg)`;
+          if (svgEl.ribbonR) svgEl.ribbonR.style.transform = `rotate(${(-ribbonSway * 0.9).toFixed(2)}deg)`;
+          if (svgEl.bangsL) svgEl.bangsL.style.transform = `rotate(${bangsSway.toFixed(2)}deg)`;
+          if (svgEl.bangsR) svgEl.bangsR.style.transform = `rotate(${(-bangsSway).toFixed(2)}deg)`;
+          if (svgEl.ahoge) svgEl.ahoge.style.transform = `rotate(${(Math.sin(t * 2.6) * 5).toFixed(2)}deg)`;
+
+          // 2. Breathing, Gesturing & Listening Head Tilt
+          const breathY = Math.sin(t * 2.0) * 2.2;
+          const breathScaleY = 1 + Math.sin(t * 2.0) * 0.007;
+          if (svgEl.bodyGroup) {
+            svgEl.bodyGroup.style.transform = `translateY(${breathY.toFixed(2)}px) scaleY(${breathScaleY.toFixed(4)})`;
+          }
+
+          let targetHeadTilt = Math.sin(t * 0.7) * 1.1;
+          let targetArmL = Math.sin(t * 1.5) * 1.8;
+          let targetArmR = -Math.sin(t * 1.5) * 1.8;
+          let targetBrowY = 0;
+
+          if (state.coreMode === 'listening') {
+            targetHeadTilt = 5.8 + Math.sin(t * 1.8) * 1.4;
+            targetBrowY = -1.6;
+          } else if (state.coreMode === 'thinking') {
+            targetHeadTilt = -6.2 + Math.sin(t * 1.4) * 1.2;
+            targetArmR = -26 + Math.sin(t * 2.2) * 3;
+            targetBrowY = -2.2;
+          } else if (state.coreMode === 'gesturing') {
+            targetBrowY = -2.0;
+            if (state.gestureVariant === 0) {
+              targetHeadTilt = 3.5 + Math.sin(t * 3.1) * 2.5;
+              targetArmL = 32 + Math.sin(t * 5.2) * 10;
+              targetArmR = -16 + Math.cos(t * 4.4) * 7;
+            } else if (state.gestureVariant === 1) {
+              targetHeadTilt = -3.8 + Math.cos(t * 2.9) * 2.4;
+              targetArmL = 10 + Math.sin(t * 3.8) * 5;
+              targetArmR = -38 - Math.sin(t * 6.0) * 11;
+            } else if (state.gestureVariant === 2) {
+              targetHeadTilt = Math.sin(t * 3.8) * 3.2;
+              targetArmL = 26 + Math.sin(t * 5.5) * 9;
+              targetArmR = -28 - Math.cos(t * 5.5) * 9;
+            } else {
+              targetHeadTilt = 4.5 + Math.sin(t * 2.4) * 2.0;
+              targetArmL = 20 + Math.cos(t * 4.6) * 8;
+              targetArmR = -34 + Math.sin(t * 7.2) * 10;
+            }
+          } else if (state.coreMode === 'speaking') {
+            targetHeadTilt = Math.sin(t * 2.6) * 2.6;
+            targetArmL = 12 + Math.sin(t * 3.8) * 6;
+            targetArmR = -14 - Math.cos(t * 3.5) * 6;
+            targetBrowY = -1.4;
+          } else if (happyActive) {
+            targetArmR = -34 + Math.sin(t * 9) * 14;
+            targetHeadTilt = 4;
+          }
+
+          curHeadTilt = lerp(curHeadTilt, targetHeadTilt, smooth);
+          curArmL = lerp(curArmL, targetArmL, smooth);
+          curArmR = lerp(curArmR, targetArmR, smooth);
+          curBrowY = lerp(curBrowY, targetBrowY, smooth);
+
+          if (svgEl.headGroup) svgEl.headGroup.style.transform = `rotate(${curHeadTilt.toFixed(2)}deg)`;
+          if (svgEl.armL) svgEl.armL.style.transform = `rotate(${curArmL.toFixed(2)}deg)`;
+          if (svgEl.armR) svgEl.armR.style.transform = `rotate(${curArmR.toFixed(2)}deg)`;
+          if (svgEl.brows) svgEl.brows.style.transform = `translateY(${curBrowY.toFixed(2)}px)`;
+
+          // 3. Natural Eye Blinking (~every 3.5s)
+          if (happyActive) {
+            if (svgEl.eyesOpen) svgEl.eyesOpen.style.display = 'none';
+            if (svgEl.eyesBlink) svgEl.eyesBlink.style.display = 'none';
+            if (svgEl.eyesHappy) svgEl.eyesHappy.style.display = '';
+          } else {
+            if (svgEl.eyesHappy) svgEl.eyesHappy.style.display = 'none';
+            if (now >= state.nextBlinkAt) {
+              state.blinkEndAt = now + 135;
+              state.nextBlinkAt = now + 2900 + Math.random() * 1400;
+            }
+            const isBlinking = now < state.blinkEndAt;
+            if (svgEl.eyesOpen) svgEl.eyesOpen.style.display = isBlinking ? 'none' : '';
+            if (svgEl.eyesBlink) svgEl.eyesBlink.style.display = isBlinking ? '' : 'none';
+          }
+
+          if (svgEl.ringOuter) {
+            svgEl.ringOuter.style.opacity = state.coreMode === 'idle' ? '0.68' : '0.96';
+          }
+
+          // 4. TRUE LIP-SYNC WITH STRICT IDLE SNAP-BACK
+          const liveAudioActive = state.liveActiveSources.size > 0;
+          const ttsActuallySpeaking =
+            state.ttsSpeaking &&
+            (now < state.ttsStartGraceUntil ||
+              Boolean(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)));
+          const activelySpeaking = isSpeechMode && (liveAudioActive || ttsActuallySpeaking);
+
+          if (!activelySpeaking) {
+            if (isSpeechMode && !liveAudioActive && !ttsActuallySpeaking) {
+              state.ttsSpeaking = false;
+              stopSpeechGestures();
+              setCoreMode(state.micListening ? 'listening' : 'idle');
+            }
+            state.syllableEnergy = 0;
+            setMouthShape('closed');
+          } else if (liveAudioActive) {
+            const rms = computeLiveOutputRms();
+            state.syllableEnergy = state.syllableEnergy * 0.45 + rms * 0.55;
+            if (state.syllableEnergy < 0.03) setMouthShape('closed');
+            else if (state.syllableEnergy < 0.09) setMouthShape('O');
+            else if (state.syllableEnergy < 0.17) setMouthShape('E');
+            else setMouthShape('A');
+          } else {
+            const sinceBoundary = now - state.lastBoundaryAt;
+            const pulse = sinceBoundary < 180 ? 0.92 : (0.5 + 0.45 * Math.sin(t * 17) * Math.cos(t * 7.3));
+            state.syllableEnergy = Math.max(0, state.syllableEnergy * (1 - dt * 5) + pulse * dt * 5);
+            if (state.syllableEnergy < 0.24) setMouthShape('closed');
+            else if (state.syllableEnergy < 0.48) setMouthShape('O');
+            else if (state.syllableEnergy < 0.72) setMouthShape('E');
+            else setMouthShape('A');
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Sweet Female Voice Engine ----------
+      function refreshVoices() {
+        if (!('speechSynthesis' in window)) return;
+        state.cachedVoices = window.speechSynthesis.getVoices() || [];
+      }
+      if ('speechSynthesis' in window) {
+        refreshVoices();
+        window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+      }
+
+      function selectSweetFemaleVoice(text) {
+        if (!state.cachedVoices.length) refreshVoices();
+        const voices = state.cachedVoices.filter((v) => !MALE_VOICE_RE.test(v.name));
+        const pool = voices.length ? voices : state.cachedVoices;
+        const isBn = isBengaliText(text) || state.settings.language === 'bn-BD';
+
+        if (isBn) {
+          const bnFemale =
+            pool.find((v) => /bn/i.test(v.lang) && /(google|nabanita|tanishaa|female|woman)/i.test(v.name)) ||
+            pool.find((v) => /bn/i.test(v.lang));
+          if (bnFemale) return bnFemale;
+        }
+
+        const preferredNames = [
+          /google uk english female/i,
+          /microsoft jenny/i,
+          /microsoft aria/i,
+          /microsoft zira/i,
+          /samantha/i,
+          /victoria/i,
+          /karen/i,
+          /female|woman|natural/i,
+          /google us english/i,
+        ];
+        for (const rx of preferredNames) {
+          const found = pool.find((v) => /^en/i.test(v.lang) && rx.test(v.name));
+          if (found) return found;
+        }
+        return pool.find((v) => /^en/i.test(v.lang)) || pool[0] || null;
+      }
+
+      function splitSpeechChunks(text) {
+        const clean = sanitizeForSpeech(text);
+        if (!clean) return [];
+        const parts = clean.split(/(?<=[.!?।])\s+/u).filter(Boolean);
+        return parts.length ? parts : [clean];
+      }
+
+      function unlockAudioPlayback(skipSilentTtsPrime = false) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!state.unlockAudioCtx) {
+              state.unlockAudioCtx = new AudioCtx();
+            }
+            if (state.unlockAudioCtx.state === 'suspended') {
+              state.unlockAudioCtx.resume().catch(() => {});
+            }
+            if (!state.audioUnlocked && state.unlockAudioCtx.state === 'running') {
+              const buf = state.unlockAudioCtx.createBuffer(1, 1, 22050);
+              const src = state.unlockAudioCtx.createBufferSource();
+              src.buffer = buf;
+              src.connect(state.unlockAudioCtx.destination);
+              src.start(0);
+              state.audioUnlocked = true;
+            }
+          }
+        } catch {}
+
+        if ('speechSynthesis' in window) {
+          refreshVoices();
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+            if (!skipSilentTtsPrime && !state.ttsUnlocked && !state.ttsSpeaking && !window.speechSynthesis.speaking) {
+              const prime = new SpeechSynthesisUtterance(' ');
+              prime.volume = 0;
+              prime.rate = 2;
+              window.speechSynthesis.speak(prime);
+              state.ttsUnlocked = true;
+            }
+          } catch {}
+        }
+      }
+
+      function stopAllSpeech() {
+        state.speechQueueToken++;
+        state.ttsSpeaking = false;
+        state.ttsStartGraceUntil = 0;
+        clearTimeout(state.ttsSafetyTimer);
+        state.ttsSafetyTimer = null;
+        state.syllableEnergy = 0;
+        stopSpeechGestures();
+        setMouthShape('closed');
+
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch {}
+        }
+        for (const src of state.liveActiveSources) {
+          try { src.stop(); } catch {}
+        }
+        state.liveActiveSources.clear();
+        if (state.livePlayCtx) {
+          state.liveNextPlayTime = state.livePlayCtx.currentTime;
+        }
+        if (state.coreMode === 'speaking' || state.coreMode === 'gesturing') {
+          setCoreMode('idle');
+        }
+      }
+
+      function scheduleZeroTapRestart(delayMs = 280) {
+        clearTimeout(state.restartListenTimer);
+        if (!state.settings.autoListen || state.micPausedByUser) return;
+        state.restartListenTimer = setTimeout(() => {
+          if (state.settings.autoListen && !state.micPausedByUser && !state.ttsSpeaking && !state.micListening) {
+            startZeroTapListening();
+          }
+        }, delayMs);
+      }
+
+      function speakText(text, onDone) {
+        unlockAudioPlayback(true);
+        const chunks = splitSpeechChunks(text);
+        showSubtitle(text, 0);
+
+        if (!chunks.length || !('speechSynthesis' in window)) {
+          stopSpeechGestures();
+          setMouthShape('closed');
+          setCoreMode('idle');
+          onDone?.();
+          scheduleZeroTapRestart(320);
+          return;
+        }
+
+        stopAllSpeech();
+        const myToken = state.speechQueueToken;
+        state.ttsSpeaking = true;
+        state.ttsUnlocked = true;
+        state.ttsStartGraceUntil = performance.now() + 1000;
+        setCoreMode('speaking');
+        scheduleSpeechGestures();
+
+        function finishSpeechAll(restartDelay = 280) {
+          clearTimeout(state.ttsSafetyTimer);
+          state.ttsSafetyTimer = null;
+          state.ttsSpeaking = false;
+          state.ttsStartGraceUntil = 0;
+          state.syllableEnergy = 0;
+          stopSpeechGestures();
+          setMouthShape('closed');
+          setCoreMode('idle');
+          onDone?.();
+          scheduleZeroTapRestart(restartDelay);
+        }
+
+        let idx = 0;
+        function speakNext() {
+          if (myToken !== state.speechQueueToken) return;
+          if (idx >= chunks.length) {
+            finishSpeechAll(280);
+            return;
+          }
+
+          const chunk = chunks[idx++];
+          const utter = new SpeechSynthesisUtterance(chunk);
+          const chosenVoice = selectSweetFemaleVoice(chunk);
+          if (chosenVoice) {
+            utter.voice = chosenVoice;
+            utter.lang = chosenVoice.lang;
+          } else {
+            utter.lang = isBengaliText(chunk) ? 'bn-BD' : 'en-US';
+          }
+
+          utter.pitch = clampNumber(Number(state.settings.pitch) || 1.25, 1.00, 1.45);
+          utter.rate = clampNumber(Number(state.settings.rate) || 1.04, 0.85, 1.30);
+
+          let chunkSettled = false;
+          state.ttsStartGraceUntil = performance.now() + 900;
+
+          // Safety fallback timer: guarantees mouth, spinner, and SpeechRecognition ALWAYS reset on Mobile Chrome
+          clearTimeout(state.ttsSafetyTimer);
+          const safetyTimeoutMs = Math.max(3000, Math.min(22000, chunk.length * 165 + 1800));
+          state.ttsSafetyTimer = setTimeout(() => {
+            if (chunkSettled || myToken !== state.speechQueueToken) return;
+            chunkSettled = true;
+            try { window.speechSynthesis.cancel(); } catch {}
+            finishSpeechAll(280);
+          }, safetyTimeoutMs);
+
+          function settleChunk(isError = false) {
+            if (chunkSettled || myToken !== state.speechQueueToken) return;
+            chunkSettled = true;
+            clearTimeout(state.ttsSafetyTimer);
+            state.ttsSafetyTimer = null;
+            if (isError || idx >= chunks.length) {
+              finishSpeechAll(isError ? 400 : 280);
+            } else {
+              setTimeout(speakNext, 85);
+            }
+          }
+
+          utter.onstart = () => {
+            if (myToken !== state.speechQueueToken) return;
+            state.ttsSpeaking = true;
+            state.lastBoundaryAt = performance.now();
+            if (state.coreMode !== 'gesturing') setCoreMode('speaking');
+          };
+          utter.onboundary = () => {
+            state.lastBoundaryAt = performance.now();
+          };
+          utter.onend = () => settleChunk(false);
+          utter.onerror = () => settleChunk(true);
+
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+            }
+            window.speechSynthesis.speak(utter);
+          } catch {
+            settleChunk(true);
+          }
+        }
+
+        speakNext();
+      }
+
+      // ---------- History Transcript & Action Log ----------
+      function appendChatMessage(role, text, badge = '') {
+        if (role === 'action') {
+          logActionEntry(text);
+          return;
+        }
+        const container = document.getElementById('tabPanelChat');
+        if (!container) return;
+
+        const wrapper = document.createElement('div');
+        const isUser = role === 'user';
+        wrapper.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = isUser
+          ? 'max-w-[88%] rounded-2xl rounded-br-sm bg-sky-400/20 border border-sky-300/35 px-3 py-2 text-xs text-slate-100 leading-relaxed'
+          : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-slate-900/90 border border-pink-300/25 px-3 py-2 text-xs text-slate-100 leading-relaxed';
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+
+        if (badge) {
+          const tag = document.createElement('span');
+          tag.className = 'mt-1 text-[10px] font-mono text-slate-500';
+          tag.textContent = badge;
+          wrapper.appendChild(tag);
+        }
+
+        container.appendChild(wrapper);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function logActionEntry(msg) {
+        const ts = new Date().toLocaleTimeString([], { hour12: false });
+        state.actionLogs.unshift({ ts, msg });
+        if (state.actionLogs.length > 40) state.actionLogs.length = 40;
+        const list = document.getElementById('actionLogsList');
+        if (!list) return;
+        list.innerHTML = '';
+        state.actionLogs.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-1.5';
+          const textSpan = document.createElement('span');
+          textSpan.className = 'text-sky-200 truncate';
+          textSpan.textContent = item.msg;
+          const timeSpan = document.createElement('span');
+          timeSpan.className = 'font-mono text-[10px] text-slate-500 tabular-nums shrink-0';
+          timeSpan.textContent = item.ts;
+          li.appendChild(textSpan);
+          li.appendChild(timeSpan);
+          list.appendChild(li);
+        });
+      }
+
+      function buildUserContextString() {
+        const recentNotes = state.notes.slice(0, 5).map((n) => n.text);
+        const prefPairs = Object.entries(state.prefs).map(([k, v]) => `${k}: ${v}`);
+        return [
+          `Time: ${new Date().toLocaleTimeString()}`,
+          window.AndroidBridge ? 'Runtime: AndroidAPK WebView' : 'Runtime: Mobile/Desktop Web',
+          prefPairs.length ? `Prefs: ${prefPairs.join(', ')}` : '',
+          recentNotes.length ? `Notes: ${recentNotes.join('; ')}` : '',
+        ]
+          .filter(Boolean)
+          .join(' | ');
+      }
+
+      // ---------- Ambient Lo-Fi Web Audio Synth (Focus Mode) ----------
+      function toggleLofiMusic(forcePlay) {
+        const shouldPlay = typeof forcePlay === 'boolean' ? forcePlay : !state.lofiPlaying;
+        if (!shouldPlay) {
+          state.lofiPlaying = false;
+          clearInterval(state.lofiTimer);
+          state.lofiTimer = null;
+          if (state.lofiCtx) {
+            try { state.lofiCtx.close(); } catch {}
+            state.lofiCtx = null;
+          }
+          return;
+        }
+        if (state.lofiPlaying) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        const ctx = new AudioCtx();
+        const master = ctx.createGain();
+        master.gain.value = 0.08;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 680;
+        master.connect(filter);
+        filter.connect(ctx.destination);
+
+        const chords = [
+          [261.63, 329.63, 392.0, 493.88],
+          [220.0, 261.63, 329.63, 392.0],
+          [174.61, 220.0, 261.63, 329.63],
+          [196.0, 246.94, 293.66, 349.23],
+        ];
+        let chordIdx = 0;
+
+        function playPadChord() {
+          if (!state.lofiPlaying || !state.lofiCtx) return;
+          const now = ctx.currentTime;
+          const freqs = chords[chordIdx % chords.length];
+          chordIdx++;
+          freqs.forEach((f) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.18, now + 0.8);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 3.8);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + 4.0);
+          });
+        }
+
+        state.lofiCtx = ctx;
+        state.lofiPlaying = true;
+        playPadChord();
+        state.lofiTimer = setInterval(playPadChord, 3800);
+      }
+
+      // ---------- Weather Briefing ----------
+      async function fetchWeatherSummary(cityHint = '') {
+        try {
+          let lat = 23.8103;
+          let lon = 90.4125;
+          let cityLabel = cityHint || 'Dhaka';
+
+          if (!cityHint && navigator.geolocation) {
+            try {
+              const pos = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 3000 });
+              });
+              lat = pos.coords.latitude;
+              lon = pos.coords.longitude;
+              cityLabel = 'Your Location';
+            } catch {}
+          } else if (cityHint) {
+            const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityHint)}&count=1`);
+            const geo = await geoRes.json();
+            if (geo?.results?.[0]) {
+              lat = geo.results[0].latitude;
+              lon = geo.results[0].longitude;
+              cityLabel = geo.results[0].name;
+            }
+          }
+
+          const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code`);
+          const w = await wRes.json();
+          const cur = w?.current;
+          if (!cur) throw new Error('Weather unavailable');
+          return `${cityLabel} temperature is ${Math.round(cur.temperature_2m)}°C with ${cur.relative_humidity_2m}% humidity.`;
+        } catch {
+          return 'Local weather is temporarily unavailable.';
+        }
+      }
+
+      // ---------- Timers & Alarms ----------
+      function addTimer(minutes, label = 'Alarm') {
+        const mins = Math.max(0.1, Number(minutes) || 5);
+        const id = `tm_${Date.now()}`;
+        const endAt = Date.now() + mins * 60 * 1000;
+        state.timers.push({ id, label, endAt, done: false });
+        if (window.AndroidBridge?.setAlarm) {
+          try { window.AndroidBridge.setAlarm(mins, label); } catch {}
+        }
+        renderTimers();
+        return { ok: true, id, label, minutes: mins };
+      }
+
+      function playAlarmChime() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [587.33, 783.99, 987.77].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.16 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.5);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.55);
+        });
+      }
+
+      function renderTimers() {
+        const list = document.getElementById('timersList');
+        const stageRow = document.getElementById('stageTimersRow');
+        const now = Date.now();
+        const active = state.timers.filter((t) => !t.done);
+
+        if (stageRow) {
+          if (!active.length) {
+            stageRow.classList.add('hidden');
+            stageRow.innerHTML = '';
+          } else {
+            stageRow.classList.remove('hidden');
+            stageRow.classList.add('flex');
+            stageRow.innerHTML = '';
+            active.forEach((tm) => {
+              const remSec = Math.max(0, Math.ceil((tm.endAt - now) / 1000));
+              const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+              const s = String(remSec % 60).padStart(2, '0');
+              const pill = document.createElement('div');
+              pill.className = 'flex items-center gap-1.5 rounded-full bg-slate-900/80 border border-amber-300/35 px-2.5 py-0.5 text-[11px] font-mono text-amber-200 tabular-nums';
+              pill.textContent = `${tm.label}: ${m}:${s}`;
+              const cancel = document.createElement('button');
+              cancel.type = 'button';
+              cancel.className = 'text-slate-400 hover:text-rose-300 ml-1';
+              cancel.textContent = '×';
+              cancel.onclick = () => {
+                state.timers = state.timers.filter((x) => x.id !== tm.id);
+                renderTimers();
+              };
+              pill.appendChild(cancel);
+              stageRow.appendChild(pill);
+            });
+          }
+        }
+
+        if (list) {
+          if (!active.length) {
+            list.innerHTML = '<div class="text-slate-500">No active timers.</div>';
+          } else {
+            list.innerHTML = '';
+            active.forEach((tm) => {
+              const remSec = Math.max(0, Math.ceil((tm.endAt - now) / 1000));
+              const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+              const s = String(remSec % 60).padStart(2, '0');
+              const row = document.createElement('div');
+              row.className = 'flex items-center justify-between rounded-lg bg-slate-900/80 border border-slate-800 px-2.5 py-1.5 font-mono tabular-nums text-amber-200';
+              row.textContent = `${tm.label} — ${m}:${s}`;
+              list.appendChild(row);
+            });
+          }
+        }
+      }
+
+      setInterval(() => {
+        const now = Date.now();
+        let changed = false;
+        state.timers.forEach((tm) => {
+          if (!tm.done && now >= tm.endAt) {
+            tm.done = true;
+            changed = true;
+            playAlarmChime();
+            showToast(`${tm.label} completed`);
+            logActionEntry(`Timer finished: ${tm.label}`);
+            speakText(`Your ${tm.label} timer is complete!`);
+          }
+        });
+        if (state.timers.some((t) => !t.done) || changed) {
+          renderTimers();
+        }
+      }, 1000);
+
+      // ---------- Notes Rendering ----------
+      function renderNotes() {
+        const nList = document.getElementById('notesList');
+        if (!nList) return;
+        nList.innerHTML = '';
+        if (!state.notes.length) {
+          nList.innerHTML = '<li class="text-slate-500">No notes saved yet.</li>';
+          return;
+        }
+        state.notes.forEach((note) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-2.5 py-1.5 text-slate-200';
+          const span = document.createElement('span');
+          span.textContent = note.text;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'text-slate-500 hover:text-rose-400 px-1';
+          del.textContent = '×';
+          del.onclick = () => {
+            state.notes = state.notes.filter((n) => n.id !== note.id);
+            saveJson(STORAGE_KEYS.NOTES, state.notes);
+            renderNotes();
+          };
+          li.appendChild(span);
+          li.appendChild(del);
+          nList.appendChild(li);
+        });
+      }
+
+      // ---------- AndroidBridge & Phone Control Engine ----------
+      function showPipOverlay(title, desc, url) {
+        const overlay = document.getElementById('pipAppOverlay');
+        const tEl = document.getElementById('pipAppTitle');
+        const dEl = document.getElementById('pipAppDesc');
+        const linkEl = document.getElementById('pipAppLaunchLink');
+        if (tEl) tEl.textContent = title;
+        if (dEl) dEl.textContent = desc;
+        if (linkEl) {
+          linkEl.href = url || '#';
+          linkEl.classList.toggle('hidden', !url);
+        }
+        overlay?.classList.remove('hidden');
+      }
+
+      function hidePipOverlay() {
+        document.getElementById('pipAppOverlay')?.classList.add('hidden');
+      }
+
+      function triggerLink(url, newTab = true) {
+        const a = document.createElement('a');
+        a.href = url;
+        if (newTab) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function openYoutubePlayerModal(query = '') {
+        const cleanQuery = String(query || '').trim() || 'lofi chill beats';
+        const modal = document.getElementById('youtubePlayerModal');
+        const iframe = document.getElementById('youtubePlayerIframe');
+        const label = document.getElementById('ytQueryLabel');
+        const extBtn = document.getElementById('ytOpenExternalBtn');
+        const searchInp = document.getElementById('ytSearchInput');
+
+        const embedUrl = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(cleanQuery)}&autoplay=1`;
+        const externalUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}`;
+
+        if (iframe) iframe.src = embedUrl;
+        if (label) label.textContent = `Playing: ${cleanQuery}`;
+        if (searchInp) searchInp.value = query ? cleanQuery : '';
+        if (extBtn) extBtn.href = externalUrl;
+        modal?.classList.remove('hidden');
+        logActionEntry(`YouTube Player: ${cleanQuery}`);
+        return { ok: true, playing: cleanQuery, embedUrl };
+      }
+
+      function closeYoutubePlayerModal() {
+        const iframe = document.getElementById('youtubePlayerIframe');
+        if (iframe) iframe.src = 'about:blank';
+        document.getElementById('youtubePlayerModal')?.classList.add('hidden');
+      }
+
+      function openAppSafe(appName, extraQuery = '') {
+        const key = String(appName || '').toLowerCase().trim();
+
+        if (key === 'youtube') {
+          return openYoutubePlayerModal(extraQuery);
+        }
+        if (key === 'camera') {
+          openVisionModal('camera');
+          return { ok: true, opened: 'Camera Vision' };
+        }
+        if (key === 'calculator') {
+          document.getElementById('calcModal')?.classList.remove('hidden');
+          return { ok: true, opened: 'Calculator' };
+        }
+
+        // Native Android APK WebView bridge first
+        if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
+          try {
+            window.AndroidBridge.openApp(key);
+            logActionEntry(`AndroidBridge.openApp("${key}")`);
+            return { ok: true, opened: key, bridge: true };
+          } catch {}
+        }
+
+        const appCatalog = {
+          youtube: { deep: 'vnd.youtube://', web: 'https://www.youtube.com/', label: 'YouTube' },
+          whatsapp: { deep: 'whatsapp://send', web: 'https://wa.me/', label: 'WhatsApp' },
+          facebook: { deep: 'fb://', web: 'https://www.facebook.com/', label: 'Facebook' },
+          telegram: { deep: 'tg://', web: 'https://t.me/', label: 'Telegram' },
+          instagram: { deep: 'instagram://', web: 'https://www.instagram.com/', label: 'Instagram' },
+          maps: { deep: 'geo:0,0?q=', web: 'https://maps.google.com/', label: 'Google Maps' },
+          phone: { deep: 'tel:', web: 'tel:', label: 'Phone Dialer' },
+          dialer: { deep: 'tel:', web: 'tel:', label: 'Phone Dialer' },
+          sms: { deep: 'sms:', web: 'sms:', label: 'Messages' },
+          spotify: { deep: 'spotify://', web: 'https://open.spotify.com/', label: 'Spotify' },
+          gmail: { deep: 'mailto:', web: 'https://mail.google.com/', label: 'Gmail' },
+        };
+
+        const entry = appCatalog[key];
+        if (!entry) {
+          return { ok: false, error: `App "${key}" is not mapped.` };
+        }
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (key === 'phone' || key === 'dialer' || key === 'sms') {
+          window.location.href = entry.deep;
+        } else if (isMobile) {
+          triggerLink(entry.deep, false);
+          showPipOverlay(`${entry.label} Active`, `Launching ${entry.label}. Say "বন্ধ করো" to close this overlay.`, entry.web);
+        } else {
+          triggerLink(entry.web, true);
+          showPipOverlay(`${entry.label} Mini Overlay`, `${entry.label} opened. Say "বন্ধ করো" or "close app" to dismiss.`, entry.web);
+        }
+
+        return { ok: true, opened: entry.label, url: entry.web };
+      }
+
+      function closeCurrentApp() {
+        let bridged = false;
+        if (window.AndroidBridge && typeof window.AndroidBridge.closeCurrentApp === 'function') {
+          try {
+            window.AndroidBridge.closeCurrentApp();
+            bridged = true;
+          } catch {}
+        }
+        closeYoutubePlayerModal();
+        hidePipOverlay();
+        closeVisionModal();
+        document.getElementById('calcModal')?.classList.add('hidden');
+        document.getElementById('waModal')?.classList.add('hidden');
+        document.getElementById('settingsModal')?.classList.add('hidden');
+        logActionEntry(bridged ? 'AndroidBridge.closeCurrentApp()' : 'Closed active app / player');
+        showSubtitle('বন্ধ করে দিয়েছি', 2600);
+        return { ok: true, closed: true, confirmation: 'বন্ধ করে দিয়েছি' };
+      }
+
+      async function autoPostAction(platform, content) {
+        const plat = String(platform || 'facebook').toLowerCase().trim();
+        const text = String(content || '').trim();
+        if (!text) return { ok: false, error: 'Empty post content' };
+
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {}
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.autoPost === 'function') {
+          try {
+            window.AndroidBridge.autoPost(plat, text);
+            logActionEntry(`AndroidBridge.autoPost("${plat}")`);
+          } catch {}
+        }
+
+        let shareUrl = `https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(text)}`;
+        if (plat === 'whatsapp') {
+          shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        } else if (plat === 'telegram') {
+          shareUrl = `https://t.me/share/url?text=${encodeURIComponent(text)}`;
+        } else if (plat === 'x' || plat === 'twitter') {
+          shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+        }
+
+        triggerLink(shareUrl, true);
+        showPipOverlay(`Auto-Post (${plat})`, `Copied to clipboard & opened ${plat} composer:\n"${text.slice(0, 90)}"`, shareUrl);
+        return { ok: true, platform: plat, copied: true, shareUrl };
+      }
+
+      function tapScreenTextAction(text) {
+        const target = String(text || '').trim();
+        if (!target) return { ok: false, error: 'Missing tap text' };
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.tapText === 'function') {
+          try {
+            window.AndroidBridge.tapText(target);
+            logActionEntry(`AndroidBridge.tapText("${target}")`);
+            return { ok: true, tapped: target, bridge: true };
+          } catch {}
+        }
+
+        const needle = target.toLowerCase();
+        const candidates = [...document.querySelectorAll('button, a, [role="button"], label')];
+        const match = candidates.find((el) => (el.textContent || '').trim().toLowerCase().includes(needle));
+        if (match) {
+          match.click();
+          logActionEntry(`Tapped "${target}"`);
+          return { ok: true, tapped: target };
+        }
+        return { ok: false, error: `Could not find "${target}" on screen.` };
+      }
+
+      function scrollScreenAction(direction) {
+        const dir = String(direction || 'down').toLowerCase().trim();
+        if (window.AndroidBridge && typeof window.AndroidBridge.scrollScreen === 'function') {
+          try {
+            window.AndroidBridge.scrollScreen(dir);
+            logActionEntry(`AndroidBridge.scrollScreen("${dir}")`);
+            return { ok: true, direction: dir, bridge: true };
+          } catch {}
+        }
+
+        if (dir === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else if (dir === 'bottom') window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        else if (dir === 'up') window.scrollBy({ top: -window.innerHeight * 0.75, behavior: 'smooth' });
+        else window.scrollBy({ top: window.innerHeight * 0.75, behavior: 'smooth' });
+
+        return { ok: true, direction: dir };
+      }
+
+      // ---------- Smart Routines ----------
+      async function executeRoutine(routineName) {
+        const name = String(routineName || '').toLowerCase();
+        if (name === 'good_morning') {
+          const weather = await fetchWeatherSummary();
+          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          logActionEntry('Executed Good Morning Routine');
+          const msg = `Good morning! It is ${nowStr}. ${weather}`;
+          appendChatMessage('model', msg, 'Good Morning');
+          state.happyUntil = performance.now() + 2600;
+          speakText(msg);
+          return { ok: true, routine: 'good_morning', weather, time: nowStr };
+        }
+        if (name === 'focus_mode') {
+          addTimer(25, 'Focus 25m');
+          toggleLofiMusic(true);
+          logActionEntry('Activated Focus Mode (25m + Lo-Fi)');
+          const msg = 'Focus mode active! 25 minute timer started with calming lo-fi music.';
+          appendChatMessage('model', msg, 'Focus Mode');
+          speakText(msg);
+          return { ok: true, routine: 'focus_mode', minutes: 25 };
+        }
+        if (name === 'night_mode') {
+          state.nightMode = !state.nightMode;
+          document.documentElement.setAttribute('data-night', state.nightMode ? 'true' : 'false');
+          const badge = document.getElementById('nightModeBadge');
+          if (badge) {
+            badge.classList.toggle('hidden', !state.nightMode);
+            badge.classList.toggle('inline-flex', state.nightMode);
+          }
+          if (state.nightMode) toggleLofiMusic(false);
+          logActionEntry(state.nightMode ? 'Night Mode dimmed' : 'Night Mode off');
+          const msg = state.nightMode ? 'Goodnight! Dimming the screen softly for you.' : 'Brightening the display back up!';
+          appendChatMessage('model', msg, 'Night Mode');
+          speakText(msg);
+          return { ok: true, routine: 'night_mode', active: state.nightMode };
+        }
+        return { ok: false, error: 'Unknown routine' };
+      }
+
+      // ---------- Master Tool Dispatcher ----------
+      async function executeToolCall(fnName, args = {}) {
+        logActionEntry(`Action: ${fnName}`);
+        showSubtitle(`Executing ${fnName.replace(/_/g, ' ')}...`, 2400);
+
+        switch (fnName) {
+          case 'play_youtube':
+            return openYoutubePlayerModal(args.query);
+
+          case 'open_app':
+            return openAppSafe(args.app_name, args.query || '');
+
+          case 'close_current_app':
+            return closeCurrentApp();
+
+          case 'auto_post':
+            return await autoPostAction(args.platform, args.content);
+
+          case 'tap_screen_text':
+            return tapScreenTextAction(args.text);
+
+          case 'scroll_screen':
+            return scrollScreenAction(args.direction);
+
+          case 'camera_vision':
+          case 'analyze_camera':
+            if (window.AndroidBridge?.openCamera) {
+              try { window.AndroidBridge.openCamera(); } catch {}
+            }
+            openVisionModal('camera', args.prompt);
+            return { ok: true, modal: 'camera_vision_opened' };
+
+          case 'set_timer_or_alarm':
+          case 'set_alarm_or_timer':
+            return addTimer(args.minutes, args.label || 'Alarm');
+
+          case 'save_note':
+          case 'take_note': {
+            const content = String(args.text ?? args.content ?? '').trim();
+            if (!content) return { ok: false, error: 'Empty note' };
+            state.notes.unshift({ id: `n_${Date.now()}`, text: content });
+            saveJson(STORAGE_KEYS.NOTES, state.notes);
+            renderNotes();
+            return { ok: true, saved: content };
+          }
+
+          case 'make_call': {
+            const num = String(args.phone_number || '').replace(/[^\d+]/g, '');
+            if (!num) return { ok: false, error: 'Invalid phone number' };
+            window.location.href = `tel:${num}`;
+            return { ok: true, dialing: num };
+          }
+
+          case 'send_whatsapp': {
+            const cleanPhone = String(args.phone || '').replace(/[^\d]/g, '');
+            const msg = String(args.message || '');
+            const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+            triggerLink(url, true);
+            return { ok: true, phone: cleanPhone, url };
+          }
+
+          case 'search_web': {
+            const q = String(args.query || '').trim();
+            const eng = String(args.engine || 'google').toLowerCase();
+            if (eng === 'youtube') {
+              return openYoutubePlayerModal(q);
+            }
+            const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+            triggerLink(url, true);
+            return { ok: true, query: q, engine: eng };
+          }
+
+          case 'copy_to_clipboard':
+            try {
+              await navigator.clipboard.writeText(String(args.text || ''));
+              showToast('Copied to clipboard');
+              return { ok: true };
+            } catch {
+              return { ok: false, error: 'Clipboard access blocked' };
+            }
+
+          case 'add_todo_task': {
+            const title = String(args.title || '').trim();
+            if (!title) return { ok: false, error: 'Empty task' };
+            state.tasks.unshift({ id: `t_${Date.now()}`, title, completed: false });
+            saveJson(STORAGE_KEYS.TASKS, state.tasks);
+            return { ok: true, added: title };
+          }
+
+          case 'toggle_todo_task': {
+            const q = String(args.query || '').toLowerCase();
+            const match = state.tasks.find((t) => t.title.toLowerCase().includes(q));
+            if (!match) return { ok: false, error: 'Task not found' };
+            match.completed = typeof args.completed === 'boolean' ? args.completed : !match.completed;
+            saveJson(STORAGE_KEYS.TASKS, state.tasks);
+            return { ok: true, title: match.title, completed: match.completed };
+          }
+
+          case 'save_user_preference': {
+            const k = String(args.key || '').trim();
+            const v = String(args.value || '').trim();
+            if (!k || !v) return { ok: false, error: 'Missing preference' };
+            state.prefs[k] = v;
+            saveJson(STORAGE_KEYS.PREFS, state.prefs);
+            return { ok: true, key: k, value: v };
+          }
+
+          case 'upload_and_read':
+            openVisionModal('upload', args.task);
+            return { ok: true, modal: 'image_analyzer_opened' };
+
+          case 'run_routine':
+            return await executeRoutine(args.routine_name);
+
+          case 'get_weather_briefing': {
+            const summary = await fetchWeatherSummary(String(args.city || ''));
+            return { ok: true, weather: summary };
+          }
+
+          case 'device_info':
+            return {
+              ok: true,
+              time: new Date().toLocaleTimeString(),
+              date: new Date().toLocaleDateString(),
+              online: navigator.onLine,
+              androidBridge: Boolean(window.AndroidBridge),
+            };
+
+          default:
+            return { ok: false, error: `Unknown tool ${fnName}` };
+        }
+      }
+
+      // ---------- Server REST JSON Chat Client (Strict 8s Timeout) ----------
+      async function sendToGeminiRest(userText, imageInline = null) {
+        if (!userText && !imageInline) return;
+        stopAllSpeech();
+        if (state.activeRestAbort) {
+          try { state.activeRestAbort.abort(); } catch {}
+          state.activeRestAbort = null;
+        }
+
+        // Fast instant close when YouTube player or overlay is open
+        const ytOpen = !document.getElementById('youtubePlayerModal')?.classList.contains('hidden');
+        if (!imageInline && ytOpen && CLOSE_MEDIA_RE.test(String(userText).trim())) {
+          closeCurrentApp();
+          appendChatMessage('model', 'বন্ধ করে দিয়েছি!');
+          speakText('বন্ধ করে দিয়েছি!');
+          return;
+        }
+
+        // Creator Attribution fast guarantee
+        if (!imageInline && CREATOR_ASK_RE.test(userText)) {
+          const isBn = isBengaliText(userText) || /tomake|ke|baniyeche/i.test(userText);
+          const creatorReply = isBn
+            ? 'আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!'
+            : 'I was created and developed by my boss RJ JIHAD!';
+          appendChatMessage('model', creatorReply);
+          state.happyUntil = performance.now() + 2600;
+          speakText(creatorReply);
+          return;
+        }
+
+        const parts = [];
+        if (imageInline) {
+          parts.push({ inlineData: imageInline });
+        }
+        parts.push({ text: userText || 'Please inspect this image.' });
+
+        state.history.push({ role: 'user', parts });
+        if (state.history.length > 24) state.history = state.history.slice(-24);
+
+        state.isProcessing = true;
+        setCoreMode('thinking');
+        showSubtitle('Thinking...', 0);
+
+        try {
+          await runRestTurnLoop();
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Unable to connect to Aether server.';
+          appendChatMessage('model', msg, 'Error');
+          showSubtitle(msg, 5500);
+          setCoreMode('idle');
+          scheduleZeroTapRestart(650);
+        } finally {
+          state.isProcessing = false;
+          if (state.coreMode === 'thinking') {
+            setCoreMode('idle');
+          }
+        }
+      }
+
+      async function runRestTurnLoop(depth = 0) {
+        if (depth > 4) {
+          state.isProcessing = false;
+          setCoreMode('idle');
+          return;
+        }
+
+        const controller = new AbortController();
+        state.activeRestAbort = controller;
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        let payload;
+        try {
+          const res = await fetch('/api/gemini/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: state.history,
+              model: 'gemini-2.5-flash',
+              userContext: buildUserContextString(),
+            }),
+            signal: controller.signal,
+          });
+
+          payload = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(payload.error || `Server error (${res.status})`);
+          }
+          if (payload.error) {
+            throw new Error(payload.error);
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('Request timed out after 8 seconds. Please try again.');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timeoutId);
+          if (state.activeRestAbort === controller) {
+            state.activeRestAbort = null;
+          }
+        }
+
+        if (payload.candidateContent) {
+          state.history.push(payload.candidateContent);
+        }
+
+        const pendingCalls = Array.isArray(payload.functionCalls) ? payload.functionCalls : [];
+        if (pendingCalls.length > 0) {
+          const responseParts = [];
+          for (const call of pendingCalls) {
+            const result = await executeToolCall(call.name, call.args || {});
+            responseParts.push({
+              functionResponse: {
+                id: call.id,
+                name: call.name,
+                response: result,
+              },
+            });
+          }
+          state.history.push({ role: 'user', parts: responseParts });
+          await runRestTurnLoop(depth + 1);
+          return;
+        }
+
+        const finalReply = String(payload.text || '').trim();
+        if (finalReply) {
+          appendChatMessage('model', finalReply);
+          state.happyUntil = performance.now() + 1800;
+          speakText(finalReply);
+        } else {
+          setCoreMode('idle');
+          scheduleZeroTapRestart(320);
+        }
+      }
+
+      // ---------- Gemini Multimodal Live WebSocket Bridge ----------
+      function floatTo16BitPcmBase64(float32Arr) {
+        const buf = new ArrayBuffer(float32Arr.length * 2);
+        const view = new DataView(buf);
+        for (let i = 0; i < float32Arr.length; i++) {
+          const s = Math.max(-1, Math.min(1, float32Arr[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function enqueueLivePcmAudio(base64Str) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.livePlayCtx) {
+          state.livePlayCtx = new AudioCtx({ sampleRate: 24000 });
+          state.liveAnalyser = state.livePlayCtx.createAnalyser();
+          state.liveAnalyser.fftSize = 256;
+          state.liveFreqData = new Uint8Array(state.liveAnalyser.frequencyBinCount);
+          state.liveAnalyser.connect(state.livePlayCtx.destination);
+          state.liveNextPlayTime = state.livePlayCtx.currentTime;
+        }
+        if (state.livePlayCtx.state === 'suspended') {
+          state.livePlayCtx.resume();
+        }
+
+        const bin = atob(base64Str);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const view = new DataView(bytes.buffer);
+        const samples = new Float32Array(bytes.length / 2);
+        for (let i = 0; i < samples.length; i++) {
+          samples[i] = view.getInt16(i * 2, true) / 32768;
+        }
+
+        const audioBuf = state.livePlayCtx.createBuffer(1, samples.length, 24000);
+        audioBuf.getChannelData(0).set(samples);
+
+        const src = state.livePlayCtx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(state.liveAnalyser);
+
+        const now = state.livePlayCtx.currentTime;
+        const startAt = Math.max(now + 0.02, state.liveNextPlayTime);
+        state.liveNextPlayTime = startAt + audioBuf.duration;
+
+        state.liveActiveSources.add(src);
+        if (state.coreMode !== 'gesturing') setCoreMode('speaking');
+        if (!state.gestureTimer) scheduleSpeechGestures();
+
+        src.onended = () => {
+          state.liveActiveSources.delete(src);
+          if (state.liveActiveSources.size === 0 && !state.ttsSpeaking) {
+            stopSpeechGestures();
+            setMouthShape('closed');
+            setCoreMode(state.micListening ? 'listening' : 'idle');
+          }
+        };
+        src.start(startAt);
+      }
+
+      async function startGeminiLiveMic() {
+        stopAllSpeech();
+        if (state.recognition) {
+          try { state.recognition.abort(); } catch {}
+        }
+
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const voiceParam = encodeURIComponent(state.settings.voiceProfile || 'Aoede');
+        const ctxParam = encodeURIComponent(buildUserContextString());
+        const wsUrl = `${proto}//${window.location.host}/api/gemini/live?voice=${voiceParam}&ctx=${ctxParam}`;
+
+        return new Promise((resolve, reject) => {
+          const ws = new WebSocket(wsUrl);
+          state.liveWs = ws;
+          let settled = false;
+
+          const timeout = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              try { ws.close(); } catch {}
+              reject(new Error('Live socket timeout'));
+            }
+          }, 5000);
+
+          ws.onmessage = async (evt) => {
+            let msg = {};
+            try { msg = JSON.parse(evt.data); } catch { return; }
+
+            if (msg.type === 'ready') {
+              clearTimeout(timeout);
+              if (!settled) {
+                settled = true;
+                resolve(true);
+              }
+              state.liveReady = true;
+              try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.liveStream = stream;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const micCtx = new AudioCtx({ sampleRate: 16000 });
+                state.liveMicCtx = micCtx;
+                const source = micCtx.createMediaStreamSource(stream);
+                const proc = micCtx.createScriptProcessor(4096, 1, 1);
+                state.liveProcessor = proc;
+                proc.onaudioprocess = (e) => {
+                  if (ws.readyState !== WebSocket.OPEN) return;
+                  const pcm = e.inputBuffer.getChannelData(0);
+                  ws.send(JSON.stringify({ type: 'audio', data: floatTo16BitPcmBase64(pcm) }));
+                };
+                source.connect(proc);
+                proc.connect(micCtx.destination);
+                state.micListening = true;
+                state.isListening = true;
+                setCoreMode('listening');
+                showSubtitle('Live Voice Active — Speak freely...', 3000);
+              } catch {
+                stopGeminiLiveMic();
+                showToast('Microphone permission required');
+              }
+            } else if (msg.type === 'audio' && msg.data) {
+              enqueueLivePcmAudio(msg.data);
+            } else if (msg.type === 'inputTranscript' && msg.text) {
+              state.liveInputTranscriptBuf += msg.text;
+              showSubtitle(state.liveInputTranscriptBuf, 0);
+            } else if (msg.type === 'outputTranscript' && msg.text) {
+              state.liveOutputTranscriptBuf += msg.text;
+              showSubtitle(state.liveOutputTranscriptBuf, 0);
+            } else if (msg.type === 'interrupted') {
+              stopAllSpeech();
+            } else if (msg.type === 'turnComplete') {
+              if (state.liveInputTranscriptBuf.trim()) {
+                appendChatMessage('user', state.liveInputTranscriptBuf.trim(), 'Live Voice');
+                state.liveInputTranscriptBuf = '';
+              }
+              if (state.liveOutputTranscriptBuf.trim()) {
+                appendChatMessage('model', state.liveOutputTranscriptBuf.trim(), state.settings.voiceProfile);
+                state.liveOutputTranscriptBuf = '';
+              }
+              if (state.liveActiveSources.size === 0) {
+                stopSpeechGestures();
+                setMouthShape('closed');
+                setCoreMode(state.micListening ? 'listening' : 'idle');
+              }
+            } else if (msg.type === 'toolCall' && Array.isArray(msg.functionCalls)) {
+              const responses = [];
+              for (const fc of msg.functionCalls) {
+                const result = await executeToolCall(fc.name, fc.args || {});
+                responses.push({ id: fc.id, name: fc.name, response: result });
+              }
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'toolResponse', functionResponses: responses }));
+              }
+            } else if (msg.type === 'error') {
+              clearTimeout(timeout);
+              if (!settled) {
+                settled = true;
+                reject(new Error(msg.error || 'Live error'));
+              } else {
+                showToast(msg.error || 'Live stream closed');
+              }
+            }
+          };
+
+          ws.onclose = () => {
+            clearTimeout(timeout);
+            state.liveReady = false;
+            if (!settled) {
+              settled = true;
+              reject(new Error('Live connection closed'));
+            }
+          };
+        });
+      }
+
+      function stopGeminiLiveMic() {
+        state.micListening = false;
+        state.isListening = false;
+        if (state.liveProcessor) {
+          try { state.liveProcessor.disconnect(); } catch {}
+          state.liveProcessor = null;
+        }
+        if (state.liveStream) {
+          state.liveStream.getTracks().forEach((t) => t.stop());
+          state.liveStream = null;
+        }
+        if (state.liveMicCtx) {
+          try { state.liveMicCtx.close(); } catch {}
+          state.liveMicCtx = null;
+        }
+        if (state.liveWs) {
+          try { state.liveWs.close(); } catch {}
+          state.liveWs = null;
+        }
+        state.liveReady = false;
+        if (state.coreMode === 'listening') setCoreMode('idle');
+      }
+
+      // ---------- Zero-Tap Continuous SpeechRecognition ----------
+      function startZeroTapListening(forceSingleTap = false) {
+        if (!forceSingleTap && (!state.settings.autoListen || state.micPausedByUser)) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          state.isListening = false;
+          state.micListening = false;
+          setCoreMode('idle');
+          showSubtitle('Speech recognition unavailable — use History & Tools text chat.', 4000);
+          return;
+        }
+        if (state.ttsSpeaking || state.liveActiveSources.size > 0 || state.isListening || state.micListening) return;
+
+        if (state.recognition) {
+          try { state.recognition.abort(); } catch {}
+        }
+
+        const rec = new SR();
+        state.recognition = rec;
+        rec.lang = state.settings.language === 'auto' ? 'bn-BD' : state.settings.language;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.continuous = false;
+
+        let finalTranscript = '';
+
+        rec.onstart = () => {
+          state.micListening = true;
+          state.isListening = true;
+          setCoreMode('listening');
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const txt = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += `${txt} `;
+            else interim += txt;
+          }
+          const preview = (finalTranscript || interim).trim();
+          if (preview) showSubtitle(`“${preview}”`, 0);
+        };
+
+        rec.onerror = (ev) => {
+          state.micListening = false;
+          state.isListening = false;
+          if (state.coreMode === 'listening') setCoreMode('idle');
+          if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+            showSubtitle('Allow microphone permission or use History & Tools text chat.', 5000);
+            return;
+          }
+          if (state.settings.autoListen && !state.micPausedByUser) {
+            scheduleZeroTapRestart(650);
+          }
+        };
+
+        rec.onend = () => {
+          state.micListening = false;
+          state.isListening = false;
+          const clean = finalTranscript.trim();
+          if (!clean) {
+            if (state.coreMode === 'listening') setCoreMode('idle');
+            if (state.settings.autoListen && !state.micPausedByUser) {
+              scheduleZeroTapRestart(320);
+            }
+            return;
+          }
+
+          if (STOP_LISTEN_RE.test(clean)) {
+            state.micPausedByUser = true;
+            state.settings.autoListen = false;
+            saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+            syncAutoListenPill();
+            appendChatMessage('user', clean, 'Voice');
+            const pauseReply = isBengaliText(clean)
+              ? 'ঠিক আছে, আমি চুপ করছি। ডাকলে আবার শুনবো!'
+              : 'Okay, pausing listening. Tap the mic whenever you want me back!';
+            appendChatMessage('model', pauseReply);
+            speakText(pauseReply);
+            return;
+          }
+
+          appendChatMessage('user', clean, 'Voice');
+          sendToGeminiRest(clean);
+        };
+
+        try {
+          rec.start();
+        } catch {
+          state.micListening = false;
+          state.isListening = false;
+          setCoreMode('idle');
+          showSubtitle('Tap mic again to start voice recognition.', 3500);
+        }
+      }
+
+      async function handleMicOrbToggle() {
+        unlockAudioPlayback(false);
+
+        if (state.isProcessing || state.coreMode === 'thinking') {
+          state.isProcessing = false;
+          if (state.activeRestAbort) {
+            try { state.activeRestAbort.abort(); } catch {}
+            state.activeRestAbort = null;
+          }
+          setCoreMode('idle');
+          showSubtitle('Ready. Tap mic or type anytime.', 2500);
+          return;
+        }
+
+        if (state.coreMode === 'speaking' || state.coreMode === 'gesturing') {
+          stopAllSpeech();
+          state.micPausedByUser = false;
+          scheduleZeroTapRestart(220);
+          return;
+        }
+
+        if (state.isListening || state.micListening) {
+          state.micPausedByUser = true;
+          stopGeminiLiveMic();
+          if (state.recognition) {
+            try { state.recognition.stop(); } catch {}
+          }
+          state.micListening = false;
+          state.isListening = false;
+          setCoreMode('idle');
+          return;
+        }
+
+        if (state.settings.engineMode === 'live') {
+          try {
+            await startGeminiLiveMic();
+          } catch (err) {
+            showToast(err instanceof Error ? err.message : 'Live mode unavailable');
+            startZeroTapListening(true);
+          }
+          return;
+        }
+
+        startZeroTapListening(true);
+      }
+
+      // ---------- Vision Modal (Live Camera & Image Upload OCR) ----------
+      function openVisionModal(tab = 'camera', promptHint = '') {
+        const modal = document.getElementById('visionModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+
+        if (promptHint) {
+          const pInput = document.getElementById('visionPromptInput');
+          if (pInput) pInput.value = promptHint;
+        }
+        switchVisionTab(tab);
+      }
+
+      function closeVisionModal() {
+        document.getElementById('visionModal')?.classList.add('hidden');
+        stopCameraStream();
+      }
+
+      function switchVisionTab(tab) {
+        const isCam = tab === 'camera';
+        const tabCam = document.getElementById('visionTabCamera');
+        const tabUp = document.getElementById('visionTabUpload');
+        const paneCam = document.getElementById('visionPaneCamera');
+        const paneUp = document.getElementById('visionPaneUpload');
+        const btnAnalyzeUp = document.getElementById('btnAnalyzeUploaded');
+
+        if (tabCam) {
+          tabCam.className = isCam
+            ? 'min-h-[40px] rounded-lg py-1.5 text-xs font-medium bg-sky-400/25 text-sky-100 border border-sky-300/40 transition'
+            : 'min-h-[40px] rounded-lg py-1.5 text-xs font-medium text-slate-400 hover:text-slate-100 border border-transparent transition';
+        }
+        if (tabUp) {
+          tabUp.className = !isCam
+            ? 'min-h-[40px] rounded-lg py-1.5 text-xs font-medium bg-pink-400/25 text-pink-100 border border-pink-300/40 transition'
+            : 'min-h-[40px] rounded-lg py-1.5 text-xs font-medium text-slate-400 hover:text-slate-100 border border-transparent transition';
+        }
+        if (paneCam) paneCam.classList.toggle('hidden', !isCam);
+        if (paneUp) paneUp.classList.toggle('hidden', isCam);
+        if (btnAnalyzeUp) btnAnalyzeUp.classList.toggle('hidden', isCam || !state.uploadedImageData);
+
+        if (isCam) startCameraStream();
+        else stopCameraStream();
+      }
+
+      async function startCameraStream() {
+        stopCameraStream();
+        const video = document.getElementById('cameraVideo');
+        const holder = document.getElementById('cameraPlaceholder');
+        if (!navigator.mediaDevices?.getUserMedia || !video) {
+          if (holder) holder.textContent = 'Camera API unavailable on this browser.';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.cameraFacing },
+            audio: false,
+          });
+          state.cameraStream = stream;
+          video.srcObject = stream;
+          if (holder) holder.classList.add('hidden');
+        } catch {
+          if (holder) {
+            holder.classList.remove('hidden');
+            holder.textContent = 'Camera permission denied. Upload a photo instead!';
+          }
+        }
+      }
+
+      function stopCameraStream() {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+      }
+
+      function captureCameraFrameAndAnalyze() {
+        const video = document.getElementById('cameraVideo');
+        if (!video || !video.videoWidth) {
+          showToast('Camera is starting...');
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        const maxW = 960;
+        const scale = Math.min(1, maxW / video.videoWidth);
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        const base64 = dataUrl.split(',')[1];
+        const prompt = document.getElementById('visionPromptInput')?.value.trim() || 'Explain what you see clearly.';
+
+        closeVisionModal();
+        appendChatMessage('user', `[Camera Vision] ${prompt}`, 'Vision');
+        sendToGeminiRest(prompt, { mimeType: 'image/jpeg', data: base64 });
+      }
+
+      function handleUploadedFile(file) {
+        if (!file) return;
+        const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        const mime = allowed.includes(file.type) ? file.type : 'image/jpeg';
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          state.uploadedImageData = dataUrl.split(',')[1] || '';
+          state.uploadedMimeType = mime;
+
+          const previewWrap = document.getElementById('uploadPreviewWrap');
+          const previewImg = document.getElementById('uploadPreviewImg');
+          const btnAnalyzeUp = document.getElementById('btnAnalyzeUploaded');
+          if (previewImg) previewImg.src = dataUrl;
+          if (previewWrap) previewWrap.classList.remove('hidden');
+          if (btnAnalyzeUp) btnAnalyzeUp.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ---------- Calculator ----------
+      let calcExpr = '0';
+      function handleCalcKey(k) {
+        const disp = document.getElementById('calcDisplay');
+        if (k === 'C') {
+          calcExpr = '0';
+        } else if (k === '=') {
+          try {
+            if (!/^[0-9+\-*/().\s]+$/.test(calcExpr)) throw new Error('Invalid');
+            const val = Function(`"use strict"; return (${calcExpr})`)();
+            calcExpr = Number.isFinite(val) ? String(Math.round(val * 1e8) / 1e8) : 'Error';
+          } catch {
+            calcExpr = 'Error';
+          }
+        } else {
+          calcExpr = calcExpr === '0' || calcExpr === 'Error' ? k : calcExpr + k;
+        }
+        if (disp) disp.textContent = calcExpr;
+      }
+
+      // ---------- Server Status Check ----------
+      function checkServerEngine() {
+        const bridgeLabel = document.getElementById('bridgeStatusLabel');
+        if (bridgeLabel) {
+          bridgeLabel.textContent = window.AndroidBridge ? 'AndroidBridge Ready' : 'Web Fallback Mode';
+        }
+        fetch('/api/gemini/status')
+          .then((r) => r.json())
+          .then((d) => {
+            const badge = document.getElementById('serverKeyState');
+            if (badge) {
+              badge.textContent = d.configured ? 'ACTIVE' : 'NEEDS SECRET';
+              badge.className = d.configured ? 'font-mono text-emerald-300' : 'font-mono text-amber-300';
+            }
+          })
+          .catch(() => {});
+      }
+
+      // ---------- Event Binding ----------
+      function bindEvents() {
+        // Collapsible History Toggle
+        let historyOpen = true;
+        document.getElementById('btnToggleHistory')?.addEventListener('click', () => {
+          historyOpen = !historyOpen;
+          document.getElementById('historyBody')?.classList.toggle('hidden', !historyOpen);
+          const btn = document.getElementById('btnToggleHistory');
+          if (btn) btn.setAttribute('aria-expanded', String(historyOpen));
+          setLucideIcon('historyChevronWrap', historyOpen ? 'chevron-up' : 'chevron-down', 'w-5 h-5');
+        });
+
+        // Avatar Click -> Sweet Wave + Greeting
+        const waveAndGreet = () => {
+          state.happyUntil = performance.now() + 2400;
+          const greeting = 'হ্যালো! আমি ইথার। আমাকে তৈরি করেছেন আরজে জিহাদ! বলুন কীভাবে সাহায্য করতে পারি?';
+          appendChatMessage('model', greeting);
+          speakText(greeting);
+        };
+        document.getElementById('animeAvatarSvg')?.addEventListener('click', waveAndGreet);
+
+        // Floating Pill Controls
+        document.getElementById('btnAutoListenPill')?.addEventListener('click', () => {
+          unlockAudioPlayback(false);
+          if (!state.settings.autoListen || state.micPausedByUser) {
+            state.settings.autoListen = true;
+            state.micPausedByUser = false;
+            saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+            syncAutoListenPill();
+            showToast('Auto-Listen ON');
+            startZeroTapListening();
+          } else {
+            state.settings.autoListen = false;
+            state.micPausedByUser = true;
+            saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+            if (state.recognition) {
+              try { state.recognition.abort(); } catch {}
+            }
+            stopGeminiLiveMic();
+            state.micListening = false;
+            state.isListening = false;
+            setCoreMode('idle');
+            syncAutoListenPill();
+            showToast('Auto-Listen OFF');
+          }
+        });
+
+        document.getElementById('btnVoiceOrb')?.addEventListener('click', handleMicOrbToggle);
+        document.getElementById('btnPillCamera')?.addEventListener('click', () => openVisionModal('camera'));
+        document.getElementById('btnHistoryUpload')?.addEventListener('click', () => openVisionModal('upload'));
+
+        // Settings Modal Openers (Corner + Pill)
+        const openSettings = () => {
+          document.getElementById('settingEngine').value = state.settings.engineMode;
+          document.getElementById('settingVoicePreset').value = state.settings.voiceProfile;
+          document.getElementById('settingLanguage').value = state.settings.language;
+          document.getElementById('settingPitch').value = String(state.settings.pitch);
+          document.getElementById('pitchValueLabel').textContent = Number(state.settings.pitch).toFixed(2);
+          document.getElementById('settingRate').value = String(state.settings.rate);
+          document.getElementById('rateValueLabel').textContent = Number(state.settings.rate).toFixed(2);
+          document.getElementById('settingAutoListen').checked = Boolean(state.settings.autoListen);
+          document.getElementById('settingsModal')?.classList.remove('hidden');
+        };
+        document.getElementById('btnCornerSettings')?.addEventListener('click', openSettings);
+        document.getElementById('btnPillSettings')?.addEventListener('click', openSettings);
+        document.getElementById('btnCloseSettings')?.addEventListener('click', () => {
+          document.getElementById('settingsModal')?.classList.add('hidden');
+        });
+
+        document.getElementById('settingPitch')?.addEventListener('input', (e) => {
+          document.getElementById('pitchValueLabel').textContent = Number(e.target.value).toFixed(2);
+        });
+        document.getElementById('settingRate')?.addEventListener('input', (e) => {
+          document.getElementById('rateValueLabel').textContent = Number(e.target.value).toFixed(2);
+        });
+        document.getElementById('btnTestVoice')?.addEventListener('click', () => {
+          state.settings.pitch = Number(document.getElementById('settingPitch').value);
+          state.settings.rate = Number(document.getElementById('settingRate').value);
+          speakText('হ্যালো! আমি ইথার। আমাকে তৈরি করেছেন আরজে জিহাদ। Hi, I am speaking in a sweet voice!');
+        });
+        document.getElementById('btnSaveSettings')?.addEventListener('click', () => {
+          state.settings.engineMode = document.getElementById('settingEngine').value;
+          state.settings.voiceProfile = document.getElementById('settingVoicePreset').value;
+          state.settings.language = document.getElementById('settingLanguage').value;
+          state.settings.pitch = Number(document.getElementById('settingPitch').value);
+          state.settings.rate = Number(document.getElementById('settingRate').value);
+          state.settings.autoListen = document.getElementById('settingAutoListen').checked;
+          if (state.settings.autoListen) state.micPausedByUser = false;
+          saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+          syncAutoListenPill();
+          document.getElementById('settingsModal')?.classList.add('hidden');
+          showToast('Settings saved');
+          if (state.settings.autoListen && !state.micListening) {
+            scheduleZeroTapRestart(250);
+          }
+        });
+
+        // History Text Prompt Form & Quick Prompts
+        document.getElementById('textPromptForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          unlockAudioPlayback(true);
+          const input = document.getElementById('textPromptInput');
+          const txt = input?.value.trim();
+          if (!txt) return;
+          input.value = '';
+          appendChatMessage('user', txt, 'Text');
+          sendToGeminiRest(txt);
+        });
+
+        document.querySelectorAll('.quick-prompt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            unlockAudioPlayback(true);
+            const txt = btn.getAttribute('data-quick-prompt')?.trim();
+            if (!txt) return;
+            appendChatMessage('user', txt, 'Quick');
+            sendToGeminiRest(txt);
+          });
+        });
+
+        document.getElementById('btnClearLog')?.addEventListener('click', () => {
+          state.history = [];
+          const log = document.getElementById('tabPanelChat');
+          if (log) log.innerHTML = '';
+          appendChatMessage('model', 'Conversation cleared! Speak anytime.');
+        });
+
+        // Notes & Timers
+        document.getElementById('addNoteForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('noteInput');
+          const text = inp?.value.trim();
+          if (!text) return;
+          inp.value = '';
+          state.notes.unshift({ id: `n_${Date.now()}`, text });
+          saveJson(STORAGE_KEYS.NOTES, state.notes);
+          renderNotes();
+        });
+        document.getElementById('btnQuickTimer5')?.addEventListener('click', () => {
+          addTimer(5, 'Quick 5m');
+          showToast('5-minute timer started');
+        });
+
+        // Manual Shortcuts & Routines
+        document.querySelectorAll('.app-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const app = chip.getAttribute('data-app');
+            if (app === 'whatsapp') {
+              document.getElementById('waModal')?.classList.remove('hidden');
+              return;
+            }
+            const res = openAppSafe(app);
+            if (res.ok) logActionEntry(`Opened ${res.opened}`);
+          });
+        });
+        document.querySelectorAll('.routine-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const r = btn.getAttribute('data-routine');
+            if (r) executeRoutine(r);
+          });
+        });
+        document.querySelectorAll('.outfit-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const theme = btn.getAttribute('data-outfit-pick');
+            if (theme) applyOutfitTheme(theme);
+          });
+        });
+
+        // PiP Close & Holographic YouTube Player Controls
+        document.getElementById('btnClosePip')?.addEventListener('click', closeCurrentApp);
+        document.getElementById('btnPipDone')?.addEventListener('click', closeCurrentApp);
+        document.getElementById('btnCloseYoutube')?.addEventListener('click', closeYoutubePlayerModal);
+        document.getElementById('btnDismissYoutube')?.addEventListener('click', closeYoutubePlayerModal);
+        document.getElementById('ytSearchForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = document.getElementById('ytSearchInput')?.value.trim();
+          if (q) openYoutubePlayerModal(q);
+        });
+        document.getElementById('ytOpenExternalBtn')?.addEventListener('click', () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
+            try { window.AndroidBridge.openApp('youtube'); } catch {}
+          }
+        });
+
+        // Vision Modal
+        document.getElementById('btnCloseVision')?.addEventListener('click', closeVisionModal);
+        document.getElementById('visionTabCamera')?.addEventListener('click', () => switchVisionTab('camera'));
+        document.getElementById('visionTabUpload')?.addEventListener('click', () => switchVisionTab('upload'));
+        document.getElementById('btnFlipCamera')?.addEventListener('click', () => {
+          state.cameraFacing = state.cameraFacing === 'environment' ? 'user' : 'environment';
+          startCameraStream();
+        });
+        document.getElementById('btnCaptureAnalyze')?.addEventListener('click', captureCameraFrameAndAnalyze);
+        document.getElementById('imageFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleUploadedFile(file);
+        });
+        const dropzone = document.getElementById('uploadDropzone');
+        dropzone?.addEventListener('dragover', (e) => e.preventDefault());
+        dropzone?.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const file = e.dataTransfer?.files?.[0];
+          if (file) handleUploadedFile(file);
+        });
+        document.querySelectorAll('.vision-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = btn.getAttribute('data-vision-preset');
+            const inp = document.getElementById('visionPromptInput');
+            if (inp && p) inp.value = p;
+          });
+        });
+        document.getElementById('btnAnalyzeUploaded')?.addEventListener('click', () => {
+          if (!state.uploadedImageData) return;
+          const prompt = document.getElementById('visionPromptInput')?.value.trim() || 'Explain this image.';
+          const img = state.uploadedImageData;
+          const mime = state.uploadedMimeType;
+          closeVisionModal();
+          appendChatMessage('user', `[Image OCR] ${prompt}`, 'Vision');
+          sendToGeminiRest(prompt, { mimeType: mime, data: img });
+        });
+
+        // Calculator & WhatsApp Modals
+        document.getElementById('btnCloseCalc')?.addEventListener('click', () => {
+          document.getElementById('calcModal')?.classList.add('hidden');
+        });
+        document.getElementById('calcKeys')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-calc]');
+          if (btn) handleCalcKey(btn.getAttribute('data-calc'));
+        });
+        document.getElementById('btnCloseWa')?.addEventListener('click', () => {
+          document.getElementById('waModal')?.classList.add('hidden');
+        });
+        document.getElementById('waForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const phone = document.getElementById('waPhoneInput')?.value.trim();
+          const message = document.getElementById('waMsgInput')?.value.trim();
+          document.getElementById('waModal')?.classList.add('hidden');
+          if (phone && message) {
+            executeToolCall('send_whatsapp', { phone, message });
+          }
+        });
+      }
+
+      // ---------- Boot Immediately (Zero Startup Blockers, Clean Idle Mic State) ----------
+      function boot() {
+        if (window.lucide) window.lucide.createIcons();
+        applyOutfitTheme(state.settings.outfitTheme);
+        initBokehCanvas();
+        startAvatarAnimationLoop();
+        checkServerEngine();
+        renderNotes();
+        renderTimers();
+        bindEvents();
+
+        // Explicit clean idle state until user taps Mic or toggles Auto On
+        state.isProcessing = false;
+        state.isListening = false;
+        state.micListening = false;
+        state.settings.autoListen = false;
+        state.micPausedByUser = true;
+        setCoreMode('idle');
+        syncAutoListenPill();
+
+        appendChatMessage('model', 'হ্যালো! আমি ইথার। কথা বলতে মাইকে ট্যাপ করুন অথবা নিচে লিখুন ✨');
+        showSubtitle('হ্যালো! আমি ইথার — কথা বলতে মাইকে ট্যাপ করুন ✨', 3600);
+
+        // Unlock audio playback on very first user gesture (Mobile Chrome / iOS Safari fix)
+        const firstTapUnlock = () => unlockAudioPlayback(false);
+        document.addEventListener('pointerdown', firstTapUnlock, { once: true, passive: true });
+        document.addEventListener('touchstart', firstTapUnlock, { once: true, passive: true });
+        document.addEventListener('keydown', firstTapUnlock, { once: true });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>

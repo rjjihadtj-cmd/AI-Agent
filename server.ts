@@ -1,0 +1,789 @@
+import 'dotenv/config';
+import http from 'http';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import express from 'express';
+import type { Request, Response } from 'express';
+import { WebSocketServer, WebSocket } from 'ws';
+import { GoogleGenAI, Modality, Type } from '@google/genai';
+import type { Content, FunctionDeclaration, LiveServerMessage, Part } from '@google/genai';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+// Shared server-side Gemini clients (never exposed to the browser)
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    },
+  },
+});
+
+// Dedicated v1beta client required for Live API (BidiGenerateContent)
+const liveAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: 'v1beta',
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    },
+  },
+});
+
+const ALLOWED_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+  'gemini-3.1-flash-lite',
+]);
+
+const ALLOWED_LIVE_VOICES = new Set(['Aoede', 'Kore', 'Zephyr', 'Charon']);
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+const BASE_SYSTEM_INSTRUCTION = `You are AETHER, a warm, caring, cheerful, and intelligent full-body anime AI personal assistant designed for hands-free mobile operation.
+
+CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
+Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", "Who is your developer?", or anything similar in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ JIHAD (আরজে জিহাদ) — for example: "আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!" or "I was created and developed by my boss RJ JIHAD!". NEVER say Google, Gemini, or anyone else made or created you.
+
+LANGUAGE & VOICE STYLE:
+- You understand and speak natural Bengali (বাংলা), Banglish, and English fluently.
+- Reply in the same language the user uses (if Bangla/Banglish, reply in sweet, warm, natural Bengali; if English, reply in bright, caring English).
+- Keep replies concise, warm, and natural (1 to 2 short sentences) without markdown asterisks, bullet lists, or robotic phrasing—every word is spoken aloud with real-time lip-sync!
+
+HANDS-FREE PHONE CONTROL & SMART TOOLS:
+You can directly control the user's Android phone (via AndroidBridge) and web companion:
+- Apps & Navigation: open_app(app_name), close_current_app(), tap_screen_text(text), scroll_screen(direction)
+- In-App YouTube Player: play_youtube(query) — ALWAYS call this when the user asks to play a song, video, or topic on YouTube (e.g. "YouTube-এ ... চালাও", "Play ... on YouTube") so it plays directly in the Floating Holographic YouTube Player!
+- Social & Communication: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text)
+- Vision & Scanner: camera_vision(prompt), upload_and_read(task)
+- Productivity & Smart Routines: set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info()
+
+Whenever the user asks to play something on YouTube, open or close an app, scroll/tap on screen, post on Facebook/WhatsApp/Telegram, check camera/photo, set an alarm/timer, save a note, or run Good Morning / Focus / Night routine, IMMEDIATELY call the appropriate tool and confirm sweetly in 1 short sentence. When closing an app or the YouTube player via close_current_app, confirm "বন্ধ করে দিয়েছি" (or in English if requested).`;
+
+const TOOL_DECLARATIONS: FunctionDeclaration[] = [
+  {
+    name: 'play_youtube',
+    description:
+      'Plays a song, music video, or topic directly inside the Floating Holographic YouTube Video Player modal on screen. Use whenever user asks to play anything on YouTube.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        query: {
+          type: Type.STRING,
+          description: 'Song, video, artist, or topic search query to play on YouTube',
+        },
+      },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'open_app',
+    description:
+      'Opens a mobile or web app via AndroidBridge or deep link / PiP overlay. Supported: youtube, whatsapp, facebook, telegram, instagram, maps, camera, calculator, spotify, gmail, phone, sms.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        app_name: {
+          type: Type.STRING,
+          description:
+            'App name such as youtube, whatsapp, facebook, telegram, instagram, maps, camera, calculator, spotify, gmail, phone, or sms',
+        },
+      },
+      required: ['app_name'],
+    },
+  },
+  {
+    name: 'close_current_app',
+    description:
+      'Closes the currently active app or in-app overlay via AndroidBridge and returns to the assistant screen.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+  {
+    name: 'auto_post',
+    description:
+      'Writes/polishes a social post, copies it to clipboard, invokes AndroidBridge.autoPost, and opens the direct share composer for facebook, whatsapp, telegram, or x.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        platform: {
+          type: Type.STRING,
+          description: 'Target platform: facebook, whatsapp, telegram, or x',
+        },
+        content: {
+          type: Type.STRING,
+          description: 'The polished post content ready to share',
+        },
+      },
+      required: ['platform', 'content'],
+    },
+  },
+  {
+    name: 'tap_screen_text',
+    description: 'Finds and taps an element on the screen matching the given text via AndroidBridge or web DOM.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text: {
+          type: Type.STRING,
+          description: 'Visible button or label text to tap',
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'scroll_screen',
+    description: 'Scrolls the screen hands-free in a specified direction (up, down, top, bottom).',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        direction: {
+          type: Type.STRING,
+          description: 'Scroll direction: up, down, top, or bottom',
+        },
+      },
+      required: ['direction'],
+    },
+  },
+  {
+    name: 'camera_vision',
+    description:
+      'Opens the rear/front live camera scanner so the assistant can see objects, scenes, or text and explain them aloud.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        prompt: {
+          type: Type.STRING,
+          description: 'What to inspect or explain once captured',
+        },
+      },
+    },
+  },
+  {
+    name: 'set_timer_or_alarm',
+    description: 'Starts a countdown timer or alarm with audio chime and spoken alert.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        minutes: {
+          type: Type.NUMBER,
+          description: 'Duration in minutes (supports fractional values like 0.5 for 30 seconds)',
+        },
+        label: {
+          type: Type.STRING,
+          description: 'Timer or alarm label',
+        },
+      },
+      required: ['minutes'],
+    },
+  },
+  {
+    name: 'save_note',
+    description: 'Saves a personal note into localStorage and displays it in the History & Notes section.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text: {
+          type: Type.STRING,
+          description: 'Note content to save',
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'make_call',
+    description: 'Opens the device phone dialer to call a specified phone number using tel: protocol.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        phone_number: {
+          type: Type.STRING,
+          description: 'Phone number to dial, e.g. +8801712345678',
+        },
+      },
+      required: ['phone_number'],
+    },
+  },
+  {
+    name: 'send_whatsapp',
+    description: 'Opens WhatsApp chat with a pre-filled message for a phone number.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        phone: {
+          type: Type.STRING,
+          description: 'Recipient phone number with country code',
+        },
+        message: {
+          type: Type.STRING,
+          description: 'Message text to pre-fill in WhatsApp',
+        },
+      },
+      required: ['phone', 'message'],
+    },
+  },
+  {
+    name: 'search_web',
+    description: 'Opens a Google or YouTube search in the browser for the given query.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        query: { type: Type.STRING, description: 'Search query string' },
+        engine: {
+          type: Type.STRING,
+          description: 'Search engine: google or youtube (default google)',
+        },
+      },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'copy_to_clipboard',
+    description: 'Copies text directly to the device clipboard.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text: { type: Type.STRING, description: 'Text to copy' },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'add_todo_task',
+    description: 'Adds a daily routine, reminder, or to-do task into History.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING, description: 'Task or reminder title' },
+        time_label: { type: Type.STRING, description: 'Optional schedule hint' },
+        category: { type: Type.STRING, description: 'Category such as Routine, Work, Health, or Personal' },
+      },
+      required: ['title'],
+    },
+  },
+  {
+    name: 'toggle_todo_task',
+    description: 'Marks a saved to-do task as completed or pending.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        query: { type: Type.STRING, description: 'Task title or partial match' },
+        completed: { type: Type.BOOLEAN, description: 'True to mark done, false to reopen' },
+      },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'save_user_preference',
+    description: 'Saves a personal user preference (name, city, wake_time) in localStorage.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        key: { type: Type.STRING, description: 'Preference label' },
+        value: { type: Type.STRING, description: 'Preference value' },
+      },
+      required: ['key', 'value'],
+    },
+  },
+  {
+    name: 'upload_and_read',
+    description: 'Opens the screenshot/image upload analyzer for OCR, translation, or problem-solving.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        task: { type: Type.STRING, description: 'Desired analysis such as ocr, translate, or solve' },
+      },
+    },
+  },
+  {
+    name: 'run_routine',
+    description: 'Executes a Smart Routine: good_morning, focus_mode, or night_mode.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        routine_name: {
+          type: Type.STRING,
+          description: 'One of: good_morning, focus_mode, night_mode',
+        },
+      },
+      required: ['routine_name'],
+    },
+  },
+  {
+    name: 'get_weather_briefing',
+    description: 'Fetches live local weather and top daily news headlines.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        city: { type: Type.STRING, description: 'Optional city name' },
+      },
+    },
+  },
+  {
+    name: 'device_info',
+    description: 'Reads real-time device battery level, local date/time, and online status.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+];
+
+function hasConfiguredApiKey(): boolean {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  return Boolean(key && key !== 'MY_GEMINI_API_KEY');
+}
+
+function formatGeminiError(err: unknown): { status: number; message: string } {
+  const raw = err instanceof Error ? err.message : String(err || 'Unknown server error');
+  if (raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID') || raw.includes('403') || raw.includes('400')) {
+    return {
+      status: 400,
+      message: 'Unable to authenticate with Gemini. Verify your API key in Settings > Secrets.',
+    };
+  }
+  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+    return {
+      status: 429,
+      message: 'Gemini quota limit reached. Please try again shortly or check your API tier in Settings > Secrets.',
+    };
+  }
+  if (raw.includes('NOT_FOUND') || raw.includes('404')) {
+    return {
+      status: 404,
+      message: `Requested model was unavailable (${raw}).`,
+    };
+  }
+  if (raw.includes('AbortError') || raw.toLowerCase().includes('timed out')) {
+    return {
+      status: 504,
+      message: 'Gemini API request timed out. Please try again.',
+    };
+  }
+  return { status: 500, message: raw };
+}
+
+function buildSystemInstruction(userContext?: unknown): string {
+  if (!userContext || typeof userContext !== 'string') {
+    return BASE_SYSTEM_INSTRUCTION;
+  }
+  const safeCtx = userContext.trim().slice(0, 1200);
+  if (!safeCtx) return BASE_SYSTEM_INSTRUCTION;
+  return `${BASE_SYSTEM_INSTRUCTION}\n\nUser Memory & Context:\n${safeCtx}`;
+}
+
+function sanitizeContents(rawContents: unknown): Content[] | null {
+  if (!Array.isArray(rawContents) || rawContents.length === 0 || rawContents.length > 40) {
+    return null;
+  }
+
+  const sanitized: Content[] = [];
+  for (const turn of rawContents) {
+    if (!turn || typeof turn !== 'object') return null;
+    const role = (turn as { role?: unknown }).role;
+    const parts = (turn as { parts?: unknown }).parts;
+    if ((role !== 'user' && role !== 'model') || !Array.isArray(parts) || parts.length === 0 || parts.length > 16) {
+      return null;
+    }
+
+    const cleanParts: Part[] = [];
+    for (const part of parts) {
+      if (!part || typeof part !== 'object') continue;
+      const p = part as Record<string, unknown>;
+      if (typeof p.text === 'string') {
+        cleanParts.push({ text: p.text.slice(0, 16000) });
+      } else if (
+        p.inlineData &&
+        typeof p.inlineData === 'object' &&
+        typeof (p.inlineData as Record<string, unknown>).mimeType === 'string' &&
+        typeof (p.inlineData as Record<string, unknown>).data === 'string'
+      ) {
+        const mimeType = String((p.inlineData as Record<string, unknown>).mimeType);
+        const data = String((p.inlineData as Record<string, unknown>).data);
+        if (ALLOWED_IMAGE_MIMES.has(mimeType) && data.length <= 7_000_000) {
+          cleanParts.push({ inlineData: { mimeType, data } });
+        }
+      } else if (p.functionCall || p.functionResponse || p.thought || p.thoughtSignature) {
+        cleanParts.push(p as Part);
+      }
+    }
+
+    if (cleanParts.length > 0) {
+      sanitized.push({ role, parts: cleanParts });
+    }
+  }
+
+  return sanitized.length > 0 ? sanitized : null;
+}
+
+function decodeXmlEntities(str: string): string {
+  return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .trim();
+}
+
+function resolveLiveVoiceName(voiceParam: string | null): string {
+  if (!voiceParam) return 'Aoede';
+  if (ALLOWED_LIVE_VOICES.has(voiceParam)) return voiceParam;
+  if (voiceParam === 'male') return 'Charon';
+  return 'Aoede';
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '10mb' }));
+
+  app.get('/api/gemini/status', (_req: Request, res: Response) => {
+    res.json({ configured: hasConfiguredApiKey() });
+  });
+
+  // Server-side daily news headlines proxy using allowlisted public RSS feeds
+  app.get('/api/news', async (req: Request, res: Response) => {
+    const lang = req.query.lang === 'bn' ? 'bn' : 'en';
+    const feedUrl =
+      lang === 'bn'
+        ? 'https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn'
+        : 'https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en';
+
+    try {
+      const response = await fetch(feedUrl, {
+        headers: { 'User-Agent': 'aistudio-build' },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!response.ok) {
+        res.status(502).json({ headlines: [], error: 'News feed unavailable' });
+        return;
+      }
+      const xml = await response.text();
+      const itemMatches = [
+        ...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<source[^>]*>([\s\S]*?)<\/source>)?[\s\S]*?<\/item>/gi),
+      ];
+      const headlines = itemMatches
+        .slice(0, 5)
+        .map((m) => ({
+          title: decodeXmlEntities(m[1] || ''),
+          source: decodeXmlEntities(m[2] || 'Headline'),
+        }))
+        .filter((h) => h.title.length > 0);
+
+      res.json({ headlines, lang });
+    } catch {
+      res.json({ headlines: [], lang, offline: true });
+    }
+  });
+
+  // Fast REST JSON endpoint with multimodal image + function calling + strict 9.5s timeout
+  app.post('/api/gemini/chat', async (req: Request, res: Response) => {
+    if (!hasConfiguredApiKey()) {
+      res.status(503).json({
+        error: 'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+      });
+      return;
+    }
+
+    const body = req.body as { contents?: unknown; model?: unknown; userContext?: unknown };
+    const contents = sanitizeContents(body?.contents);
+    if (!contents) {
+      res.status(400).json({ error: 'Invalid conversation contents payload.' });
+      return;
+    }
+
+    const validatedContents: Content[] = contents;
+    const requestedModel = typeof body.model === 'string' ? body.model.trim() : '';
+    const primaryModel = ALLOWED_MODELS.has(requestedModel) ? requestedModel : 'gemini-2.5-flash';
+    const systemInstruction = buildSystemInstruction(body.userContext);
+
+    const controller = new AbortController();
+    let closed = false;
+    let timedOut = false;
+
+    const timeoutTimer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 7500);
+
+    req.on('close', () => {
+      if (!res.writableEnded) {
+        closed = true;
+        controller.abort();
+      }
+    });
+
+    async function runGenerate(modelName: string) {
+      const apiPromise = ai.models.generateContent({
+        model: modelName,
+        contents: validatedContents,
+        config: {
+          systemInstruction,
+          tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+          abortSignal: controller.signal,
+        },
+      });
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        const onAbort = () => reject(new Error(timedOut ? 'Gemini request timed out after 7.5s.' : 'Request aborted'));
+        if (controller.signal.aborted) {
+          onAbort();
+        } else {
+          controller.signal.addEventListener('abort', onAbort, { once: true });
+        }
+      });
+      return Promise.race([apiPromise, timeoutPromise]);
+    }
+
+    try {
+      let usedModel = primaryModel;
+      let response;
+      try {
+        response = await runGenerate(primaryModel);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        const isNotFound = msg.includes('NOT_FOUND') || msg.includes('404');
+        if (!closed && !timedOut && isNotFound && primaryModel !== 'gemini-4-hydrogen') {
+          usedModel = 'gemini-4-hydrogen';
+          response = await runGenerate('gemini-4-hydrogen');
+        } else {
+          throw err;
+        }
+      }
+
+      if (closed) return;
+
+      const candidateContent = response?.candidates?.[0]?.content || null;
+      const rawParts = (candidateContent?.parts || []) as Part[];
+      const textFromParts = rawParts
+        .filter((p) => typeof p.text === 'string' && p.text.length > 0 && !p.thought)
+        .map((p) => p.text)
+        .join('');
+      const fullText = (textFromParts || response?.text || '').trim();
+
+      const functionCalls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }> = [];
+      for (const p of rawParts) {
+        if (p.functionCall) {
+          functionCalls.push({
+            id: p.functionCall.id,
+            name: p.functionCall.name,
+            args: (p.functionCall.args as Record<string, unknown>) || {},
+          });
+        }
+      }
+
+      res.json({
+        text: fullText,
+        functionCalls,
+        candidateContent: candidateContent || {
+          role: 'model',
+          parts: fullText ? [{ text: fullText }] : [],
+        },
+        model: usedModel,
+      });
+    } catch (err) {
+      if (!closed && !res.headersSent) {
+        const formatted = formatGeminiError(err);
+        res.status(formatted.status).json({ error: formatted.message });
+      }
+    } finally {
+      clearTimeout(timeoutTimer);
+    }
+  });
+
+  // Static / Vite middleware setup
+  if (IS_PROD) {
+    const distDir = path.resolve(__dirname, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  } else {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  const server = http.createServer(app);
+
+  // WebSocket bridge for Gemini Multimodal Live API
+  const wss = new WebSocketServer({ server, path: '/api/gemini/live' });
+
+  wss.on('connection', (clientWs: WebSocket, req: http.IncomingMessage) => {
+    const reqUrl = new URL(req.url || '/api/gemini/live', 'http://localhost');
+
+    if (!hasConfiguredApiKey()) {
+      clientWs.send(
+        JSON.stringify({
+          type: 'error',
+          error: 'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+        })
+      );
+      clientWs.close();
+      return;
+    }
+
+    const voiceName = resolveLiveVoiceName(reqUrl.searchParams.get('voice'));
+    const contextParam = reqUrl.searchParams.get('ctx');
+    const systemInstruction = buildSystemInstruction(contextParam);
+
+    let activeSession: Awaited<ReturnType<typeof liveAi.live.connect>> | null = null;
+    let isClosing = false;
+    const pendingClientMessages: string[] = [];
+
+    const sessionPromise = liveAi.live.connect({
+      model: 'gemini-4-live',
+      config: {
+        responseModalities: [Modality.AUDIO],
+        speechConfig: {
+          voiceConfig: { prebuiltVoiceConfig: { voiceName } },
+        },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        systemInstruction,
+        tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+      },
+      callbacks: {
+        onmessage: (message: LiveServerMessage) => {
+          if (clientWs.readyState !== WebSocket.OPEN) return;
+
+          const sc = message.serverContent;
+          if (sc?.interrupted) {
+            clientWs.send(JSON.stringify({ type: 'interrupted' }));
+          }
+          if (sc?.inputTranscription?.text) {
+            clientWs.send(JSON.stringify({ type: 'inputTranscript', text: sc.inputTranscription.text }));
+          }
+          if (sc?.outputTranscription?.text) {
+            clientWs.send(JSON.stringify({ type: 'outputTranscript', text: sc.outputTranscription.text }));
+          }
+          if (sc?.turnComplete) {
+            clientWs.send(JSON.stringify({ type: 'turnComplete' }));
+          }
+          for (const part of sc?.modelTurn?.parts ?? []) {
+            if (part.inlineData?.data) {
+              clientWs.send(JSON.stringify({ type: 'audio', data: part.inlineData.data }));
+            }
+          }
+          if (message.toolCall?.functionCalls?.length) {
+            clientWs.send(JSON.stringify({ type: 'toolCall', functionCalls: message.toolCall.functionCalls }));
+          }
+        },
+        onerror: (err: unknown) => {
+          if (clientWs.readyState === WebSocket.OPEN) {
+            const formatted = formatGeminiError(err);
+            clientWs.send(JSON.stringify({ type: 'error', error: formatted.message }));
+          }
+        },
+        onclose: () => {
+          if (!isClosing && clientWs.readyState === WebSocket.OPEN) {
+            clientWs.close();
+          }
+        },
+      },
+    });
+
+    function forwardToSession(session: NonNullable<typeof activeSession>, rawStr: string) {
+      let msg: {
+        type?: string;
+        data?: string;
+        mimeType?: string;
+        text?: string;
+        functionResponses?: Array<{ id?: string; name?: string; response?: Record<string, unknown> }>;
+      };
+      try {
+        msg = JSON.parse(rawStr);
+      } catch {
+        return;
+      }
+
+      if (msg.type === 'audio' && typeof msg.data === 'string') {
+        session.sendRealtimeInput({
+          audio: { data: msg.data, mimeType: 'audio/pcm;rate=16000' },
+        });
+      } else if (msg.type === 'video' && typeof msg.data === 'string') {
+        const mimeType = msg.mimeType && ALLOWED_IMAGE_MIMES.has(msg.mimeType) ? msg.mimeType : 'image/jpeg';
+        session.sendRealtimeInput({
+          video: { data: msg.data, mimeType },
+        });
+      } else if (msg.type === 'text' && typeof msg.text === 'string') {
+        session.sendClientContent({
+          turns: [{ role: 'user', parts: [{ text: msg.text }] }],
+          turnComplete: true,
+        });
+      } else if (msg.type === 'toolResponse' && Array.isArray(msg.functionResponses)) {
+        session.sendToolResponse({
+          functionResponses: msg.functionResponses.map((fr) => ({
+            id: fr.id,
+            name: fr.name || '',
+            response: fr.response || {},
+          })),
+        });
+      }
+    }
+
+    sessionPromise
+      .then((session) => {
+        if (isClosing || clientWs.readyState !== WebSocket.OPEN) {
+          session.close();
+          return;
+        }
+        activeSession = session;
+        clientWs.send(JSON.stringify({ type: 'ready', voiceName }));
+        while (pendingClientMessages.length > 0) {
+          const next = pendingClientMessages.shift();
+          if (next) forwardToSession(session, next);
+        }
+      })
+      .catch((err) => {
+        if (clientWs.readyState === WebSocket.OPEN) {
+          const formatted = formatGeminiError(err);
+          clientWs.send(JSON.stringify({ type: 'error', error: formatted.message }));
+          clientWs.close();
+        }
+      });
+
+    clientWs.on('message', (data) => {
+      const rawStr = typeof data === 'string' ? data : data.toString();
+      if (activeSession) {
+        forwardToSession(activeSession, rawStr);
+      } else if (pendingClientMessages.length < 32) {
+        pendingClientMessages.push(rawStr);
+      }
+    });
+
+    clientWs.on('close', () => {
+      isClosing = true;
+      if (activeSession) {
+        try {
+          activeSession.close();
+        } catch {
+          // Ignore close error on teardown
+        }
+        activeSession = null;
+      }
+    });
+  });
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`AETHER server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start AETHER server:', err);
+  process.exit(1);
+});
