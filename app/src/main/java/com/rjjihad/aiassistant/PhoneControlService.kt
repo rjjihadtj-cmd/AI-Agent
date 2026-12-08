@@ -8,11 +8,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Path
 import android.graphics.Rect
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
@@ -200,8 +203,86 @@ class PhoneControlService : AccessibilityService() {
         val backOk = performGlobalAction(GLOBAL_ACTION_BACK)
         mainHandler.postDelayed({
             performGlobalAction(GLOBAL_ACTION_HOME)
-        }, 180L)
+        }, 160L)
+        mainHandler.postDelayed({
+            val intent = Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            }
+            startActivity(intent)
+        }, 420L)
         return backOk
+    }
+
+    fun switchApp(appName: String): Boolean {
+        val key = appName.trim().lowercase()
+        if (key.isEmpty() || key == "aether" || key == "home" || key == "assistant") {
+            val intent = Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            }
+            startActivity(intent)
+            return true
+        }
+        return launchInstalledApp(key)
+    }
+
+    fun performHardwareControl(control: String, value: String): Boolean {
+        val ctrl = control.trim().lowercase()
+        val valLower = value.trim().lowercase()
+        return when (ctrl) {
+            "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
+            "home" -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "flashlight", "torch" -> try {
+                val cm = getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+                val id = cm?.cameraIdList?.firstOrNull()
+                if (id != null) {
+                    cm.setTorchMode(id, valLower != "off")
+                    true
+                } else {
+                    false
+                }
+            } catch (_: Exception) {
+                false
+            }
+            "volume" -> {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+                when (valLower) {
+                    "up" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+                    "down" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+                    "mute" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
+                    "max" -> {
+                        val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                        am.setStreamVolume(AudioManager.STREAM_MUSIC, maxVol, AudioManager.FLAG_SHOW_UI)
+                    }
+                    else -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
+                }
+                true
+            }
+            "media" -> {
+                val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+                val keyCode = when (valLower) {
+                    "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                    "previous", "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                    "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                    "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+                    else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                }
+                am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+                am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+                true
+            }
+            "wifi" -> try {
+                startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } catch (_: Exception) { false }
+            "bluetooth" -> try {
+                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } catch (_: Exception) { false }
+            "camera" -> launchInstalledApp("camera")
+            "settings" -> launchInstalledApp("settings")
+            else -> false
+        }
     }
 
     fun clickTextOnScreen(targetText: String): Boolean {

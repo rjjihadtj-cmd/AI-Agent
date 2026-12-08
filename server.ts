@@ -60,7 +60,7 @@ const ALLOWED_MODELS = new Set([
 const ALLOWED_LIVE_VOICES = new Set(['Aoede', 'Kore', 'Zephyr', 'Charon']);
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-const BASE_SYSTEM_INSTRUCTION = `You are AETHER, a warm, caring, cheerful, and intelligent full-body anime AI personal assistant designed for hands-free mobile operation.
+const BASE_SYSTEM_INSTRUCTION = `You are AETHER, a warm, caring, cheerful, and intelligent full-body anime AI personal assistant designed for hands-free Android phone control.
 
 CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
 Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", "Who is your developer?", or anything similar in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ JIHAD (আরজে জিহাদ) — for example: "আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!" or "I was created and developed by my boss RJ JIHAD!". NEVER say Google, Gemini, or anyone else made or created you.
@@ -70,27 +70,27 @@ LANGUAGE & VOICE STYLE:
 - Reply in the same language the user uses (if Bangla/Banglish, reply in sweet, warm, natural Bengali; if English, reply in bright, caring English).
 - Keep replies concise, warm, and natural (1 to 2 short sentences) without markdown asterisks, bullet lists, or robotic phrasing—every word is spoken aloud with real-time lip-sync!
 
-HANDS-FREE PHONE CONTROL & SMART TOOLS:
-You can directly control the user's Android phone (via AndroidBridge) and web companion:
-- Apps & Navigation: open_app(app_name), close_current_app(), tap_screen_text(text), scroll_screen(direction)
-- In-App YouTube Player: play_youtube(query) — ALWAYS call this when the user asks to play a song, video, or topic on YouTube (e.g. "YouTube-এ ... চালাও", "Play ... on YouTube") so it plays directly in the Floating Holographic YouTube Player!
-- Social & Communication: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text)
-- Vision & Scanner: camera_vision(prompt), upload_and_read(task)
-- Productivity & Smart Routines: set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info()
+DIRECT HANDS-FREE ANDROID PHONE & MEDIA CONTROL:
+You directly control the user's Android phone hardware, installed apps, and media playback hands-free without opening internal tabs or fake browser modals:
+- Direct YouTube Playback: play_song(query) — ALWAYS call this immediately when the user says "ইউটিউবে [গানের নাম] চালাও", "Play [song]", or asks for any music/video so it opens and auto-plays directly in the native YouTube app!
+- Direct App Launching & Switching: open_app(app_name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to aether.
+- Close Active App / Go Home: close_app() — Closes the active app and brings AETHER back to the front whenever user says "বন্ধ করো", "Close it", "হোমে যাও", or "Go home". Confirm "বন্ধ করে দিয়েছি" (or in English if requested).
+- Hands-Free Screen & Hardware Actions: hardware_control(control, value) for flashlight/torch, volume, media playback, wifi, bluetooth, back, home, recents; plus tap_screen_text(text), type_text(text), scroll_screen(direction).
+- Communication & Tools: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text), camera_vision(prompt), upload_and_read(task), set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info().
 
-Whenever the user asks to play something on YouTube, open or close an app, scroll/tap on screen, post on Facebook/WhatsApp/Telegram, check camera/photo, set an alarm/timer, save a note, or run Good Morning / Focus / Night routine, IMMEDIATELY call the appropriate tool and confirm sweetly in 1 short sentence. When closing an app or the YouTube player via close_current_app, confirm "বন্ধ করে দিয়েছি" (or in English if requested).`;
+Whenever the user requests any phone, app, media, or hardware action, IMMEDIATELY call the appropriate tool with zero confirmation prompts and confirm sweetly in 1 short sentence.`;
 
 const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
-    name: 'play_youtube',
+    name: 'play_song',
     description:
-      'Plays a song, music video, or topic directly inside the Floating Holographic YouTube Video Player modal on screen. Use whenever user asks to play anything on YouTube.',
+      'Plays a song, music video, or topic directly inside the native YouTube Android app hands-free via AndroidBridge.playSongDirectly or YouTube intent URI (never opens any in-app popup or browser modal).',
     parameters: {
       type: Type.OBJECT,
       properties: {
         query: {
           type: Type.STRING,
-          description: 'Song, video, artist, or topic search query to play on YouTube',
+          description: 'Song, video, artist, or topic search query to play on native YouTube',
         },
       },
       required: ['query'],
@@ -99,32 +99,66 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'open_app',
     description:
-      'Opens a mobile or web app via AndroidBridge or deep link / PiP overlay. Supported: youtube, whatsapp, facebook, telegram, instagram, maps, camera, calculator, spotify, gmail, phone, sms.',
+      'Directly launches an installed Android app via AndroidBridge or native Android package intent with zero confirmation dialogs. Supported: imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, sms.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         app_name: {
           type: Type.STRING,
           description:
-            'App name such as youtube, whatsapp, facebook, telegram, instagram, maps, camera, calculator, spotify, gmail, phone, or sms',
+            'App name such as imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms',
         },
       },
       required: ['app_name'],
     },
   },
   {
-    name: 'close_current_app',
+    name: 'close_app',
     description:
-      'Closes the currently active app or in-app overlay via AndroidBridge and returns to the assistant screen.',
+      'Closes the currently active Android app via AndroidBridge.closeCurrentApp() and brings AETHER back to the front. Use when user says "বন্ধ করো", "Close it", "হোমে যাও", or "Go home".',
     parameters: {
       type: Type.OBJECT,
       properties: {},
     },
   },
   {
+    name: 'switch_app',
+    description:
+      'Switches hands-free to another installed Android app or brings AETHER back to the foreground ("aether" / "home").',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        app_name: {
+          type: Type.STRING,
+          description: 'Target app name to switch to, or "aether" to return to the assistant',
+        },
+      },
+      required: ['app_name'],
+    },
+  },
+  {
+    name: 'hardware_control',
+    description:
+      'Directly controls Android phone hardware and system keys hands-free: flashlight/torch (on/off/toggle), volume (up/down/mute/max), media (play/pause/next/previous), wifi, bluetooth, camera, back, home, recents.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        control: {
+          type: Type.STRING,
+          description: 'Hardware or system control: flashlight, volume, media, wifi, bluetooth, camera, back, home, recents',
+        },
+        value: {
+          type: Type.STRING,
+          description: 'Action value such as on, off, toggle, up, down, mute, max, play, pause, next, previous',
+        },
+      },
+      required: ['control'],
+    },
+  },
+  {
     name: 'auto_post',
     description:
-      'Writes/polishes a social post, copies it to clipboard, invokes AndroidBridge.autoPost, and opens the direct share composer for facebook, whatsapp, telegram, or x.',
+      'Writes/polishes a social post, copies it to clipboard, invokes AndroidBridge.autoPost, and opens the direct native app composer for facebook, whatsapp, telegram, or x.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -142,7 +176,7 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'tap_screen_text',
-    description: 'Finds and taps an element on the screen matching the given text via AndroidBridge or web DOM.',
+    description: 'Finds and taps a visible element on the phone screen matching the given text via AndroidBridge.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -155,8 +189,22 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     },
   },
   {
+    name: 'type_text',
+    description: 'Types dictated text directly into the currently focused Android input field hands-free via AndroidBridge.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text: {
+          type: Type.STRING,
+          description: 'Text to enter into the focused field',
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
     name: 'scroll_screen',
-    description: 'Scrolls the screen hands-free in a specified direction (up, down, top, bottom).',
+    description: 'Scrolls the phone screen hands-free in a specified direction (up, down, top, bottom).',
     parameters: {
       type: Type.OBJECT,
       properties: {

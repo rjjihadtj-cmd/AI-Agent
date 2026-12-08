@@ -732,14 +732,14 @@
             <h3 class="text-xs font-mono uppercase tracking-wider text-violet-300">Manual Tool Shortcuts</h3>
             <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
               <button type="button" data-app="youtube" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-400/40 px-2 py-2 text-xs text-slate-200 transition">YouTube</button>
+              <button type="button" data-app="imo" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">imo</button>
               <button type="button" data-app="whatsapp" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 border border-slate-800 hover:border-emerald-400/40 px-2 py-2 text-xs text-slate-200 transition">WhatsApp</button>
               <button type="button" data-app="facebook" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">Facebook</button>
+              <button type="button" data-app="messenger" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-400/40 px-2 py-2 text-xs text-slate-200 transition">Messenger</button>
               <button type="button" data-app="telegram" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-400/40 px-2 py-2 text-xs text-slate-200 transition">Telegram</button>
-              <button type="button" data-app="instagram" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-pink-500/15 border border-slate-800 hover:border-pink-400/40 px-2 py-2 text-xs text-slate-200 transition">Instagram</button>
-              <button type="button" data-app="maps" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-slate-200 transition">Maps</button>
+              <button type="button" data-app="camera" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-slate-200 transition">Camera</button>
+              <button type="button" data-app="settings" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-slate-700/40 border border-slate-800 hover:border-slate-500/60 px-2 py-2 text-xs text-slate-200 transition">Settings</button>
               <button type="button" data-app="phone" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">Dialer</button>
-              <button type="button" data-app="calculator" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-violet-500/15 border border-slate-800 hover:border-violet-400/40 px-2 py-2 text-xs text-slate-200 transition">Calculator</button>
-              <button type="button" id="btnHistoryUpload" class="min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-pink-500/15 border border-slate-800 hover:border-pink-400/40 px-2 py-2 text-xs text-pink-200 transition">Image OCR</button>
               <button type="button" data-routine="good_morning" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-amber-200 transition">Morning</button>
               <button type="button" data-routine="focus_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-400/40 px-2 py-2 text-xs text-cyan-200 transition">Focus 25m</button>
               <button type="button" data-routine="night_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-400/40 px-2 py-2 text-xs text-indigo-200 transition">Night</button>
@@ -801,65 +801,6 @@
       </div>
     </div>
   </section>
-
-  <!-- IN-APP PICTURE-IN-PICTURE (PiP) MINI APP OVERLAY -->
-  <div id="pipAppOverlay" class="hidden fixed bottom-24 right-4 z-40 w-72 sm:w-80 rounded-2xl glass-modal p-4 space-y-2.5 text-slate-100">
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <i data-lucide="smartphone" class="w-4 h-4 text-sky-300 shrink-0"></i>
-        <span id="pipAppTitle" class="text-xs font-semibold truncate text-white">App Launcher</span>
-      </div>
-      <button id="btnClosePip" type="button" class="rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-    </div>
-    <p id="pipAppDesc" class="text-xs text-slate-300 leading-relaxed"></p>
-    <div class="flex items-center gap-2">
-      <a id="pipAppLaunchLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 py-2 text-xs font-medium text-sky-100 transition">Open External</a>
-      <button id="btnPipDone" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-slate-300 transition">Close</button>
-    </div>
-  </div>
-
-  <!-- MODAL: FLOATING HOLOGRAPHIC YOUTUBE VIDEO PLAYER -->
-  <div id="youtubePlayerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
-    <div class="glass-modal w-full max-w-2xl rounded-3xl p-4 sm:p-5 space-y-3 text-slate-100 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95C1.96 8.9 1.96 12 1.96 12s0 3.1.46 4.81a2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95c.46-1.71.46-4.81.46-4.81s0-3.1-.46-4.81ZM9.95 15.05V8.95L15.27 12l-5.32 3.05Z"/></svg>
-          </span>
-          <div class="min-w-0">
-            <h2 class="font-display text-sm sm:text-base font-semibold text-white truncate">Holographic YouTube Player</h2>
-            <p id="ytQueryLabel" class="text-[11px] font-mono text-sky-300 truncate">Ready</p>
-          </div>
-        </div>
-        <button id="btnCloseYoutube" type="button" aria-label="Close YouTube Player" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
-          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-
-      <form id="ytSearchForm" class="flex items-center gap-2">
-        <input id="ytSearchInput" type="text" placeholder="Search song or video to play..." class="flex-1 min-w-0 min-h-[40px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-400" />
-        <button type="submit" class="min-h-[40px] rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 px-3.5 text-xs font-medium text-rose-100 transition shrink-0">Play</button>
-      </form>
-
-      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-sky-300/30 aspect-video shadow-inner">
-        <iframe id="youtubePlayerIframe" title="AETHER YouTube Player" src="about:blank" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-        <span class="text-[11px] text-slate-400">Say <span class="text-sky-300 font-medium">“বন্ধ করো”</span> or “Close it” anytime to dismiss</span>
-        <div class="flex items-center gap-2">
-          <a id="ytOpenExternalBtn" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 px-3 py-1.5 text-xs font-medium text-sky-100 transition">
-            Open in YouTube App
-          </a>
-          <button id="btnDismissYoutube" type="button" class="min-h-[38px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition">
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: CAMERA VISION & IMAGE OCR ANALYZER -->
   <div id="visionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
@@ -1156,7 +1097,7 @@
 
       const MALE_VOICE_RE = /\b(male|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|guy|thomas|fred|oliver|william)\b/i;
       const STOP_LISTEN_RE = /(চুপ করো|চুপ থাকো|শোনা বন্ধ করো|বন্ধ হও|stop listening|mute mic|be quiet|pause listening)/i;
-      const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|close it|close youtube|close video|close app|stop video)$/i;
+      const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|অ্যাপ বন্ধ করো|হোমে যাও|হোম স্ক্রিনে যাও|close it|close youtube|close video|close app|stop video|go home|back home)$/i;
       const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche)/i;
 
       const state = {
@@ -2213,79 +2154,98 @@
         });
       }
 
-      // ---------- AndroidBridge & Phone Control Engine ----------
-      function showPipOverlay(title, desc, url) {
-        const overlay = document.getElementById('pipAppOverlay');
-        const tEl = document.getElementById('pipAppTitle');
-        const dEl = document.getElementById('pipAppDesc');
-        const linkEl = document.getElementById('pipAppLaunchLink');
-        if (tEl) tEl.textContent = title;
-        if (dEl) dEl.textContent = desc;
-        if (linkEl) {
-          linkEl.href = url || '#';
-          linkEl.classList.toggle('hidden', !url);
+      // ---------- Direct Android Hardware, App & Media Control Engine ----------
+      const APP_NAME_ALIASES = {
+        'ইমো': 'imo',
+        'হোয়াটসঅ্যাপ': 'whatsapp',
+        'হোয়াটসঅ্যাপ': 'whatsapp',
+        'ফেসবুক': 'facebook',
+        'মেসেঞ্জার': 'messenger',
+        'টেলিগ্রাম': 'telegram',
+        'ইউটিউব': 'youtube',
+        'ক্যামেরা': 'camera',
+        'সেটিংস': 'settings',
+        'ইনস্টাগ্রাম': 'instagram',
+        'স্পটিফাই': 'spotify',
+        'জিমেইল': 'gmail',
+        'ম্যাপস': 'maps',
+        'ফোন': 'phone',
+        'ডায়ালার': 'phone',
+        'ডায়ালার': 'phone',
+        'মেসেজ': 'sms',
+        'ক্যালকুলেটর': 'calculator',
+      };
+
+      function normalizeAppKey(raw) {
+        const cleaned = String(raw || '').trim().toLowerCase();
+        return APP_NAME_ALIASES[cleaned] || cleaned;
+      }
+
+      function launchAndroidUri(uri, fallbackUri = '') {
+        try {
+          window.location.href = uri;
+          if (fallbackUri) {
+            setTimeout(() => {
+              if (!document.hidden) {
+                try { window.location.href = fallbackUri; } catch {}
+              }
+            }, 650);
+          }
+        } catch {
+          if (fallbackUri) {
+            try { window.location.href = fallbackUri; } catch {}
+          }
         }
-        overlay?.classList.remove('hidden');
       }
 
-      function hidePipOverlay() {
-        document.getElementById('pipAppOverlay')?.classList.add('hidden');
-      }
+      function playSongDirectly(query = '') {
+        const cleanQuery = String(query || '').trim() || 'top music';
 
-      function triggerLink(url, newTab = true) {
-        const a = document.createElement('a');
-        a.href = url;
-        if (newTab) {
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+        if (window.AndroidBridge && typeof window.AndroidBridge.playSongDirectly === 'function') {
+          try {
+            window.AndroidBridge.playSongDirectly(cleanQuery);
+            logActionEntry(`AndroidBridge.playSongDirectly("${cleanQuery}")`);
+            return { ok: true, playing: cleanQuery, nativeBridge: true };
+          } catch {}
         }
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }
 
-      function openYoutubePlayerModal(query = '') {
-        const cleanQuery = String(query || '').trim() || 'lofi chill beats';
-        const modal = document.getElementById('youtubePlayerModal');
-        const iframe = document.getElementById('youtubePlayerIframe');
-        const label = document.getElementById('ytQueryLabel');
-        const extBtn = document.getElementById('ytOpenExternalBtn');
-        const searchInp = document.getElementById('ytSearchInput');
+        const intentUri = `intent://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}#Intent;package=com.google.android.youtube;scheme=https;end`;
+        const vndUri = `vnd.youtube://results?search_query=${encodeURIComponent(cleanQuery)}`;
+        const isAndroid = /Android/i.test(navigator.userAgent);
 
-        const embedUrl = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(cleanQuery)}&autoplay=1`;
-        const externalUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}`;
+        if (isAndroid) {
+          launchAndroidUri(intentUri, vndUri);
+        } else {
+          window.location.href = vndUri;
+        }
 
-        if (iframe) iframe.src = embedUrl;
-        if (label) label.textContent = `Playing: ${cleanQuery}`;
-        if (searchInp) searchInp.value = query ? cleanQuery : '';
-        if (extBtn) extBtn.href = externalUrl;
-        modal?.classList.remove('hidden');
-        logActionEntry(`YouTube Player: ${cleanQuery}`);
-        return { ok: true, playing: cleanQuery, embedUrl };
-      }
-
-      function closeYoutubePlayerModal() {
-        const iframe = document.getElementById('youtubePlayerIframe');
-        if (iframe) iframe.src = 'about:blank';
-        document.getElementById('youtubePlayerModal')?.classList.add('hidden');
+        logActionEntry(`Direct YouTube: ${cleanQuery}`);
+        return { ok: true, playing: cleanQuery, intentUri, vndUri };
       }
 
       function openAppSafe(appName, extraQuery = '') {
-        const key = String(appName || '').toLowerCase().trim();
+        const key = normalizeAppKey(appName);
+        if (!key) return { ok: false, error: 'Missing app name.' };
 
-        if (key === 'youtube') {
-          return openYoutubePlayerModal(extraQuery);
-        }
-        if (key === 'camera') {
-          openVisionModal('camera');
-          return { ok: true, opened: 'Camera Vision' };
-        }
-        if (key === 'calculator') {
-          document.getElementById('calcModal')?.classList.remove('hidden');
-          return { ok: true, opened: 'Calculator' };
+        if (key === 'youtube' && extraQuery) {
+          return playSongDirectly(extraQuery);
         }
 
-        // Native Android APK WebView bridge first
+        // Priority 1: Native AndroidBridge call (zero confirmation dialogs, zero web overlays)
+        if (key === 'camera' && window.AndroidBridge && typeof window.AndroidBridge.openCamera === 'function') {
+          try {
+            window.AndroidBridge.openCamera();
+            logActionEntry('AndroidBridge.openCamera()');
+            return { ok: true, opened: 'camera', bridge: true };
+          } catch {}
+        }
+        if (key === 'settings' && window.AndroidBridge && typeof window.AndroidBridge.openSettings === 'function') {
+          try {
+            window.AndroidBridge.openSettings();
+            logActionEntry('AndroidBridge.openSettings()');
+            return { ok: true, opened: 'settings', bridge: true };
+          } catch {}
+        }
         if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
           try {
             window.AndroidBridge.openApp(key);
@@ -2294,37 +2254,36 @@
           } catch {}
         }
 
+        // Priority 2: Direct Android package intents & URI schemes (zero fake browser popups)
         const appCatalog = {
-          youtube: { deep: 'vnd.youtube://', web: 'https://www.youtube.com/', label: 'YouTube' },
-          whatsapp: { deep: 'whatsapp://send', web: 'https://wa.me/', label: 'WhatsApp' },
-          facebook: { deep: 'fb://', web: 'https://www.facebook.com/', label: 'Facebook' },
-          telegram: { deep: 'tg://', web: 'https://t.me/', label: 'Telegram' },
-          instagram: { deep: 'instagram://', web: 'https://www.instagram.com/', label: 'Instagram' },
-          maps: { deep: 'geo:0,0?q=', web: 'https://maps.google.com/', label: 'Google Maps' },
-          phone: { deep: 'tel:', web: 'tel:', label: 'Phone Dialer' },
-          dialer: { deep: 'tel:', web: 'tel:', label: 'Phone Dialer' },
-          sms: { deep: 'sms:', web: 'sms:', label: 'Messages' },
-          spotify: { deep: 'spotify://', web: 'https://open.spotify.com/', label: 'Spotify' },
-          gmail: { deep: 'mailto:', web: 'https://mail.google.com/', label: 'Gmail' },
+          imo: { deep: 'intent://#Intent;package=com.imo.android.imoim;end', fallback: 'imo://', label: 'imo' },
+          youtube: { deep: 'vnd.youtube://', fallback: 'intent://#Intent;package=com.google.android.youtube;end', label: 'YouTube' },
+          whatsapp: { deep: 'whatsapp://', fallback: 'intent://#Intent;package=com.whatsapp;end', label: 'WhatsApp' },
+          facebook: { deep: 'fb://', fallback: 'intent://#Intent;package=com.facebook.katana;end', label: 'Facebook' },
+          messenger: { deep: 'fb-messenger://', fallback: 'intent://#Intent;package=com.facebook.orca;end', label: 'Messenger' },
+          telegram: { deep: 'tg://', fallback: 'intent://#Intent;package=org.telegram.messenger;end', label: 'Telegram' },
+          instagram: { deep: 'intent://#Intent;package=com.instagram.android;end', fallback: 'instagram://', label: 'Instagram' },
+          camera: { deep: 'intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end', fallback: '', label: 'Camera' },
+          settings: { deep: 'intent:#Intent;action=android.settings.SETTINGS;end', fallback: '', label: 'Settings' },
+          maps: { deep: 'geo:0,0?q=', fallback: 'intent://#Intent;package=com.google.android.apps.maps;end', label: 'Google Maps' },
+          phone: { deep: 'tel:', fallback: '', label: 'Phone Dialer' },
+          dialer: { deep: 'tel:', fallback: '', label: 'Phone Dialer' },
+          sms: { deep: 'sms:', fallback: '', label: 'Messages' },
+          spotify: { deep: 'spotify://', fallback: 'intent://#Intent;package=com.spotify.music;end', label: 'Spotify' },
+          gmail: { deep: 'intent://#Intent;package=com.google.android.gm;end', fallback: 'mailto:', label: 'Gmail' },
+          calculator: { deep: 'intent://#Intent;package=com.google.android.calculator;end', fallback: '', label: 'Calculator' },
         };
 
         const entry = appCatalog[key];
         if (!entry) {
-          return { ok: false, error: `App "${key}" is not mapped.` };
+          launchAndroidUri(`intent://#Intent;package=${encodeURIComponent(key)};end`);
+          logActionEntry(`Direct Intent: ${key}`);
+          return { ok: true, opened: key };
         }
 
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (key === 'phone' || key === 'dialer' || key === 'sms') {
-          window.location.href = entry.deep;
-        } else if (isMobile) {
-          triggerLink(entry.deep, false);
-          showPipOverlay(`${entry.label} Active`, `Launching ${entry.label}. Say "বন্ধ করো" to close this overlay.`, entry.web);
-        } else {
-          triggerLink(entry.web, true);
-          showPipOverlay(`${entry.label} Mini Overlay`, `${entry.label} opened. Say "বন্ধ করো" or "close app" to dismiss.`, entry.web);
-        }
-
-        return { ok: true, opened: entry.label, url: entry.web };
+        launchAndroidUri(entry.deep, entry.fallback);
+        logActionEntry(`Launched ${entry.label}`);
+        return { ok: true, opened: entry.label };
       }
 
       function closeCurrentApp() {
@@ -2335,15 +2294,63 @@
             bridged = true;
           } catch {}
         }
-        closeYoutubePlayerModal();
-        hidePipOverlay();
         closeVisionModal();
         document.getElementById('calcModal')?.classList.add('hidden');
         document.getElementById('waModal')?.classList.add('hidden');
         document.getElementById('settingsModal')?.classList.add('hidden');
-        logActionEntry(bridged ? 'AndroidBridge.closeCurrentApp()' : 'Closed active app / player');
+        logActionEntry(bridged ? 'AndroidBridge.closeCurrentApp()' : 'Returned to AETHER');
         showSubtitle('বন্ধ করে দিয়েছি', 2600);
         return { ok: true, closed: true, confirmation: 'বন্ধ করে দিয়েছি' };
+      }
+
+      function switchAppAction(appName = 'aether') {
+        const key = normalizeAppKey(appName);
+        if (!key || key === 'aether' || key === 'home' || key === 'assistant') {
+          if (window.AndroidBridge && typeof window.AndroidBridge.switchApp === 'function') {
+            try {
+              window.AndroidBridge.switchApp('aether');
+              logActionEntry('AndroidBridge.switchApp("aether")');
+              return { ok: true, switchedTo: 'aether', bridge: true };
+            } catch {}
+          }
+          return closeCurrentApp();
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.switchApp === 'function') {
+          try {
+            window.AndroidBridge.switchApp(key);
+            logActionEntry(`AndroidBridge.switchApp("${key}")`);
+            return { ok: true, switchedTo: key, bridge: true };
+          } catch {}
+        }
+        return openAppSafe(key);
+      }
+
+      function hardwareControlAction(control = '', value = '') {
+        const ctrl = String(control || '').toLowerCase().trim();
+        const val = String(value || '').toLowerCase().trim();
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
+          try {
+            window.AndroidBridge.hardwareControl(ctrl, val);
+            logActionEntry(`AndroidBridge.hardwareControl("${ctrl}", "${val}")`);
+            return { ok: true, control: ctrl, value: val, bridge: true };
+          } catch {}
+        }
+
+        if (ctrl === 'camera') return openAppSafe('camera');
+        if (ctrl === 'wifi') {
+          launchAndroidUri('intent:#Intent;action=android.settings.WIFI_SETTINGS;end');
+          return { ok: true, control: 'wifi_settings' };
+        }
+        if (ctrl === 'bluetooth') {
+          launchAndroidUri('intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end');
+          return { ok: true, control: 'bluetooth_settings' };
+        }
+        if (ctrl === 'settings') return openAppSafe('settings');
+        if (ctrl === 'home' || ctrl === 'back') return closeCurrentApp();
+
+        logActionEntry(`Hardware command (${ctrl} ${val}) requires Native APK`);
+        return { ok: false, error: 'Requires native Android APK AndroidBridge for hardware control.' };
       }
 
       async function autoPostAction(platform, content) {
@@ -2359,21 +2366,21 @@
           try {
             window.AndroidBridge.autoPost(plat, text);
             logActionEntry(`AndroidBridge.autoPost("${plat}")`);
+            return { ok: true, platform: plat, copied: true, bridge: true };
           } catch {}
         }
 
-        let shareUrl = `https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(text)}`;
+        let deepUrl = `fb://`;
         if (plat === 'whatsapp') {
-          shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+          deepUrl = `whatsapp://send?text=${encodeURIComponent(text)}`;
         } else if (plat === 'telegram') {
-          shareUrl = `https://t.me/share/url?text=${encodeURIComponent(text)}`;
+          deepUrl = `tg://msg?text=${encodeURIComponent(text)}`;
         } else if (plat === 'x' || plat === 'twitter') {
-          shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+          deepUrl = `twitter://post?message=${encodeURIComponent(text)}`;
         }
 
-        triggerLink(shareUrl, true);
-        showPipOverlay(`Auto-Post (${plat})`, `Copied to clipboard & opened ${plat} composer:\n"${text.slice(0, 90)}"`, shareUrl);
-        return { ok: true, platform: plat, copied: true, shareUrl };
+        launchAndroidUri(deepUrl);
+        return { ok: true, platform: plat, copied: true };
       }
 
       function tapScreenTextAction(text) {
@@ -2397,6 +2404,27 @@
           return { ok: true, tapped: target };
         }
         return { ok: false, error: `Could not find "${target}" on screen.` };
+      }
+
+      function typeScreenTextAction(text) {
+        const val = String(text || '');
+        if (!val) return { ok: false, error: 'Missing text to type' };
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.typeText === 'function') {
+          try {
+            window.AndroidBridge.typeText(val);
+            logActionEntry('AndroidBridge.typeText(...)');
+            return { ok: true, typed: val, bridge: true };
+          } catch {}
+        }
+
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          active.value = val;
+          active.dispatchEvent(new Event('input', { bubbles: true }));
+          return { ok: true, typed: val };
+        }
+        return { ok: false, error: 'No active input box found.' };
       }
 
       function scrollScreenAction(direction) {
@@ -2463,20 +2491,32 @@
         showSubtitle(`Executing ${fnName.replace(/_/g, ' ')}...`, 2400);
 
         switch (fnName) {
+          case 'play_song':
           case 'play_youtube':
-            return openYoutubePlayerModal(args.query);
+            return playSongDirectly(args.query || args.song || '');
 
           case 'open_app':
             return openAppSafe(args.app_name, args.query || '');
 
+          case 'close_app':
           case 'close_current_app':
             return closeCurrentApp();
+
+          case 'switch_app':
+            return switchAppAction(args.app_name || args.target || 'aether');
+
+          case 'hardware_control':
+            return hardwareControlAction(args.control || args.action, args.value || '');
 
           case 'auto_post':
             return await autoPostAction(args.platform, args.content);
 
           case 'tap_screen_text':
+          case 'click_text':
             return tapScreenTextAction(args.text);
+
+          case 'type_text':
+            return typeScreenTextAction(args.text);
 
           case 'scroll_screen':
             return scrollScreenAction(args.direction);
@@ -2485,6 +2525,7 @@
           case 'analyze_camera':
             if (window.AndroidBridge?.openCamera) {
               try { window.AndroidBridge.openCamera(); } catch {}
+              return { ok: true, opened: 'native_camera' };
             }
             openVisionModal('camera', args.prompt);
             return { ok: true, modal: 'camera_vision_opened' };
@@ -2513,19 +2554,20 @@
           case 'send_whatsapp': {
             const cleanPhone = String(args.phone || '').replace(/[^\d]/g, '');
             const msg = String(args.message || '');
-            const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
-            triggerLink(url, true);
-            return { ok: true, phone: cleanPhone, url };
+            const uri = `whatsapp://send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
+            launchAndroidUri(uri, `intent://send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}#Intent;package=com.whatsapp;end`);
+            return { ok: true, phone: cleanPhone };
           }
 
           case 'search_web': {
             const q = String(args.query || '').trim();
             const eng = String(args.engine || 'google').toLowerCase();
             if (eng === 'youtube') {
-              return openYoutubePlayerModal(q);
+              return playSongDirectly(q);
             }
-            const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-            triggerLink(url, true);
+            if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
+              try { window.AndroidBridge.openApp('chrome'); } catch {}
+            }
             return { ok: true, query: q, engine: eng };
           }
 
@@ -2599,9 +2641,8 @@
           state.activeRestAbort = null;
         }
 
-        // Fast instant close when YouTube player or overlay is open
-        const ytOpen = !document.getElementById('youtubePlayerModal')?.classList.contains('hidden');
-        if (!imageInline && ytOpen && CLOSE_MEDIA_RE.test(String(userText).trim())) {
+        // Fast instant close / return home command
+        if (!imageInline && CLOSE_MEDIA_RE.test(String(userText).trim())) {
           closeCurrentApp();
           appendChatMessage('model', 'বন্ধ করে দিয়েছি!');
           speakText('বন্ধ করে দিয়েছি!');
@@ -3325,11 +3366,29 @@ class MainActivity : AppCompatActivity() {
 
     inner class AndroidBridge {
         @JavascriptInterface
+        fun playSongDirectly(query: String) {
+            val ytIntent = Intent(Intent.ACTION_SEARCH).apply {
+                setPackage("com.google.android.youtube")
+                putExtra("query", query)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            startActivity(ytIntent)
+            Handler(Looper.getMainLooper()).postDelayed({
+                AutoActionService.instance?.tapTopVideoResult()
+            }, 2800L)
+        }
+
+        @JavascriptInterface
         fun openApp(appName: String) {
-            val pkg = when (appName.lowercase()) {
+            val key = appName.lowercase().trim()
+            if (key == "camera") { openCamera(); return }
+            if (key == "settings") { openSettings(); return }
+            val pkg = when (key) {
+                "imo" -> "com.imo.android.imoim"
                 "youtube" -> "com.google.android.youtube"
                 "whatsapp" -> "com.whatsapp"
                 "facebook" -> "com.facebook.katana"
+                "messenger" -> "com.facebook.orca"
                 "telegram" -> "org.telegram.messenger"
                 "instagram" -> "com.instagram.android"
                 "maps" -> "com.google.android.apps.maps"
@@ -3339,10 +3398,8 @@ class MainActivity : AppCompatActivity() {
             }
             val launch = if (pkg.isNotEmpty()) packageManager.getLaunchIntentForPackage(pkg) else null
             if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 startActivity(launch)
-            } else {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(appName))))
             }
         }
 
@@ -3357,8 +3414,23 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun switchApp(target: String) {
+            val key = target.lowercase().trim()
+            if (key.isEmpty() || key == "aether" || key == "home") {
+                closeCurrentApp()
+            } else {
+                openApp(key)
+            }
+        }
+
+        @JavascriptInterface
         fun tapText(text: String) {
             AutoActionService.instance?.clickNodeByText(text)
+        }
+
+        @JavascriptInterface
+        fun typeText(text: String) {
+            AutoActionService.instance?.typeTextInFocus(text)
         }
 
         @JavascriptInterface
@@ -3374,7 +3446,17 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openCamera() {
-            startActivity(Intent("android.media.action.IMAGE_CAPTURE"))
+            startActivity(Intent("android.media.action.IMAGE_CAPTURE").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+
+        @JavascriptInterface
+        fun openSettings() {
+            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+
+        @JavascriptInterface
+        fun hardwareControl(control: String, value: String) {
+            AutoActionService.instance?.performHardwareControl(this@MainActivity, control, value)
         }
 
         @JavascriptInterface
@@ -3465,16 +3547,50 @@ class AutoActionService : AccessibilityService() {
         dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
+    fun tapTopVideoResult() {
+        val dm = resources.displayMetrics
+        val path = Path().apply { moveTo(dm.widthPixels * 0.45f, dm.heightPixels * 0.34f) }
+        val stroke = GestureDescription.StrokeDescription(path, 0, 65)
+        dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+    }
+
+    fun typeTextInFocus(text: String): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+        val args = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+        }
+        return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
+    fun performHardwareControl(ctx: Context, control: String, value: String) {
+        val ctrl = control.lowercase().trim()
+        val valLower = value.lowercase().trim()
+        when (ctrl) {
+            "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
+            "home" -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "flashlight", "torch" -> {
+                val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager
+                val id = cm?.cameraIdList?.firstOrNull()
+                if (id != null) cm.setTorchMode(id, valLower != "off")
+            }
+            "volume" -> {
+                val am = ctx.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return
+                when (valLower) {
+                    "up" -> am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI)
+                    "down" -> am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_LOWER, android.media.AudioManager.FLAG_SHOW_UI)
+                    "mute" -> am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_MUTE, android.media.AudioManager.FLAG_SHOW_UI)
+                }
+            }
+            "wifi" -> ctx.startActivity(Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            "bluetooth" -> ctx.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
     fun scheduleAutoPasteAndPost(text: String) {
         Handler(Looper.getMainLooper()).postDelayed({
-            val root = rootInActiveWindow ?: return@postDelayed
-            val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            if (focused != null) {
-                val args = Bundle().apply {
-                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
-                }
-                focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-            }
+            typeTextInFocus(text)
         }, 1200)
     }
 }
@@ -3885,22 +4001,6 @@ Pre-configured live server URL: ${appUrl}
             const theme = btn.getAttribute('data-outfit-pick');
             if (theme) applyOutfitTheme(theme);
           });
-        });
-
-        // PiP Close & Holographic YouTube Player Controls
-        document.getElementById('btnClosePip')?.addEventListener('click', closeCurrentApp);
-        document.getElementById('btnPipDone')?.addEventListener('click', closeCurrentApp);
-        document.getElementById('btnCloseYoutube')?.addEventListener('click', closeYoutubePlayerModal);
-        document.getElementById('btnDismissYoutube')?.addEventListener('click', closeYoutubePlayerModal);
-        document.getElementById('ytSearchForm')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const q = document.getElementById('ytSearchInput')?.value.trim();
-          if (q) openYoutubePlayerModal(q);
-        });
-        document.getElementById('ytOpenExternalBtn')?.addEventListener('click', () => {
-          if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
-            try { window.AndroidBridge.openApp('youtube'); } catch {}
-          }
         });
 
         // Vision Modal

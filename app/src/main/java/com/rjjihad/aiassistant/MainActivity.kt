@@ -83,15 +83,17 @@ Whenever anyone asks "তোমাকে কে বানিয়েছে?", "ত
 RESPONSE & ACTION JSON FORMAT:
 Always respond ONLY with a valid JSON object (no markdown fences) with these keys:
 {
-  "action": "chat | open_app | play_song | close_app | click_text | type_text | call | scroll",
-  "target": "app name, song query, text to click/type, phone number, or scroll direction",
+  "action": "chat | open_app | play_song | close_app | switch_app | hardware_control | click_text | type_text | call | scroll",
+  "target": "app name, song query, hardware control (flashlight/volume/media/wifi/bluetooth/camera/back/home), text to click/type, phone number, or scroll direction",
+  "value": "optional value for hardware_control (on/off/up/down/mute/max/play/pause/next/previous)",
   "reply": "sweet concise 1-2 sentence reply in the user's language (Bangla or English)"
 }
 Examples:
-- "imo open করো" -> {"action":"open_app","target":"imo","reply":"জি বস, ইমো ওপেন করছি!"}
-- "YouTube-এ হাবিবের গান চালাও" -> {"action":"play_song","target":"Habib Wahid song","reply":"এখনি ইউটিউবে গানটি চালিয়ে দিচ্ছি!"}
-- "অ্যাপ বন্ধ করো" -> {"action":"close_app","target":"","reply":"অ্যাপ বন্ধ করে দিচ্ছি!"}
-- "Call 01712345678" -> {"action":"call","target":"01712345678","reply":"কল করে দিচ্ছি বস!"}
+- "imo open করো" -> {"action":"open_app","target":"imo","value":"","reply":"জি বস, ইমো ওপেন করছি!"}
+- "YouTube-এ হাবিবের গান চালাও" -> {"action":"play_song","target":"Habib Wahid song","value":"","reply":"এখনি ইউটিউবে গানটি চালিয়ে দিচ্ছি!"}
+- "অ্যাপ বন্ধ করো" -> {"action":"close_app","target":"","value":"","reply":"বন্ধ করে দিয়েছি!"}
+- "ফ্ল্যাশলাইট অন করো" -> {"action":"hardware_control","target":"flashlight","value":"on","reply":"ফ্ল্যাশলাইট অন করে দিয়েছি!"}
+- "Call 01712345678" -> {"action":"call","target":"01712345678","value":"","reply":"কল করে দিচ্ছি বস!"}
 """
     }
 
@@ -798,6 +800,7 @@ Examples:
     private fun executeServerFunctionCall(fnName: String, args: JSONObject, serverText: String) {
         var action = "chat"
         var target = ""
+        var extraValue = ""
         var defaultReply = serverText
 
         when (fnName) {
@@ -806,19 +809,35 @@ Examples:
                 target = args.optString("app_name", "")
                 if (defaultReply.isEmpty()) defaultReply = "$target ওপেন করছি বস!"
             }
-            "play_youtube" -> {
+            "play_song", "play_youtube" -> {
                 action = "play_song"
                 target = args.optString("query", "")
                 if (defaultReply.isEmpty()) defaultReply = "ইউটিউবে $target চালিয়ে দিচ্ছি!"
             }
-            "close_current_app" -> {
+            "close_app", "close_current_app" -> {
                 action = "close_app"
                 if (defaultReply.isEmpty()) defaultReply = "বন্ধ করে দিয়েছি বস!"
             }
-            "tap_screen_text" -> {
+            "switch_app" -> {
+                action = "switch_app"
+                target = args.optString("app_name", "aether")
+                if (defaultReply.isEmpty()) defaultReply = "$target-এ সুইচ করছি!"
+            }
+            "hardware_control" -> {
+                action = "hardware_control"
+                target = args.optString("control", "")
+                extraValue = args.optString("value", "")
+                if (defaultReply.isEmpty()) defaultReply = "হয়ে গেছে বস!"
+            }
+            "tap_screen_text", "click_text" -> {
                 action = "click_text"
                 target = args.optString("text", "")
                 if (defaultReply.isEmpty()) defaultReply = "$target ট্যাপ করছি!"
+            }
+            "type_text" -> {
+                action = "type_text"
+                target = args.optString("text", "")
+                if (defaultReply.isEmpty()) defaultReply = "টাইপ করে দিয়েছি!"
             }
             "scroll_screen" -> {
                 action = "scroll"
@@ -832,7 +851,7 @@ Examples:
             }
         }
 
-        dispatchAction(action, target, defaultReply)
+        dispatchAction(action, target, defaultReply, extraValue)
     }
 
     private fun processAiJsonResponse(rawText: String) {
@@ -851,8 +870,9 @@ Examples:
             val json = JSONObject(cleaned)
             val action = json.optString("action", "chat").lowercase()
             val target = json.optString("target", "")
+            val value = json.optString("value", "")
             val reply = json.optString("reply", "জি বস, বলুন!")
-            dispatchAction(action, target, reply)
+            dispatchAction(action, target, reply, value)
         } catch (_: Exception) {
             val reply = cleaned.ifEmpty { "দুঃখিত বস, আবার বলবেন?" }
             appendMessage("AETHER", reply, false)
@@ -860,7 +880,7 @@ Examples:
         }
     }
 
-    private fun dispatchAction(action: String, target: String, reply: String) {
+    private fun dispatchAction(action: String, target: String, reply: String, extraValue: String = "") {
         val service = PhoneControlService.instance
         var finalReply = reply
 
@@ -870,6 +890,21 @@ Examples:
                     ?: PhoneControlService.launchInstalledApp(this, target)
                 if (!opened) {
                     finalReply = "$target অ্যাপটি ফোনে খুঁজে পাওয়া যায়নি।"
+                }
+            }
+            "switch_app" -> {
+                if (service != null) {
+                    service.switchApp(target)
+                } else if (target.isNotBlank() && target.lowercase() !in listOf("aether", "home", "assistant")) {
+                    PhoneControlService.launchInstalledApp(this, target)
+                }
+            }
+            "hardware_control" -> {
+                if (service != null) {
+                    val ok = service.performHardwareControl(target, extraValue)
+                    if (!ok) finalReply = "হার্ডওয়্যার কমান্ডটি ($target) চালু করা যায়নি।"
+                } else {
+                    finalReply = "হার্ডওয়্যার কন্ট্রোলের জন্য Accessibility Ctrl চালু করুন।"
                 }
             }
             "play_song" -> {
@@ -940,8 +975,8 @@ Examples:
     private fun handleLocalFallback(userText: String, errorHint: String?) {
         val lower = userText.lowercase()
         when {
-            lower.contains("বন্ধ কর") || lower.contains("close") || lower.contains("exit") -> {
-                dispatchAction("close_app", "", "অ্যাপ বন্ধ করে দিচ্ছি!")
+            lower.contains("বন্ধ কর") || lower.contains("হোমে যাও") || lower.contains("close") || lower.contains("exit") || lower.contains("go home") -> {
+                dispatchAction("close_app", "", "বন্ধ করে দিয়েছি!")
             }
             lower.contains("youtube") || lower.contains("ইউটিউব") || lower.contains("গান") || lower.contains("play ") -> {
                 val query = userText
@@ -956,11 +991,20 @@ Examples:
             lower.contains("whatsapp") || lower.contains("হোয়াটসঅ্যাপ") -> {
                 dispatchAction("open_app", "whatsapp", "হোয়াটসঅ্যাপ ওপেন করছি!")
             }
+            lower.contains("messenger") || lower.contains("মেসেঞ্জার") -> {
+                dispatchAction("open_app", "messenger", "মেসেঞ্জার ওপেন করছি!")
+            }
             lower.contains("facebook") || lower.contains("ফেসবুক") -> {
                 dispatchAction("open_app", "facebook", "ফেসবুক ওপেন করছি!")
             }
             lower.contains("telegram") || lower.contains("টেলিগ্রাম") -> {
                 dispatchAction("open_app", "telegram", "টেলিগ্রাম ওপেন করছি!")
+            }
+            lower.contains("camera") || lower.contains("ক্যামেরা") -> {
+                dispatchAction("open_app", "camera", "ক্যামেরা ওপেন করছি!")
+            }
+            lower.contains("settings") || lower.contains("সেটিংস") -> {
+                dispatchAction("open_app", "settings", "সেটিংস ওপেন করছি!")
             }
             else -> {
                 val msg = "নেটওয়ার্ক বা সার্ভার সংযোগে সমস্যা হয়েছে (${errorHint ?: "offline"})। Settings থেকে সার্ভার URL দেখে নিন।"
