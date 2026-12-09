@@ -516,8 +516,14 @@
             <path d="M144,145 C144,72 276,72 276,145 C276,162 268,180 262,188 L158,188 C152,180 144,162 144,145 Z" fill="url(#hairMainGrad)" />
             <path d="M153,128 C153,106 267,106 267,128 C267,168 258,195 232,208 C220,214 200,214 188,208 C162,195 153,168 153,128 Z" fill="url(#skinGrad)" />
 
-            <ellipse cx="173" cy="173" rx="14" ry="8" fill="url(#blushGrad)" />
-            <ellipse cx="247" cy="173" rx="14" ry="8" fill="url(#blushGrad)" />
+            <ellipse id="svgBlushL" cx="173" cy="173" rx="14" ry="8" fill="url(#blushGrad)" style="transform-origin: 173px 173px; transition: opacity 0.25s ease;" />
+            <ellipse id="svgBlushR" cx="247" cy="173" rx="14" ry="8" fill="url(#blushGrad)" style="transform-origin: 247px 173px; transition: opacity 0.25s ease;" />
+            <g id="svgBlushSparkles" style="display: none;">
+              <path d="M162,171 L166,174 M168,171 L172,174 M174,171 L178,174" stroke="#fb7185" stroke-width="1.4" stroke-linecap="round" opacity="0.82" />
+              <path d="M242,171 L246,174 M248,171 L252,174 M254,171 L258,174" stroke="#fb7185" stroke-width="1.4" stroke-linecap="round" opacity="0.82" />
+              <path d="M148,130 L150,124 L152,130 L158,132 L152,134 L150,140 L148,134 L142,132 Z" fill="#fbcfe8" opacity="0.92" />
+              <path d="M270,128 L272,123 L274,128 L279,130 L274,132 L272,137 L270,132 L265,130 Z" fill="#bae6fd" opacity="0.92" />
+            </g>
             <path d="M209,165 C208,169 209,171 211,172" fill="none" stroke="#d99b82" stroke-width="1.4" stroke-linecap="round" />
 
             <!-- Open Eyes -->
@@ -544,6 +550,13 @@
                 <path d="M17,-6 L20,-10" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
                 <path d="M-10,14 C-4,16 4,16 10,14" fill="none" stroke="#334155" stroke-width="1" opacity="0.55" />
               </g>
+              <!-- Blush Starlight Eye Sparkles -->
+              <g id="svgEyesSparkle" style="display: none;">
+                <path d="M175,148 L176.8,144 L178.6,148 L182.6,149.8 L178.6,151.6 L176.8,155.6 L175,151.6 L171,149.8 Z" fill="#ffffff" />
+                <path d="M235,148 L236.8,144 L238.6,148 L242.6,149.8 L238.6,151.6 L236.8,155.6 L235,151.6 L231,149.8 Z" fill="#ffffff" />
+                <circle cx="184" cy="157" r="2.4" fill="#fbcfe8" />
+                <circle cx="244" cy="157" r="2.4" fill="#fbcfe8" />
+              </g>
             </g>
 
             <!-- Blinking Eyes -->
@@ -556,6 +569,26 @@
             <g id="svgEyesHappy" style="display: none;">
               <path d="M165,155 C174,142 186,142 195,155" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
               <path d="M225,155 C234,142 246,142 255,155" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Sleepy Night Mode Half-Lidded Eyes (12 AM - 5 AM) -->
+            <g id="svgEyesSleepy" style="display: none;">
+              <g transform="translate(180, 155)">
+                <ellipse cx="0" cy="2" rx="14" ry="7.5" fill="#ffffff" />
+                <ellipse cx="1" cy="3" rx="9" ry="5.5" fill="url(#irisGrad)" />
+                <ellipse cx="1" cy="3" rx="4" ry="3" fill="#07122b" />
+                <circle cx="-2.5" cy="1" r="2" fill="#ffffff" />
+                <path d="M-15,-2 C-8,-5 8,-5 15,-2 L15,0 C8,2 -8,2 -15,0 Z" fill="url(#skinGrad)" />
+                <path d="M-16,-1 C-8,2.5 8,2.5 16,-1" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+              </g>
+              <g transform="translate(240, 155)">
+                <ellipse cx="0" cy="2" rx="14" ry="7.5" fill="#ffffff" />
+                <ellipse cx="-1" cy="3" rx="9" ry="5.5" fill="url(#irisGrad)" />
+                <ellipse cx="-1" cy="3" rx="4" ry="3" fill="#07122b" />
+                <circle cx="-4" cy="1" r="2" fill="#ffffff" />
+                <path d="M-15,-2 C-8,-5 8,-5 15,-2 L15,0 C8,2 -8,2 -15,0 Z" fill="url(#skinGrad)" />
+                <path d="M-16,-1 C-8,2.5 8,2.5 16,-1" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+              </g>
             </g>
 
             <!-- Eyebrows -->
@@ -755,6 +788,7 @@
               <button type="button" data-app="settings" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-slate-700/40 border border-slate-800 hover:border-slate-500/60 px-2 py-2 text-xs text-slate-200 transition">Settings</button>
               <button type="button" data-app="phone" class="app-chip min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-sky-500/15 border border-slate-800 hover:border-sky-400/40 px-2 py-2 text-xs text-slate-200 transition">Dialer</button>
               <button type="button" data-routine="good_morning" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/40 px-2 py-2 text-xs text-amber-200 transition">Morning</button>
+              <button type="button" data-routine="work_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-emerald-500/15 border border-slate-800 hover:border-emerald-400/40 px-2 py-2 text-xs text-emerald-200 transition">Work Mode</button>
               <button type="button" data-routine="focus_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-400/40 px-2 py-2 text-xs text-cyan-200 transition">Focus 25m</button>
               <button type="button" data-routine="night_mode" class="routine-btn min-h-[44px] rounded-xl bg-slate-900/80 hover:bg-indigo-500/15 border border-slate-800 hover:border-indigo-400/40 px-2 py-2 text-xs text-indigo-200 transition">Night</button>
             </div>
@@ -774,6 +808,93 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Smart Voice Quick Contacts Manager -->
+        <div id="quickContactsCard" class="rounded-2xl bg-slate-950/65 border border-emerald-400/25 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-emerald-300">Quick Contacts (Voice Call &amp; WhatsApp)</h3>
+            <span id="contactsCountLabel" class="text-[11px] font-mono text-slate-400 tabular-nums">0 saved</span>
+          </div>
+          <form id="addContactForm" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
+            <input id="contactNameInput" type="text" required placeholder="Name (e.g. Ammu, Rahim)" class="min-h-[44px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-300" />
+            <input id="contactPhoneInput" type="tel" required placeholder="Phone (+8801XXXXXXXXX)" class="min-h-[44px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-300" />
+            <button type="submit" class="min-h-[44px] rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-300/40 px-4 text-xs font-semibold text-emerald-100 transition">Save Contact</button>
+          </form>
+          <ul id="contactsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs max-h-44 overflow-y-auto hud-scroll"></ul>
+        </div>
+
+        <!-- Customizable Multi-Step Smart Routines -->
+        <div id="smartRoutinesCard" class="rounded-2xl bg-slate-950/65 border border-amber-400/25 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-amber-300">Smart Routine Automation Sequences</h3>
+            <span class="text-[11px] font-mono text-slate-400">Saved Automatically</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-amber-200">Good Morning ("গুড মর্নিং")</span>
+                <button type="button" data-routine="good_morning" class="routine-btn min-h-[36px] rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 px-3 text-[11px] font-medium text-amber-100 transition">Run</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="good_morning.weather" class="routine-cfg-box h-3.5 w-3.5 accent-amber-300" />
+                  <span>Read Weather</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="good_morning.lofi" class="routine-cfg-box h-3.5 w-3.5 accent-amber-300" />
+                  <span>Play Lo-Fi</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="good_morning.open_telegram" class="routine-cfg-box h-3.5 w-3.5 accent-amber-300" />
+                  <span>Open Telegram</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="good_morning.open_youtube" class="routine-cfg-box h-3.5 w-3.5 accent-amber-300" />
+                  <span>Open YouTube</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-emerald-200">Work Mode ("কাজের মুড অন করো")</span>
+                <button type="button" data-routine="work_mode" class="routine-btn min-h-[36px] rounded-lg bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-300/35 px-3 text-[11px] font-medium text-emerald-100 transition">Run</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="work_mode.lofi" class="routine-cfg-box h-3.5 w-3.5 accent-emerald-300" />
+                  <span>Play Lo-Fi Audio</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="work_mode.focus_timer" class="routine-cfg-box h-3.5 w-3.5 accent-emerald-300" />
+                  <span>25m Focus Timer</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="work_mode.open_telegram" class="routine-cfg-box h-3.5 w-3.5 accent-emerald-300" />
+                  <span>Open Telegram</span>
+                </label>
+                <label class="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/80 px-2.5 py-2 cursor-pointer">
+                  <input type="checkbox" data-routine-cfg="work_mode.open_whatsapp" class="routine-cfg-box h-3.5 w-3.5 accent-emerald-300" />
+                  <span>Open WhatsApp</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Snippet Vault (Voice Quick-Copy & Paste) -->
+        <div id="savedSnippetsCard" class="rounded-2xl bg-slate-950/65 border border-pink-400/25 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-pink-300">Saved Snippets (Voice Quick-Copy &amp; Paste)</h3>
+            <span id="snippetsCountLabel" class="text-[11px] font-mono text-slate-400 tabular-nums">0 saved</span>
+          </div>
+          <form id="addSnippetForm" class="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2">
+            <input id="snippetLabelInput" type="text" required placeholder="Keyword (e.g. চ্যানেল লিংক, পেমেন্ট নম্বর)" class="min-h-[44px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-pink-300" />
+            <input id="snippetTextInput" type="text" required placeholder="Text, link, or address to copy..." class="min-h-[44px] rounded-xl bg-slate-900/90 border border-slate-700/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-pink-300" />
+            <button type="submit" class="min-h-[44px] rounded-xl bg-pink-400/20 hover:bg-pink-400/30 border border-pink-300/40 px-4 text-xs font-semibold text-pink-100 transition">Save Snippet</button>
+          </form>
+          <ul id="snippetsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs max-h-44 overflow-y-auto hud-scroll"></ul>
         </div>
 
         <!-- Install / Download Android App Card -->
@@ -847,6 +968,9 @@
           </div>
           <div class="pointer-events-none absolute inset-4 border border-sky-300/35 rounded-xl">
             <div class="scan-laser w-full h-0.5 bg-gradient-to-r from-transparent via-sky-300 to-transparent shadow-[0_0_12px_#7dd3fc]"></div>
+          </div>
+          <div id="cameraAutoCountdown" class="hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-xl bg-slate-950/85 border border-sky-300/45 px-3 py-1 text-[11px] font-mono text-sky-200 tabular-nums shadow-lg">
+            Auto-capturing in 2s...
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -945,17 +1069,17 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="settingPitch" class="text-slate-300 font-medium">Sweet Voice Pitch</label>
-            <span id="pitchValueLabel" class="font-mono text-sky-300 tabular-nums">1.25</span>
+            <span id="pitchValueLabel" class="font-mono text-sky-300 tabular-nums">1.32</span>
           </div>
-          <input id="settingPitch" type="range" min="1.00" max="1.45" step="0.01" value="1.25" class="cyber-range w-full" />
+          <input id="settingPitch" type="range" min="1.00" max="1.45" step="0.01" value="1.32" class="cyber-range w-full" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="settingRate" class="text-slate-300 font-medium">Speaking Speed</label>
-            <span id="rateValueLabel" class="font-mono text-pink-300 tabular-nums">1.06</span>
+            <span id="rateValueLabel" class="font-mono text-pink-300 tabular-nums">0.98</span>
           </div>
-          <input id="settingRate" type="range" min="0.85" max="1.30" step="0.01" value="1.06" class="cyber-range w-full" />
+          <input id="settingRate" type="range" min="0.85" max="1.30" step="0.01" value="0.98" class="cyber-range w-full" />
         </div>
 
         <label class="flex items-center justify-between rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 cursor-pointer">
@@ -1138,6 +1262,9 @@
         SETTINGS: 'aether_settings_v3',
         TASKS: 'aether_tasks_v1',
         NOTES: 'aether_notes_v1',
+        CONTACTS: 'kyra_contacts_v1',
+        SNIPPETS: 'kyra_snippets_v1',
+        ROUTINES: 'kyra_routines_v1',
         PREFS: 'aether_prefs_v1',
         PORTRAIT: 'kyra_creator_portrait_v1',
       };
@@ -1145,14 +1272,20 @@
       const DEFAULT_CREATOR_PORTRAIT = '/rj-jihad.jpg';
       const FALLBACK_CREATOR_PORTRAIT = '/assets/aistudio/1796799052220_03dd4a23.jpg';
 
+      const DEFAULT_ROUTINES = {
+        good_morning: { weather: true, lofi: false, open_telegram: true, open_youtube: false },
+        work_mode: { lofi: true, focus_timer: true, open_telegram: false, open_whatsapp: false },
+      };
+
       const DEFAULT_SETTINGS = {
         engineMode: 'auto',      // 'auto' | 'live' | 'rest'
         voiceProfile: 'Aoede',   // 'Aoede' | 'Kore' | 'Zephyr'
-        pitch: 1.25,             // Bright sweet female pitch
-        rate: 1.06,              // Sweet clear female delivery
+        pitch: 1.32,             // Bright, cute, sweet female pitch
+        rate: 0.98,              // Gentle, soft, expressive cadence
         language: 'auto',        // 'auto' | 'bn-BD' | 'en-US'
         autoListen: false,       // Starts idle until user taps Mic or toggles Auto On
         outfitTheme: 'cyan',
+        voiceTuningVersion: 2,
       };
 
       const OUTFIT_PALETTES = {
@@ -1163,10 +1296,12 @@
         emerald: { label: 'MINT AURA', c1: '#6ee7b7', c2: '#a5f3fc' },
       };
 
-      const MALE_VOICE_RE = /\b(male|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|guy|thomas|fred|oliver|william)\b/i;
+      const MALE_VOICE_RE = /\b(male|man|boy|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|pradeep|madhur|rishi|guy|thomas|fred|oliver|william|aaron|reed|rocko|eddy|grandpa|jacques)\b/i;
       const STOP_LISTEN_RE = /(চুপ করো|চুপ থাকো|শোনা বন্ধ করো|বন্ধ হও|stop listening|mute mic|be quiet|pause listening)/i;
+      const BARGE_IN_STOP_RE = /(?:(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)[\s,।!\-]*?(?:থামো|থামুন|থাম|চুপ|স্টপ|stop|quiet|cancel|shut up)|^(?:থামো|থামুন|থাম|স্টপ|stop|stop speaking)$)/i;
       const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|অ্যাপ বন্ধ করো|হোমে যাও|হোম স্ক্রিনে যাও|close|close it|close card|close youtube|close video|close app|stop video|go home|back home)$/i;
       const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche|tomar malik ke)/i;
+      const COMPLIMENT_RE = /(\b(cute|so cute|pretty|beautiful|lovely|sweet|good girl|smart girl|best assistant|love you|like you|awesome|amazing|thank you|thanks)\b|তুমি অনেক কিউট|অনেক কিউট|খুব কিউট|কিউট|খুব সুন্দর|অনেক সুন্দর|ভালোবাসি|ভালবাসি|তুমি সেরা|দারুণ|দারুন|অসাধারণ|ধন্যবাদ|মিষ্টি)/i;
       const WAKE_WORD_MATCH_RE = /(?:^|[\s,।!?;:'"“”‘’\-])(kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\s,।!?;:'"“”‘’\-])/i;
       const WAKE_WORD_STRIP_RE = /(?:^|[\s,।!?;:'"“”‘’\-])(?:hey|hi|hello|ok|okay|হ্যালো|হাই|এই|ওহে|শোনো)?[\s,]*(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\s,।!?;:'"“”‘’\-])/gi;
 
@@ -1178,15 +1313,18 @@
         gestureVariant: 0,
         gestureTimer: null,
         micPausedByUser: true,
+        bargeInArmed: false,
         wakeWindowUntil: 0,
         wakeCountdownTimer: null,
         creatorCardTimer: null,
         creatorCountdownTimer: null,
         nightMode: false,
         happyUntil: 0,
+        blushUntil: 0,
         nextBlinkAt: performance.now() + 2600,
         blinkEndAt: 0,
         subtitleFadeTimer: null,
+        wakeLock: null,
 
         // Speech & lip-sync tracking
         ttsSpeaking: false,
@@ -1199,6 +1337,7 @@
         lastBoundaryAt: 0,
         speechQueueToken: 0,
         activeRestAbort: null,
+        processingSafetyTimer: null,
 
         // Live WebSocket & Web Audio
         liveWs: null,
@@ -1224,8 +1363,22 @@
         actionLogs: [],
         tasks: loadJson(STORAGE_KEYS.TASKS, []),
         notes: loadJson(STORAGE_KEYS.NOTES, []),
+        contacts: loadJson(STORAGE_KEYS.CONTACTS, []),
+        snippets: loadJson(STORAGE_KEYS.SNIPPETS, []),
+        lastNotification: null,
+        routines: loadRoutines(),
         prefs: loadJson(STORAGE_KEYS.PREFS, {}),
         timers: [],
+
+        // Hardware Web Torch fallback
+        torchStream: null,
+        torchTrack: null,
+        torchOn: false,
+
+        // Battery Monitor
+        batteryLowAlerted: false,
+        batteryFullAlerted: false,
+        pendingBatteryAlert: '',
 
         // Lo-Fi Ambient Synth
         lofiCtx: null,
@@ -1235,6 +1388,8 @@
         // Vision / Camera
         cameraStream: null,
         cameraFacing: 'environment',
+        cameraAutoCaptureTimer: null,
+        cameraAutoCountdownTimer: null,
         uploadedImageData: null,
         uploadedMimeType: 'image/jpeg',
 
@@ -1262,12 +1417,71 @@
 
       function loadSettings() {
         const saved = loadJson(STORAGE_KEYS.SETTINGS, {});
+        const migratedTuning = saved.voiceTuningVersion === 2;
         return {
           ...DEFAULT_SETTINGS,
           ...saved,
-          pitch: clampNumber(Number(saved.pitch ?? DEFAULT_SETTINGS.pitch), 1.00, 1.45),
-          rate: clampNumber(Number(saved.rate ?? DEFAULT_SETTINGS.rate), 0.85, 1.30),
+          pitch: migratedTuning
+            ? clampNumber(Number(saved.pitch ?? DEFAULT_SETTINGS.pitch), 1.00, 1.45)
+            : DEFAULT_SETTINGS.pitch,
+          rate: migratedTuning
+            ? clampNumber(Number(saved.rate ?? DEFAULT_SETTINGS.rate), 0.85, 1.30)
+            : DEFAULT_SETTINGS.rate,
+          voiceTuningVersion: 2,
         };
+      }
+
+      function loadRoutines() {
+        const saved = loadJson(STORAGE_KEYS.ROUTINES, {});
+        return {
+          good_morning: { ...DEFAULT_ROUTINES.good_morning, ...(saved.good_morning || {}) },
+          work_mode: { ...DEFAULT_ROUTINES.work_mode, ...(saved.work_mode || {}) },
+        };
+      }
+
+      function bengaliToAsciiDigits(str) {
+        const map = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+        return String(str || '').replace(/[০-৯]/g, (d) => map[d] || d);
+      }
+
+      function parseSpokenDurationMinutes(rawText) {
+        const ascii = bengaliToAsciiDigits(rawText).toLowerCase();
+        const isSeconds = /(?:সেকেন্ড|sec|second|seconds)/i.test(ascii);
+        const isHours = /(?:ঘণ্টা|ঘন্টা|hour|hours|hr)/i.test(ascii);
+
+        let numMatch = ascii.match(/(\d+(?:\.\d+)?)/);
+        let val = numMatch ? parseFloat(numMatch[1]) : NaN;
+
+        if (Number.isNaN(val)) {
+          const wordMap = [
+            [/দেড়|দেড়/i, 1.5],
+            [/আধা|অর্ধেক|half/i, 0.5],
+            [/এক|one/i, 1],
+            [/দুই|দু|two/i, 2],
+            [/তিন|three/i, 3],
+            [/চার|four/i, 4],
+            [/পাঁচ|পাচ|five/i, 5],
+            [/ছয়|ছয়|six/i, 6],
+            [/সাত|seven/i, 7],
+            [/আট|eight/i, 8],
+            [/নয়|নয়|nine/i, 9],
+            [/দশ|ten/i, 10],
+            [/পনেরো|পনের|fifteen/i, 15],
+            [/বিশ|কুড়ি|twenty/i, 20],
+            [/ত্রিশ|thirty/i, 30],
+            [/পঁয়তাল্লিশ|forty.?five/i, 45],
+          ];
+          for (const [rx, n] of wordMap) {
+            if (rx.test(ascii)) {
+              val = n;
+              break;
+            }
+          }
+        }
+        if (Number.isNaN(val) || val <= 0) return null;
+        if (isSeconds) return Math.max(0.05, val / 60);
+        if (isHours) return val * 60;
+        return val;
       }
 
       function clampNumber(n, min, max) {
@@ -1300,7 +1514,8 @@
 
       function sanitizeForSpeech(text) {
         return String(text || '')
-          .replace(/[*_`~#<>]/g, ' ')
+          .replace(/[*_`#<>]/g, ' ')
+          .replace(/~/g, ', ')
           .replace(/\[(.*?)\]\(.*?\)/g, '$1')
           .replace(/\s+/g, ' ')
           .trim();
@@ -1309,7 +1524,11 @@
       function showSubtitle(text, autoFadeMs = 3600) {
         const el = document.getElementById('liveSubtitle');
         if (!el) return;
-        const clean = sanitizeForSpeech(text);
+        const clean = String(text || '')
+          .replace(/[*_`#<>]/g, ' ')
+          .replace(/\[(.*?)\]\(.*?\)/g, '$1')
+          .replace(/\s+/g, ' ')
+          .trim();
         if (!clean) return;
         el.textContent = clean;
         el.classList.remove('opacity-0', 'translate-y-1');
@@ -1639,15 +1858,51 @@
         armL: document.getElementById('svgArmL'),
         armR: document.getElementById('svgArmR'),
         brows: document.getElementById('svgBrows'),
+        blushL: document.getElementById('svgBlushL'),
+        blushR: document.getElementById('svgBlushR'),
+        blushSparkles: document.getElementById('svgBlushSparkles'),
         eyesOpen: document.getElementById('svgEyesOpen'),
+        eyesSparkle: document.getElementById('svgEyesSparkle'),
         eyesBlink: document.getElementById('svgEyesBlink'),
         eyesHappy: document.getElementById('svgEyesHappy'),
+        eyesSleepy: document.getElementById('svgEyesSleepy'),
         mouthClosed: document.getElementById('svgMouthClosed'),
         mouthO: document.getElementById('svgMouthO'),
         mouthA: document.getElementById('svgMouthA'),
         mouthE: document.getElementById('svgMouthE'),
         ringOuter: document.getElementById('svgRingOuter'),
       };
+
+      function isSleepyHour(date = new Date()) {
+        const hour = date.getHours();
+        return hour >= 0 && hour < 5;
+      }
+
+      function triggerBlush(durationMs = 4500) {
+        const now = performance.now();
+        state.blushUntil = Math.max(state.blushUntil, now + durationMs);
+        state.happyUntil = Math.max(state.happyUntil, now + Math.min(2000, durationMs));
+      }
+
+      async function requestScreenWakeLock() {
+        if (!('wakeLock' in navigator) || typeof navigator.wakeLock?.request !== 'function') return;
+        if (state.wakeLock && !state.wakeLock.released) return;
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          state.wakeLock.addEventListener?.('release', () => {
+            state.wakeLock = null;
+          });
+        } catch {
+          // WakeLock unsupported or denied
+        }
+      }
+
+      function releaseScreenWakeLock() {
+        if (state.wakeLock) {
+          try { state.wakeLock.release(); } catch {}
+          state.wakeLock = null;
+        }
+      }
 
       function setMouthShape(shape) {
         if (!svgEl.mouthClosed) return;
@@ -1686,8 +1941,10 @@
           const smooth = 1 - Math.exp(-9 * dt);
 
           const isSpeechMode = state.coreMode === 'speaking' || state.coreMode === 'gesturing';
+          const blushActive = now < state.blushUntil;
           const happyActive = now < state.happyUntil;
-          const excitement = isSpeechMode || happyActive ? 1.45 : 1.0;
+          const sleepyActive = !happyActive && !blushActive && !isSpeechMode && state.coreMode === 'idle' && isSleepyHour();
+          const excitement = isSpeechMode || happyActive || blushActive ? 1.45 : sleepyActive ? 0.62 : 1.0;
 
           // 1. Hair & Ribbon Breeze Physics
           const sway1 = Math.sin(t * 1.45 * excitement) * 2.6 + Math.sin(t * 2.9) * 0.7;
@@ -1704,25 +1961,26 @@
           if (svgEl.bangsR) svgEl.bangsR.style.transform = `rotate(${(-bangsSway).toFixed(2)}deg)`;
           if (svgEl.ahoge) svgEl.ahoge.style.transform = `rotate(${(Math.sin(t * 2.6) * 5).toFixed(2)}deg)`;
 
-          // 2. Breathing, Gesturing & Listening Head Tilt
-          const breathY = Math.sin(t * 2.0) * 2.2;
-          const breathScaleY = 1 + Math.sin(t * 2.0) * 0.007;
+          // 2. Breathing, Gesturing, Sleepy & Listening Head Tilt
+          const breathSpeed = sleepyActive ? 1.25 : 2.0;
+          const breathY = Math.sin(t * breathSpeed) * 2.2;
+          const breathScaleY = 1 + Math.sin(t * breathSpeed) * 0.007;
           if (svgEl.bodyGroup) {
             svgEl.bodyGroup.style.transform = `translateY(${breathY.toFixed(2)}px) scaleY(${breathScaleY.toFixed(4)})`;
           }
 
-          let targetHeadTilt = Math.sin(t * 0.7) * 1.1;
+          let targetHeadTilt = sleepyActive ? -4.2 + Math.sin(t * 0.55) * 1.6 : Math.sin(t * 0.7) * 1.1;
           let targetArmL = Math.sin(t * 1.5) * 1.8;
           let targetArmR = -Math.sin(t * 1.5) * 1.8;
-          let targetBrowY = 0;
+          let targetBrowY = sleepyActive ? 1.5 : 0;
 
           if (state.coreMode === 'listening') {
             targetHeadTilt = 5.8 + Math.sin(t * 1.8) * 1.4;
             targetBrowY = -1.6;
           } else if (state.coreMode === 'thinking') {
-            targetHeadTilt = -6.2 + Math.sin(t * 1.4) * 1.2;
+            targetHeadTilt = -7.2 + Math.sin(t * 1.4) * 1.2;
             targetArmR = -26 + Math.sin(t * 2.2) * 3;
-            targetBrowY = -2.2;
+            targetBrowY = -2.6;
           } else if (state.coreMode === 'gesturing') {
             targetBrowY = -2.0;
             if (state.gestureVariant === 0) {
@@ -1747,9 +2005,10 @@
             targetArmL = 12 + Math.sin(t * 3.8) * 6;
             targetArmR = -14 - Math.cos(t * 3.5) * 6;
             targetBrowY = -1.4;
-          } else if (happyActive) {
-            targetArmR = -34 + Math.sin(t * 9) * 14;
-            targetHeadTilt = 4;
+          } else if (blushActive || happyActive) {
+            targetArmR = -34 + Math.sin(t * 8.5) * 12;
+            targetHeadTilt = 4.6;
+            targetBrowY = -1.8;
           }
 
           curHeadTilt = lerp(curHeadTilt, targetHeadTilt, smooth);
@@ -1762,13 +2021,37 @@
           if (svgEl.armR) svgEl.armR.style.transform = `rotate(${curArmR.toFixed(2)}deg)`;
           if (svgEl.brows) svgEl.brows.style.transform = `translateY(${curBrowY.toFixed(2)}px)`;
 
-          // 3. Natural Eye Blinking (~every 3.5s)
-          if (happyActive) {
+          // Blush cheeks & sparkle visibility
+          const blushOpacity = blushActive ? '1' : happyActive ? '0.88' : '0.68';
+          const blushScale = blushActive ? 'scale(1.16)' : 'scale(1)';
+          if (svgEl.blushL) {
+            svgEl.blushL.style.opacity = blushOpacity;
+            svgEl.blushL.style.transform = blushScale;
+          }
+          if (svgEl.blushR) {
+            svgEl.blushR.style.opacity = blushOpacity;
+            svgEl.blushR.style.transform = blushScale;
+          }
+          if (svgEl.blushSparkles) {
+            svgEl.blushSparkles.style.display = blushActive ? '' : 'none';
+          }
+
+          // 3. Dynamic Expression Eyes (Happy / Blush Sparkle / Sleepy Night / Blinking)
+          if (happyActive && !blushActive) {
             if (svgEl.eyesOpen) svgEl.eyesOpen.style.display = 'none';
             if (svgEl.eyesBlink) svgEl.eyesBlink.style.display = 'none';
+            if (svgEl.eyesSleepy) svgEl.eyesSleepy.style.display = 'none';
             if (svgEl.eyesHappy) svgEl.eyesHappy.style.display = '';
+            if (svgEl.eyesSparkle) svgEl.eyesSparkle.style.display = 'none';
+          } else if (sleepyActive) {
+            if (svgEl.eyesOpen) svgEl.eyesOpen.style.display = 'none';
+            if (svgEl.eyesBlink) svgEl.eyesBlink.style.display = 'none';
+            if (svgEl.eyesHappy) svgEl.eyesHappy.style.display = 'none';
+            if (svgEl.eyesSleepy) svgEl.eyesSleepy.style.display = '';
+            if (svgEl.eyesSparkle) svgEl.eyesSparkle.style.display = 'none';
           } else {
             if (svgEl.eyesHappy) svgEl.eyesHappy.style.display = 'none';
+            if (svgEl.eyesSleepy) svgEl.eyesSleepy.style.display = 'none';
             if (now >= state.nextBlinkAt) {
               state.blinkEndAt = now + 135;
               state.nextBlinkAt = now + 2900 + Math.random() * 1400;
@@ -1776,6 +2059,7 @@
             const isBlinking = now < state.blinkEndAt;
             if (svgEl.eyesOpen) svgEl.eyesOpen.style.display = isBlinking ? 'none' : '';
             if (svgEl.eyesBlink) svgEl.eyesBlink.style.display = isBlinking ? '' : 'none';
+            if (svgEl.eyesSparkle) svgEl.eyesSparkle.style.display = blushActive && !isBlinking ? '' : 'none';
           }
 
           if (svgEl.ringOuter) {
@@ -1828,37 +2112,53 @@
       }
       if ('speechSynthesis' in window) {
         refreshVoices();
-        window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+        window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
       }
 
       function selectSweetFemaleVoice(text) {
         if (!state.cachedVoices.length) refreshVoices();
-        const voices = state.cachedVoices.filter((v) => !MALE_VOICE_RE.test(v.name));
-        const pool = voices.length ? voices : state.cachedVoices;
+        const femaleTagRe = /(female|woman|girl|nabanita|tanishaa|samantha|zira|jenny|aria|victoria|karen|google বাংলা|google uk english female|google us english)/i;
+        const nonMaleVoices = state.cachedVoices.filter((v) => !MALE_VOICE_RE.test(v.name || ''));
+        const pool = nonMaleVoices.length ? nonMaleVoices : state.cachedVoices;
         const isBn = isBengaliText(text) || state.settings.language === 'bn-BD';
 
         if (isBn) {
-          const bnFemale =
-            pool.find((v) => /bn/i.test(v.lang) && /(google|nabanita|tanishaa|female|woman)/i.test(v.name)) ||
-            pool.find((v) => /bn/i.test(v.lang));
-          if (bnFemale) return bnFemale;
+          const bnPreferred = [
+            (v) => /bn/i.test(v.lang) && /google\s*বাংলা|google\s*bangla/i.test(v.name),
+            (v) => /bn/i.test(v.lang) && /microsoft\s*nabanita|nabanita|tanishaa/i.test(v.name),
+            (v) => /bn/i.test(v.lang) && /(female|woman|girl)/i.test(v.name),
+            (v) => /bn/i.test(v.lang) && !MALE_VOICE_RE.test(v.name),
+          ];
+          for (const pred of bnPreferred) {
+            const match = pool.find(pred);
+            if (match) return match;
+          }
         }
 
-        const preferredNames = [
+        const preferredFemalePatterns = [
           /google uk english female/i,
+          /google us english/i,
+          /microsoft nabanita/i,
+          /google\s*বাংলা/i,
+          /samantha/i,
+          /microsoft zira|\bzira\b/i,
           /microsoft jenny/i,
           /microsoft aria/i,
-          /microsoft zira/i,
-          /samantha/i,
           /victoria/i,
           /karen/i,
-          /female|woman|natural/i,
-          /google us english/i,
+          /female|woman|girl/i,
         ];
-        for (const rx of preferredNames) {
-          const found = pool.find((v) => /^en/i.test(v.lang) && rx.test(v.name));
-          if (found) return found;
+        for (const rx of preferredFemalePatterns) {
+          const enMatch = pool.find((v) => /^en/i.test(v.lang) && rx.test(v.name));
+          if (enMatch) return enMatch;
+          const anyLangMatch = pool.find((v) => rx.test(v.name));
+          if (anyLangMatch) return anyLangMatch;
         }
+
+        const explicitFemale = pool.find((v) => femaleTagRe.test(v.name));
+        if (explicitFemale) return explicitFemale;
+
         return pool.find((v) => /^en/i.test(v.lang)) || pool[0] || null;
       }
 
@@ -1937,19 +2237,28 @@
       function scheduleZeroTapRestart(delayMs = 280) {
         clearTimeout(state.restartListenTimer);
         const awakeActive = Date.now() < state.wakeWindowUntil;
-        if (!awakeActive && (!state.settings.autoListen || state.micPausedByUser)) return;
+        const canBargeIn = state.ttsSpeaking && state.bargeInArmed;
+        if (!awakeActive && !canBargeIn && (!state.settings.autoListen || state.micPausedByUser)) return;
         state.restartListenTimer = setTimeout(() => {
           const stillAwake = Date.now() < state.wakeWindowUntil;
-          if ((stillAwake || (state.settings.autoListen && !state.micPausedByUser)) && !state.ttsSpeaking && !state.micListening) {
-            startZeroTapListening(stillAwake);
+          const stillBargeIn = state.ttsSpeaking && state.bargeInArmed;
+          if ((stillAwake || stillBargeIn || (state.settings.autoListen && !state.micPausedByUser)) && !state.micListening) {
+            startZeroTapListening(stillAwake || stillBargeIn);
           }
         }, delayMs);
       }
 
       function speakText(text, onDone) {
         unlockAudioPlayback(true);
+        const spokenFull = sanitizeForSpeech(text);
         const chunks = splitSpeechChunks(text);
         showSubtitle(text, 0);
+
+        if (spokenFull && window.AndroidBridge && typeof window.AndroidBridge.speakSweetly === 'function') {
+          try {
+            window.AndroidBridge.speakSweetly(spokenFull);
+          } catch {}
+        }
 
         if (!chunks.length || !('speechSynthesis' in window)) {
           stopSpeechGestures();
@@ -1968,6 +2277,11 @@
         setCoreMode('speaking');
         scheduleSpeechGestures();
 
+        // Keep wake-word barge-in listening active while Kyra speaks
+        if ((state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) && !state.micListening) {
+          scheduleZeroTapRestart(240);
+        }
+
         function finishSpeechAll(restartDelay = 280) {
           clearTimeout(state.ttsSafetyTimer);
           state.ttsSafetyTimer = null;
@@ -1976,7 +2290,7 @@
           state.syllableEnergy = 0;
           stopSpeechGestures();
           setMouthShape('closed');
-          setCoreMode('idle');
+          setCoreMode(state.micListening ? 'listening' : 'idle');
           onDone?.();
           scheduleZeroTapRestart(restartDelay);
         }
@@ -1999,8 +2313,9 @@
             utter.lang = isBengaliText(chunk) ? 'bn-BD' : 'en-US';
           }
 
-          utter.pitch = clampNumber(Number(state.settings.pitch) || 1.25, 1.00, 1.45);
-          utter.rate = clampNumber(Number(state.settings.rate) || 1.06, 0.85, 1.30);
+          utter.pitch = clampNumber(Number(state.settings.pitch) || 1.32, 1.00, 1.45);
+          utter.rate = clampNumber(Number(state.settings.rate) || 0.98, 0.85, 1.30);
+          utter.volume = 1.0;
 
           let chunkSettled = false;
           state.ttsStartGraceUntil = performance.now() + 900;
@@ -2107,11 +2422,13 @@
 
       function buildUserContextString() {
         const recentNotes = state.notes.slice(0, 5).map((n) => n.text);
+        const contactNames = state.contacts.slice(0, 12).map((c) => `${c.name}(${c.phone})`);
         const prefPairs = Object.entries(state.prefs).map(([k, v]) => `${k}: ${v}`);
         return [
           `Time: ${new Date().toLocaleTimeString()}`,
           window.AndroidBridge ? 'Runtime: AndroidAPK WebView' : 'Runtime: Mobile/Desktop Web',
           prefPairs.length ? `Prefs: ${prefPairs.join(', ')}` : '',
+          contactNames.length ? `Contacts: ${contactNames.join(', ')}` : '',
           recentNotes.length ? `Notes: ${recentNotes.join('; ')}` : '',
         ]
           .filter(Boolean)
@@ -2309,7 +2626,7 @@
             playAlarmChime();
             showToast(`${tm.label} completed`);
             logActionEntry(`Timer finished: ${tm.label}`);
-            speakText(`Your ${tm.label} timer is complete!`);
+            speakText(`বস RJ Jihad, আপনার ${tm.label} অ্যালার্মের সময় হয়ে গেছে!`);
           }
         });
         if (state.timers.some((t) => !t.done) || changed) {
@@ -2317,7 +2634,27 @@
         }
       }, 1000);
 
-      // ---------- Notes Rendering ----------
+      // ---------- Notes & Routine Builder Rendering ----------
+      function saveQuickNote(noteText) {
+        const content = String(noteText || '').trim();
+        if (!content) return { ok: false, error: 'Empty note' };
+        state.notes.unshift({ id: `n_${Date.now()}`, text: content });
+        saveJson(STORAGE_KEYS.NOTES, state.notes);
+        renderNotes();
+        logActionEntry(`Saved note: ${content}`);
+        return { ok: true, saved: content };
+      }
+
+      function renderRoutinesConfig() {
+        document.querySelectorAll('.routine-cfg-box').forEach((box) => {
+          const path = box.getAttribute('data-routine-cfg') || '';
+          const [routineKey, stepKey] = path.split('.');
+          if (routineKey && stepKey && state.routines[routineKey]) {
+            box.checked = Boolean(state.routines[routineKey][stepKey]);
+          }
+        });
+      }
+
       function renderNotes() {
         const nList = document.getElementById('notesList');
         if (!nList) return;
@@ -2344,6 +2681,424 @@
           li.appendChild(del);
           nList.appendChild(li);
         });
+      }
+
+      // ---------- Smart Voice Contact Book (localStorage) ----------
+      function normalizePhoneForTel(phone) {
+        return String(phone || '').replace(/[^\d+]/g, '');
+      }
+
+      function normalizePhoneForWa(phone) {
+        let digits = String(phone || '').replace(/[^\d]/g, '');
+        if (digits.startsWith('00')) digits = digits.slice(2);
+        if (/^01\d{9}$/.test(digits)) digits = `88${digits}`;
+        return digits;
+      }
+
+      function cleanSpokenContactName(rawName) {
+        return String(rawName || '')
+          .replace(/["'“”‘’.,!?।]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/(?:-?(?:কে|এর|র|দের)|\s+ke|-ke)$/iu, '')
+          .trim();
+      }
+
+      function findSavedContact(rawName) {
+        const needle = cleanSpokenContactName(rawName).toLowerCase();
+        if (!needle || !state.contacts.length) return null;
+        return (
+          state.contacts.find((c) => c.name.trim().toLowerCase() === needle) ||
+          state.contacts.find((c) => c.name.trim().toLowerCase().includes(needle)) ||
+          state.contacts.find((c) => needle.includes(c.name.trim().toLowerCase())) ||
+          null
+        );
+      }
+
+      function callSavedContact(contact) {
+        const num = normalizePhoneForTel(contact?.phone);
+        if (!num) return;
+        if (window.AndroidBridge && typeof window.AndroidBridge.callNumber === 'function') {
+          try {
+            window.AndroidBridge.callNumber(num);
+            logActionEntry(`Call ${contact.name} (${num}) via Bridge`);
+            return;
+          } catch {}
+        }
+        logActionEntry(`Dialing ${contact.name} (${num})`);
+        window.location.href = `tel:${num}`;
+      }
+
+      function whatsappSavedContact(contact, message = '') {
+        const waNum = normalizePhoneForWa(contact?.phone);
+        const cleanMsg = String(message || '').trim();
+        if (!waNum) return;
+        if (window.AndroidBridge && typeof window.AndroidBridge.autoPost === 'function') {
+          try {
+            window.AndroidBridge.autoPost('whatsapp', cleanMsg);
+          } catch {}
+        }
+        const deepUri = `whatsapp://send?phone=${waNum}&text=${encodeURIComponent(cleanMsg)}`;
+        const webUri = `https://wa.me/${waNum}?text=${encodeURIComponent(cleanMsg)}`;
+        launchAndroidUri(deepUri, webUri);
+        logActionEntry(`WhatsApp ${contact.name}: "${cleanMsg}"`);
+      }
+
+      function renderContacts() {
+        const list = document.getElementById('contactsList');
+        const countEl = document.getElementById('contactsCountLabel');
+        if (countEl) countEl.textContent = `${state.contacts.length} saved`;
+        if (!list) return;
+        list.innerHTML = '';
+        if (!state.contacts.length) {
+          list.innerHTML = '<li class="col-span-full text-slate-500">No contacts saved yet. Add a contact above to call or WhatsApp by name!</li>';
+          return;
+        }
+        state.contacts.forEach((c) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-slate-200';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'font-medium text-emerald-200 truncate';
+          nameEl.textContent = c.name;
+          const phoneEl = document.createElement('div');
+          phoneEl.className = 'text-[11px] font-mono text-slate-400 truncate tabular-nums';
+          phoneEl.textContent = c.phone;
+          info.appendChild(nameEl);
+          info.appendChild(phoneEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          const callBtn = document.createElement('button');
+          callBtn.type = 'button';
+          callBtn.className = 'min-h-[36px] rounded-lg bg-sky-400/15 hover:bg-sky-400/30 border border-sky-300/30 px-2.5 text-[11px] font-medium text-sky-100 transition';
+          callBtn.textContent = 'Call';
+          callBtn.onclick = () => {
+            showToast(`Calling ${c.name}...`);
+            callSavedContact(c);
+          };
+
+          const waBtn = document.createElement('button');
+          waBtn.type = 'button';
+          waBtn.className = 'min-h-[36px] rounded-lg bg-emerald-400/15 hover:bg-emerald-400/30 border border-emerald-300/30 px-2.5 text-[11px] font-medium text-emerald-100 transition';
+          waBtn.textContent = 'WA';
+          waBtn.onclick = () => {
+            whatsappSavedContact(c, '');
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'min-h-[36px] min-w-[32px] rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition';
+          delBtn.setAttribute('aria-label', `Delete ${c.name}`);
+          delBtn.textContent = '×';
+          delBtn.onclick = () => {
+            state.contacts = state.contacts.filter((item) => item.id !== c.id);
+            saveJson(STORAGE_KEYS.CONTACTS, state.contacts);
+            renderContacts();
+            showToast(`Removed ${c.name}`);
+          };
+
+          actions.appendChild(callBtn);
+          actions.appendChild(waBtn);
+          actions.appendChild(delBtn);
+
+          li.appendChild(info);
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
+      }
+
+      // ---------- Feature A: Smart Snippet Vault (Voice Quick-Copy & Paste) ----------
+      function normalizeSnippetKey(raw) {
+        return String(raw || '')
+          .replace(/["'“”‘’.,!?।]/g, ' ')
+          .replace(/^(?:আমার|my)\s+/i, '')
+          .replace(/\s*(?:টা|টি|গুলো|টার|টির)$/i, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      function findSavedSnippet(spokenLabel) {
+        const needle = normalizeSnippetKey(spokenLabel);
+        if (!needle || !state.snippets.length) return null;
+        return (
+          state.snippets.find((s) => normalizeSnippetKey(s.label) === needle) ||
+          state.snippets.find((s) => normalizeSnippetKey(s.label).includes(needle)) ||
+          state.snippets.find((s) => needle.includes(normalizeSnippetKey(s.label))) ||
+          null
+        );
+      }
+
+      async function copySnippetAction(snippetOrText) {
+        const text = typeof snippetOrText === 'string' ? snippetOrText : String(snippetOrText?.text || '');
+        const label = typeof snippetOrText === 'string' ? 'Text' : String(snippetOrText?.label || 'Snippet');
+        if (!text) return { ok: false, error: 'Empty snippet' };
+
+        let copiedWeb = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copiedWeb = true;
+          } catch {}
+        }
+        let copiedBridge = false;
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+          try {
+            window.AndroidBridge.copyText(text);
+            copiedBridge = true;
+          } catch {}
+        }
+        logActionEntry(`Copied "${label}" (${copiedBridge ? 'AndroidBridge + ' : ''}Clipboard)`);
+        showToast(`Copied: ${label}`);
+        return { ok: true, label, copiedWeb, copiedBridge };
+      }
+
+      async function pasteTextAction() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.pasteText === 'function') {
+          try {
+            window.AndroidBridge.pasteText();
+            logActionEntry('AndroidBridge.pasteText()');
+            return { ok: true, bridge: true };
+          } catch {}
+        }
+        let pastedText = '';
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          try {
+            pastedText = await navigator.clipboard.readText();
+          } catch {}
+        }
+        const active = document.activeElement;
+        if (pastedText && active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          const start = active.selectionStart ?? active.value.length;
+          const end = active.selectionEnd ?? active.value.length;
+          active.value = active.value.slice(0, start) + pastedText + active.value.slice(end);
+          active.dispatchEvent(new Event('input', { bubbles: true }));
+          logActionEntry('Pasted clipboard text into active field');
+          return { ok: true, webFallback: true };
+        }
+        logActionEntry('Paste triggered (AndroidBridge.pasteText)');
+        return { ok: true, webNotice: true };
+      }
+
+      function renderSnippets() {
+        const list = document.getElementById('snippetsList');
+        const countEl = document.getElementById('snippetsCountLabel');
+        if (countEl) countEl.textContent = `${state.snippets.length} saved`;
+        if (!list) return;
+        list.innerHTML = '';
+        if (!state.snippets.length) {
+          list.innerHTML = '<li class="col-span-full text-slate-500">No snippets saved yet. Add links, addresses, or payment numbers above for instant voice copy!</li>';
+          return;
+        }
+        state.snippets.forEach((s) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-slate-200';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const labelEl = document.createElement('div');
+          labelEl.className = 'font-medium text-pink-200 truncate';
+          labelEl.textContent = s.label;
+          const textEl = document.createElement('div');
+          textEl.className = 'text-[11px] font-mono text-slate-400 truncate';
+          textEl.textContent = s.text;
+          info.appendChild(labelEl);
+          info.appendChild(textEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'min-h-[36px] rounded-lg bg-pink-400/15 hover:bg-pink-400/30 border border-pink-300/30 px-2.5 text-[11px] font-medium text-pink-100 transition';
+          copyBtn.textContent = 'Copy';
+          copyBtn.onclick = () => copySnippetAction(s);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'min-h-[36px] min-w-[32px] rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition';
+          delBtn.setAttribute('aria-label', `Delete ${s.label}`);
+          delBtn.textContent = '×';
+          delBtn.onclick = () => {
+            state.snippets = state.snippets.filter((item) => item.id !== s.id);
+            saveJson(STORAGE_KEYS.SNIPPETS, state.snippets);
+            renderSnippets();
+            showToast(`Removed ${s.label}`);
+          };
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(delBtn);
+          li.appendChild(info);
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
+      }
+
+      // ---------- Feature B: Hands-Free Screenshot & AI Screen Troubleshooter ----------
+      function takeScreenshotAction() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.takeScreenshot === 'function') {
+          try {
+            window.AndroidBridge.takeScreenshot();
+            logActionEntry('AndroidBridge.takeScreenshot()');
+            return { ok: true, bridge: true };
+          } catch {}
+        }
+        logActionEntry('Screenshot requested (requires AndroidBridge APK)');
+        showToast('Screenshot action triggered (requires AndroidBridge APK on phone)');
+        return { ok: true, bridge: false };
+      }
+
+      async function explainScreenError(inlineToolOnly = false) {
+        let screenText = '';
+        let fromBridge = false;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.getScreenText === 'function') {
+          try {
+            screenText = String(window.AndroidBridge.getScreenText() || '').trim();
+            fromBridge = true;
+          } catch {}
+        } else if (window.AndroidBridge && typeof window.AndroidBridge.readScreen === 'function') {
+          try {
+            screenText = String(window.AndroidBridge.readScreen() || '').trim();
+            fromBridge = true;
+          } catch {}
+        }
+
+        if (!screenText) {
+          const logsText = state.actionLogs.slice(0, 6).map((l) => l.msg).join(' | ');
+          const chatText = Array.from(document.querySelectorAll('#tabPanelChat > div'))
+            .slice(-5)
+            .map((el) => el.textContent?.trim())
+            .filter(Boolean)
+            .join(' | ');
+          screenText = [chatText, logsText].filter(Boolean).join('\n');
+        }
+
+        if (!screenText) {
+          if (inlineToolOnly) {
+            return { ok: false, empty: true, error: 'No visible error text found on screen.' };
+          }
+          const msg = 'বস, স্ক্রিনে কোনো এরর বা লেখা দেখতে পাচ্ছি না। চাইলে এরর স্ক্রিনশট আপলোড করে দেখান!';
+          appendChatMessage('model', msg, 'Screen Troubleshooter');
+          speakText(msg);
+          return { ok: false, empty: true };
+        }
+
+        logActionEntry(fromBridge ? 'AI Screen Troubleshooter (AndroidBridge)' : 'AI Screen Troubleshooter (Workspace)');
+        if (inlineToolOnly) {
+          return { ok: true, bridge: fromBridge, screenText: screenText.slice(0, 3500) };
+        }
+        const prompt = `Analyze any error, warning, or problem visible in this Android screen text and give a super clear, practical fix in sweet natural Bengali (বাংলা) in 2-3 short sentences without markdown:\n\n${screenText.slice(0, 3500)}`;
+        await sendToGeminiRest(prompt, null, true, 'gemini-3.1-flash-lite');
+        return { ok: true, bridge: fromBridge };
+      }
+
+      // ---------- Feature C: Incoming Notification Message Reader & Voice Reply ----------
+      window.onIncomingNotification = function onIncomingNotification(appName, sender, messageText) {
+        const app = String(appName || 'App').trim() || 'App';
+        const who = String(sender || 'Someone').trim() || 'Someone';
+        const body = String(messageText || '').trim();
+        if (!body) return { ok: false, error: 'Empty notification message' };
+
+        state.lastNotification = {
+          appName: app,
+          sender: who,
+          messageText: body,
+          ts: Date.now(),
+        };
+
+        const announcement = `বস, ${app}-এ ${who} মেসেজ দিয়েছে: ${body}। রিপ্লাই দেব?`;
+        logActionEntry(`Notification (${app}): ${who}`);
+        appendChatMessage('model', announcement, `${app} Notification`);
+        state.happyUntil = performance.now() + 2400;
+        openWakeWindow(15000);
+
+        if (state.ttsUnlocked || state.audioUnlocked) {
+          speakText(announcement, () => {
+            openWakeWindow(15000);
+            state.micPausedByUser = false;
+            state.bargeInArmed = true;
+            scheduleZeroTapRestart(220);
+          });
+        } else {
+          state.pendingBatteryAlert = announcement;
+          showSubtitle(announcement, 7000);
+          showToast(`${app}: ${who}`);
+        }
+        return { ok: true, appName: app, sender: who };
+      };
+
+      function replyNotificationAction(replyText) {
+        const cleanReply = String(replyText || '').trim();
+        if (!cleanReply) return { ok: false, error: 'Empty reply text' };
+        if (!state.lastNotification) {
+          return { ok: false, error: 'No recent notification' };
+        }
+        const { appName, sender } = state.lastNotification;
+        if (window.AndroidBridge && typeof window.AndroidBridge.replyNotification === 'function') {
+          try {
+            window.AndroidBridge.replyNotification(appName, sender, cleanReply);
+            logActionEntry(`AndroidBridge.replyNotification("${appName}", "${sender}")`);
+            return { ok: true, appName, sender, replyText: cleanReply, bridge: true };
+          } catch {}
+        }
+
+        const matchedContact = findSavedContact(sender);
+        if (/whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ/i.test(appName) && matchedContact) {
+          whatsappSavedContact(matchedContact, cleanReply);
+          return { ok: true, appName, sender, replyText: cleanReply, fallback: 'whatsapp_contact' };
+        }
+
+        autoPostAction(appName, cleanReply);
+        logActionEntry(`Reply queued for ${sender} (${appName}): "${cleanReply}"`);
+        return { ok: true, appName, sender, replyText: cleanReply, bridge: false };
+      }
+
+      // ---------- Proactive Battery & Charging Voice Alerts ----------
+      function speakBatteryAlert(msg) {
+        appendChatMessage('model', msg, 'Battery');
+        logActionEntry(msg);
+        showToast(msg);
+        if (state.ttsUnlocked || state.audioUnlocked) {
+          speakText(msg);
+        } else {
+          state.pendingBatteryAlert = msg;
+          showSubtitle(msg, 6000);
+        }
+      }
+
+      async function initBatteryMonitor() {
+        if (!('getBattery' in navigator) || typeof navigator.getBattery !== 'function') return;
+        try {
+          const battery = await navigator.getBattery();
+          const evaluateBattery = () => {
+            const pct = Math.round(battery.level * 100);
+            if (battery.charging || battery.level >= 0.25) {
+              state.batteryLowAlerted = false;
+            }
+            if (!battery.charging || battery.level <= 0.96) {
+              state.batteryFullAlerted = false;
+            }
+
+            if (battery.level < 0.20 && !battery.charging && !state.batteryLowAlerted) {
+              state.batteryLowAlerted = true;
+              speakBatteryAlert(`বস RJ Jihad, ব্যাটারি ${pct}% — ২০% এর নিচে নেমে গেছে, প্লিজ চার্জার লাগান!`);
+            } else if (battery.level >= 1.0 && battery.charging && !state.batteryFullAlerted) {
+              state.batteryFullAlerted = true;
+              speakBatteryAlert('বস RJ Jihad, ব্যাটারি ১০০% ফুল চার্জ হয়ে গেছে, চার্জার খুলে ফেলুন!');
+            }
+          };
+
+          battery.addEventListener('levelchange', evaluateBattery);
+          battery.addEventListener('chargingchange', evaluateBattery);
+          evaluateBattery();
+        } catch {
+          // Battery API unsupported or blocked
+        }
       }
 
       // ---------- Direct Android Hardware, App & Media Control Engine ----------
@@ -2513,9 +3268,118 @@
         return openAppSafe(key);
       }
 
+      async function toggleWebTorchFallback(turnOn) {
+        if (!turnOn) {
+          if (state.torchTrack) {
+            try { await state.torchTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch {}
+          }
+          if (state.torchStream) {
+            state.torchStream.getTracks().forEach((t) => t.stop());
+          }
+          state.torchTrack = null;
+          state.torchStream = null;
+          state.torchOn = false;
+          return true;
+        }
+        if (!navigator.mediaDevices?.getUserMedia) return false;
+        try {
+          if (!state.torchStream) {
+            state.torchStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'environment' },
+              audio: false,
+            });
+            state.torchTrack = state.torchStream.getVideoTracks()[0] || null;
+          }
+          const caps = state.torchTrack?.getCapabilities ? state.torchTrack.getCapabilities() : {};
+          if (state.torchTrack && caps && 'torch' in caps) {
+            await state.torchTrack.applyConstraints({ advanced: [{ torch: true }] });
+            state.torchOn = true;
+            logActionEntry('Web Torch API: ON');
+            return true;
+          }
+          state.torchStream?.getTracks().forEach((t) => t.stop());
+          state.torchStream = null;
+          state.torchTrack = null;
+          return false;
+        } catch {
+          return false;
+        }
+      }
+
       function hardwareControlAction(control = '', value = '') {
         const ctrl = String(control || '').toLowerCase().trim();
         const val = String(value || '').toLowerCase().trim();
+
+        // 1. Flashlight / Torch -> AndroidBridge.toggleFlashlight(true/false) + Web Torch fallback
+        if (ctrl === 'flashlight' || ctrl === 'torch') {
+          const turnOn = val ? val === 'on' || val === 'true' : !state.torchOn;
+          let handled = false;
+          if (window.AndroidBridge && typeof window.AndroidBridge.toggleFlashlight === 'function') {
+            try {
+              window.AndroidBridge.toggleFlashlight(Boolean(turnOn));
+              logActionEntry(`AndroidBridge.toggleFlashlight(${Boolean(turnOn)})`);
+              handled = true;
+            } catch {}
+          }
+          if (!handled && window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
+            try {
+              window.AndroidBridge.hardwareControl('flashlight', turnOn ? 'on' : 'off');
+              logActionEntry(`AndroidBridge.hardwareControl("flashlight", "${turnOn ? 'on' : 'off'}")`);
+              handled = true;
+            } catch {}
+          }
+          state.torchOn = turnOn;
+          if (!handled) {
+            toggleWebTorchFallback(turnOn);
+          }
+          return { ok: true, control: 'flashlight', on: turnOn, bridge: handled };
+        }
+
+        // 2. Volume -> AndroidBridge.adjustVolume("up" | "down" | "mute")
+        if (ctrl === 'volume') {
+          const dir = val === 'mute' ? 'mute' : val === 'down' ? 'down' : 'up';
+          if (dir === 'mute') toggleLofiMusic(false);
+          if (window.AndroidBridge && typeof window.AndroidBridge.adjustVolume === 'function') {
+            try {
+              window.AndroidBridge.adjustVolume(dir);
+              logActionEntry(`AndroidBridge.adjustVolume("${dir}")`);
+              return { ok: true, control: 'volume', value: dir, bridge: true };
+            } catch {}
+          }
+          if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
+            try {
+              window.AndroidBridge.hardwareControl('volume', val || dir);
+              logActionEntry(`AndroidBridge.hardwareControl("volume", "${val || dir}")`);
+              return { ok: true, control: 'volume', value: val || dir, bridge: true };
+            } catch {}
+          }
+          logActionEntry(`Volume ${dir} (requires Native AndroidBridge)`);
+          return { ok: false, error: 'Requires native Android APK AndroidBridge for volume control.' };
+        }
+
+        // 3. WiFi / Bluetooth Settings -> AndroidBridge.openSystemSetting("wifi" | "bluetooth")
+        if (ctrl === 'wifi' || ctrl === 'bluetooth') {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openSystemSetting === 'function') {
+            try {
+              window.AndroidBridge.openSystemSetting(ctrl);
+              logActionEntry(`AndroidBridge.openSystemSetting("${ctrl}")`);
+              return { ok: true, control: ctrl, bridge: true };
+            } catch {}
+          }
+          if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
+            try {
+              window.AndroidBridge.hardwareControl(ctrl, val || 'open');
+              logActionEntry(`AndroidBridge.hardwareControl("${ctrl}")`);
+              return { ok: true, control: ctrl, bridge: true };
+            } catch {}
+          }
+          const actionUri = ctrl === 'wifi'
+            ? 'intent:#Intent;action=android.settings.WIFI_SETTINGS;end'
+            : 'intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end';
+          launchAndroidUri(actionUri);
+          logActionEntry(`Opened ${ctrl} settings intent`);
+          return { ok: true, control: `${ctrl}_settings` };
+        }
 
         if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
           try {
@@ -2526,14 +3390,6 @@
         }
 
         if (ctrl === 'camera') return openAppSafe('camera');
-        if (ctrl === 'wifi') {
-          launchAndroidUri('intent:#Intent;action=android.settings.WIFI_SETTINGS;end');
-          return { ok: true, control: 'wifi_settings' };
-        }
-        if (ctrl === 'bluetooth') {
-          launchAndroidUri('intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end');
-          return { ok: true, control: 'bluetooth_settings' };
-        }
         if (ctrl === 'settings') return openAppSafe('settings');
         if (ctrl === 'home' || ctrl === 'back') return closeCurrentApp();
 
@@ -2633,19 +3489,106 @@
         return { ok: true, direction: dir };
       }
 
-      // ---------- Smart Routines ----------
+      // ---------- Active Screen Reader (AndroidBridge.getScreenText + Gemini 2.5 Flash) ----------
+      async function readActiveScreen(inlineToolOnly = false) {
+        let screenText = '';
+        let fromBridge = false;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.getScreenText === 'function') {
+          try {
+            screenText = String(window.AndroidBridge.getScreenText() || '').trim();
+            fromBridge = true;
+          } catch {}
+        } else if (window.AndroidBridge && typeof window.AndroidBridge.readScreen === 'function') {
+          try {
+            screenText = String(window.AndroidBridge.readScreen() || '').trim();
+            fromBridge = true;
+          } catch {}
+        }
+
+        if (fromBridge && !screenText) {
+          if (inlineToolOnly) {
+            return { ok: false, empty: true, error: 'No readable text found on active screen.' };
+          }
+          const emptyMsg = 'বস RJ Jihad, স্ক্রিনে পড়ার মতো কোনো লেখা পাওয়া যায়নি।';
+          appendChatMessage('model', emptyMsg, 'Screen Reader');
+          speakText(emptyMsg);
+          return { ok: false, empty: true };
+        }
+
+        if (!screenText) {
+          const chatText = Array.from(document.querySelectorAll('#tabPanelChat > div'))
+            .slice(-4)
+            .map((el) => el.textContent?.trim())
+            .filter(Boolean)
+            .join(' | ');
+          const notesText = state.notes.slice(0, 3).map((n) => n.text).join(', ');
+          const timersText = state.timers.filter((t) => !t.done).map((t) => t.label).join(', ');
+          screenText = [
+            chatText ? `Recent messages: ${chatText}` : '',
+            notesText ? `Notes: ${notesText}` : '',
+            timersText ? `Timers: ${timersText}` : '',
+          ].filter(Boolean).join('\n');
+        }
+
+        if (!screenText) {
+          if (inlineToolOnly) {
+            return { ok: false, reason: 'no_screen_text', error: 'No active screen text available.' };
+          }
+          const fallbackMsg = 'বস RJ Jihad, অন্য অ্যাপের স্ক্রিন পড়তে AndroidBridge অ্যাক্সেসিবিলিটি অন করুন অথবা ক্যামেরা রিডার ব্যবহার করুন।';
+          appendChatMessage('model', fallbackMsg, 'Screen Reader');
+          speakText(fallbackMsg);
+          return { ok: false, reason: 'no_screen_text' };
+        }
+
+        logActionEntry(fromBridge ? 'AndroidBridge.getScreenText()' : 'Active Workspace Screen Reader');
+        if (inlineToolOnly) {
+          return { ok: true, bridge: fromBridge, screenText: screenText.slice(0, 3500) };
+        }
+        const prompt = `Summarize or translate the following active screen text clearly and concisely in sweet natural Bengali (বাংলা) so it can be read aloud directly in 2-3 sentences:\n\n${screenText.slice(0, 3500)}`;
+        await sendToGeminiRest(prompt, null, true);
+        return { ok: true, bridge: fromBridge };
+      }
+
+      // ---------- Multi-Step Smart Routines ----------
       async function executeRoutine(routineName) {
         const name = String(routineName || '').toLowerCase();
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
         if (name === 'good_morning') {
-          const weather = await fetchWeatherSummary();
-          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const cfg = state.routines.good_morning || DEFAULT_ROUTINES.good_morning;
+          const weather = cfg.weather ? await fetchWeatherSummary() : '';
+          if (cfg.lofi) toggleLofiMusic(true);
+
+          const msg = `গুড মর্নিং বস RJ Jihad! এখন সময় ${timeStr}, আজ ${dateStr}। ${weather ? weather + ' ' : ''}নতুন দিনটা দারুণ উৎসাহে শুরু করুন!`;
           logActionEntry('Executed Good Morning Routine');
-          const msg = `Good morning! It is ${nowStr}. ${weather}`;
           appendChatMessage('model', msg, 'Good Morning');
+          state.happyUntil = performance.now() + 2800;
+          speakText(msg);
+
+          if (cfg.open_telegram) setTimeout(() => openAppSafe('telegram'), 650);
+          else if (cfg.open_youtube) setTimeout(() => openAppSafe('youtube'), 650);
+          return { ok: true, routine: 'good_morning', time: timeStr, date: dateStr, weather };
+        }
+
+        if (name === 'work_mode') {
+          const cfg = state.routines.work_mode || DEFAULT_ROUTINES.work_mode;
+          if (cfg.lofi) toggleLofiMusic(true);
+          if (cfg.focus_timer) addTimer(25, 'Work 25m');
+
+          const msg = `কাজের মুড অন হয়েছে বস RJ Jihad! এখন সময় ${timeStr}, আজ ${dateStr}। পূর্ণ মনোযোগে অসাধারণ কিছু তৈরি করুন!`;
+          logActionEntry('Executed Work Mode Routine');
+          appendChatMessage('model', msg, 'Work Mode');
           state.happyUntil = performance.now() + 2600;
           speakText(msg);
-          return { ok: true, routine: 'good_morning', weather, time: nowStr };
+
+          if (cfg.open_telegram) setTimeout(() => openAppSafe('telegram'), 650);
+          else if (cfg.open_whatsapp) setTimeout(() => openAppSafe('whatsapp'), 650);
+          return { ok: true, routine: 'work_mode', time: timeStr, date: dateStr };
         }
+
         if (name === 'focus_mode') {
           addTimer(25, 'Focus 25m');
           toggleLofiMusic(true);
@@ -2655,6 +3598,7 @@
           speakText(msg);
           return { ok: true, routine: 'focus_mode', minutes: 25 };
         }
+
         if (name === 'night_mode') {
           state.nightMode = !state.nightMode;
           document.documentElement.setAttribute('data-night', state.nightMode ? 'true' : 'false');
@@ -2693,8 +3637,12 @@
           case 'switch_app':
             return switchAppAction(args.app_name || args.target || 'aether');
 
+          case 'control_hardware':
           case 'hardware_control':
             return hardwareControlAction(args.control || args.action, args.value || '');
+
+          case 'read_screen':
+            return await readActiveScreen(true);
 
           case 'auto_post':
             return await autoPostAction(args.platform, args.content);
@@ -2718,19 +3666,14 @@
             openVisionModal('camera', args.prompt);
             return { ok: true, modal: 'camera_vision_opened' };
 
+          case 'set_timer':
           case 'set_timer_or_alarm':
           case 'set_alarm_or_timer':
             return addTimer(args.minutes, args.label || 'Alarm');
 
           case 'save_note':
-          case 'take_note': {
-            const content = String(args.text ?? args.content ?? '').trim();
-            if (!content) return { ok: false, error: 'Empty note' };
-            state.notes.unshift({ id: `n_${Date.now()}`, text: content });
-            saveJson(STORAGE_KEYS.NOTES, state.notes);
-            renderNotes();
-            return { ok: true, saved: content };
-          }
+          case 'take_note':
+            return saveQuickNote(args.text ?? args.content ?? '');
 
           case 'make_call': {
             const num = String(args.phone_number || '').replace(/[^\d+]/g, '');
@@ -2815,6 +3758,24 @@
               androidBridge: Boolean(window.AndroidBridge),
             };
 
+          case 'copy_snippet': {
+            const snippet = findSavedSnippet(args.label || '');
+            if (!snippet) return { ok: false, error: 'Snippet not found' };
+            return await copySnippetAction(snippet);
+          }
+
+          case 'paste_text':
+            return await pasteTextAction();
+
+          case 'take_screenshot':
+            return takeScreenshotAction();
+
+          case 'explain_screen_error':
+            return await explainScreenError(true);
+
+          case 'reply_notification':
+            return replyNotificationAction(args.reply_text || '');
+
           default:
             return { ok: false, error: `Unknown tool ${fnName}` };
         }
@@ -2826,12 +3787,158 @@
         if (!text) return null;
         const lower = text.toLowerCase();
 
-        // 1. Creator identity -> Pops up Holographic RJ Jihad Portrait Card + Sweet Reply
+        // 1. Creator identity -> Pops up Holographic RJ Jihad Portrait Card + Sweet Blush Reply
         if (CREATOR_ASK_RE.test(text)) {
           return {
             reply: 'আমাকে তৈরি করেছেন আমার বস RJ Jihad!',
             happy: true,
+            blush: true,
             run: () => showCreatorShowcaseCard(),
+          };
+        }
+
+        // 1b. Voice Interrupt / Stop Speaking command
+        if (BARGE_IN_STOP_RE.test(text)) {
+          return {
+            reply: '',
+            silent: true,
+            run: () => {
+              stopAllSpeech();
+              openWakeWindow(10000);
+              showSubtitle('থামলাম বস, বলুন...', 2200);
+              logActionEntry('Voice Barge-In Stop');
+            },
+          };
+        }
+
+        // 1b2. Incoming Notification Voice Reply ("রিপ্লাই দাও [উত্তর]" / "Kyra reply [text]")
+        const notifReplyMatch =
+          text.match(/^(?:রিপ্লাই দাও|রিপ্লাই করো|উত্তর দাও|মেসেজের উত্তর দাও|reply(?:\s+saying|\s+with|\s+to\s+message)?|send reply)\s*[:\-]?\s*(.+)$/i);
+        if (notifReplyMatch && notifReplyMatch[1]?.trim()) {
+          const replyText = notifReplyMatch[1].trim();
+          if (!state.lastNotification) {
+            return {
+              reply: 'বস, রিপ্লাই দেওয়ার মতো কোনো নতুন নোটিফিকেশন এখনো আসেনি।',
+              run: () => showToast('No recent notification'),
+            };
+          }
+          const senderName = state.lastNotification.sender;
+          return {
+            reply: `${senderName}-কে রিপ্লাই পাঠিয়ে দিয়েছি বস!`,
+            happy: true,
+            run: () => replyNotificationAction(replyText),
+          };
+        }
+
+        // 1b3. Smart Snippet Vault — Quick-Copy ("আমার [নাম] কপি করো" / "copy [label]") & Paste ("পেস্ট করো" / "paste")
+        if (/^(?:পেস্ট করো|পেস্ট কর|পেস্ট করে দাও|এখানে পেস্ট করো|paste(?:\s+text|\s+it|\s+here)?)$/i.test(text)) {
+          return {
+            reply: 'পেস্ট করেছি বস!',
+            happy: true,
+            run: () => pasteTextAction(),
+          };
+        }
+
+        const copySnippetMatch =
+          text.match(/^(?:আমার\s+)?(.+?)\s*(?:কপি করো|কপি কর|কপি করে দাও)$/i) ||
+          text.match(/^copy(?:\s+my)?\s+(.+)$/i);
+        if (copySnippetMatch && copySnippetMatch[1]?.trim()) {
+          const spokenLabel = copySnippetMatch[1].trim();
+          const matchedSnippet = findSavedSnippet(spokenLabel);
+          if (matchedSnippet) {
+            return {
+              reply: 'কপি করেছি বস!',
+              happy: true,
+              blush: true,
+              run: () => copySnippetAction(matchedSnippet),
+            };
+          }
+          if (/^(?:আমার|my)\s+/i.test(text)) {
+            return {
+              reply: `বস, Saved Snippets-এ "${normalizeSnippetKey(spokenLabel)}" নামে কিছু সেভ করা নেই। নিচে যোগ করে নিন!`,
+              run: () => showToast(`Snippet "${spokenLabel}" not found`),
+            };
+          }
+        }
+
+        // 1b4. Hands-Free Screenshot & AI Screen Troubleshooter
+        if (/(?:স্ক্রিনে কী সমস্যা|স্ক্রিনে কি সমস্যা|স্ক্রিনের সমস্যা|কি এরর|কী এরর|সমস্যা সমাধান|explain screen error|screen error|fix screen error|troubleshoot screen|what is the error)/i.test(text)) {
+          return {
+            asyncHandover: true,
+            run: () => explainScreenError(),
+          };
+        }
+        if (/(?:স্ক্রিনশট নাও|স্ক্রিনশট তোলো|স্ক্রিনশট নেও|স্ক্রিনশট দাও|take a screenshot|take screenshot|screenshot)/i.test(text)) {
+          return {
+            reply: 'স্ক্রিনশট নিয়েছি বস!',
+            happy: true,
+            run: () => takeScreenshotAction(),
+          };
+        }
+
+        // 1c. One-Tap Live Camera Reader & Translator
+        if (/(?:ক্যামেরা দিয়ে পড়ো|ক্যামেরা দিয়ে পড়ো|ক্যামেরা দিয়ে পড়|ক্যামেরা দিয়ে পড়|ক্যামেরা দিয়ে দেখো|ক্যামেরা দিয়ে অনুবাদ|read this|camera read|translate this|read with camera)/i.test(text)) {
+          return {
+            reply: 'ক্যামেরা খুলছি, ২ সেকেন্ড ধরে রাখুন...',
+            happy: true,
+            run: () => openLiveCameraReader(),
+          };
+        }
+
+        // 1d. Active Screen Reader (AndroidBridge.getScreenText + Gemini)
+        if (/(?:স্ক্রিন পড়ো|স্ক্রিন পড়ো|স্ক্রিনে কি আছে|স্ক্রিন শোনাও|read screen|read the screen|scan screen)/i.test(text)) {
+          return {
+            asyncHandover: true,
+            run: () => readActiveScreen(),
+          };
+        }
+
+        // 1e. Multi-Step Smart Routines (Good Morning & Work Mode)
+        if (/(?:গুড মর্নিং|শুভ সকাল|good morning)/i.test(text)) {
+          return {
+            asyncHandover: true,
+            run: () => executeRoutine('good_morning'),
+          };
+        }
+        if (/(?:কাজের মুড|কাজের মোড|ওয়ার্ক মোড|ওয়ার্ক মোড|work mode)/i.test(text)) {
+          return {
+            asyncHandover: true,
+            run: () => executeRoutine('work_mode'),
+          };
+        }
+        if (/(?:নাইট মোড|নাইট মুড|night mode)/i.test(text)) {
+          return {
+            asyncHandover: true,
+            run: () => executeRoutine('night_mode'),
+          };
+        }
+
+        // 1f. Voice Countdown Timer & Alarm ("[X] মিনিট পর অ্যালার্ম দাও")
+        if (/(?:অ্যালার্ম|এলার্ম|টাইমার|alarm|timer)/i.test(text)) {
+          const mins = parseSpokenDurationMinutes(text);
+          if (mins !== null) {
+            const label = /(?:ফোকাস|focus)/i.test(text) ? 'Focus' : 'Alarm';
+            const displayDur = mins < 1 ? `${Math.round(mins * 60)} সেকেন্ড` : `${Number(mins.toFixed(1))} মিনিট`;
+            return {
+              reply: `ঠিক আছে বস RJ Jihad, ${displayDur} পরের ${label} সেট করেছি!`,
+              happy: true,
+              run: () => {
+                addTimer(mins, label);
+                logActionEntry(`Voice Timer: ${displayDur}`);
+              },
+            };
+          }
+        }
+
+        // 1g. Quick Notes ("নোট করো [লেখা]" / "save note [text]")
+        const noteMatch =
+          text.match(/^(?:নোট করো|নোট কর|নোট সেভ করো|নোট লেখো|নোট লিখো|নোট রাখো|save note|take a note|take note|add note|note)\s*[:\-]?\s*(.+)$/i);
+        if (noteMatch && noteMatch[1]?.trim()) {
+          const noteContent = noteMatch[1].trim();
+          return {
+            reply: `নোট সেভ করেছি বস: ${noteContent}`,
+            happy: true,
+            run: () => saveQuickNote(noteContent),
           };
         }
 
@@ -2874,11 +3981,46 @@
           };
         }
 
+        // 4b. Smart Voice Contact Book — WhatsApp Message by Name
+        if (!/^(?:open|launch|start|ওপেন|চালু|খুলো|খোলো)\s+/i.test(text) && !/(?:ওপেন করো|খুলো|খোলো|চালু করো|open)$/i.test(text)) {
+          let waContactMatch =
+            text.match(/^(.+?)(?:-?কে|\s+কে|-?ke)?\s*(?:হোয়াটসঅ্যাপে|হোয়াটসঅ্যাপে|হোয়াটসঅ্যাপ এ|হোয়াটসঅ্যাপ এ|whatsapp(?:-এ|-e|\s+এ|\s+e|\s+on)?)\s+(.+?)(?:\s+(?:পাঠাও|পাঠিয়ে দাও|পাঠিয়ে দাও|পাঠিও|লেখো|লিখো|বলো|মেসেজ দাও|pathao|send))?$/i) ||
+            text.match(/^(?:send\s+)?whatsapp(?:\s+message)?\s+to\s+(.+?)(?:\s+(?:saying|that|:|-)\s+|\s+)(.+)$/i) ||
+            text.match(/^(?:হোয়াটসঅ্যাপে|হোয়াটসঅ্যাপে)\s+(.+?)(?:-?কে|\s+কে|-?ke)\s+(.+?)(?:\s+(?:পাঠাও|পাঠিয়ে দাও|পাঠিয়ে দাও|পাঠিও|লেখো|বলো|pathao))?$/i);
+          if (waContactMatch && waContactMatch[1] && waContactMatch[2]) {
+            const rawTarget = cleanSpokenContactName(waContactMatch[1]);
+            const waMsg = waContactMatch[2]
+              .replace(/\s+(?:পাঠাও|পাঠিয়ে দাও|পাঠিয়ে দাও|পাঠিও|লেখো|লিখো|বলো|মেসেজ দাও|pathao|send)$/i, '')
+              .trim();
+            if (rawTarget && waMsg) {
+              const saved = findSavedContact(rawTarget);
+              if (saved) {
+                return {
+                  reply: `${saved.name}-কে হোয়াটসঅ্যাপে মেসেজ পাঠাচ্ছি!`,
+                  happy: true,
+                  run: () => whatsappSavedContact(saved, waMsg),
+                };
+              }
+              const rawDigits = normalizePhoneForWa(rawTarget);
+              if (rawDigits.length >= 6) {
+                return {
+                  reply: `${rawTarget} নম্বরে হোয়াটসঅ্যাপ মেসেজ পাঠাচ্ছি!`,
+                  run: () => whatsappSavedContact({ name: rawTarget, phone: rawTarget }, waMsg),
+                };
+              }
+              return {
+                reply: `বস, Quick Contacts-এ "${rawTarget}" নামে কোনো নম্বর সেভ করা নেই। নিচে যোগ করে নিন!`,
+                run: () => showToast(`Contact "${rawTarget}" not found`),
+              };
+            }
+          }
+        }
+
         // 5. Auto-Post
         m = text.match(/^(?:পোস্ট করো|পোস্ট কর|ফেসবুকে পোস্ট করো|post)\s+(.+)$/i) || text.match(/^(.+?)\s*(?:পোস্ট করো|পোস্ট কর)$/i);
         if (m && m[1]?.trim()) {
           const content = m[1].trim();
-          const platform = /whatsapp|হোয়াটসঅ্যাপ/i.test(lower)
+          const platform = /whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ/i.test(lower)
             ? 'whatsapp'
             : /telegram|টেলিগ্রাম/i.test(lower)
             ? 'telegram'
@@ -2889,42 +4031,70 @@
           };
         }
 
-        // 6. Direct Phone Call
-        m = text.match(/(?:কল করো|কল কর|call)\s*([+0-9][0-9\s-]{4,})/i) || text.match(/([+0-9][0-9\s-]{5,})\s*(?:কল করো|কল কর)/i);
+        // 6. Direct Phone Call (Number OR Saved Contact Name)
+        m = text.match(/(?:কল করো|কল কর|কল দাও|ফোন দাও|ফোন করো|call)\s*([+0-9][0-9\s-]{4,})/i) || text.match(/([+0-9][0-9\s-]{5,})\s*(?:কল করো|কল কর|কল দাও)/i);
         if (m && m[1]) {
           const num = m[1].replace(/[^\d+]/g, '');
           if (num.length >= 5) {
             return {
               reply: `${num} নম্বরে কল করছি!`,
-              run: () => {
-                if (window.AndroidBridge?.callNumber) {
-                  try { window.AndroidBridge.callNumber(num); return; } catch {}
-                }
-                window.location.href = `tel:${num}`;
-              },
+              run: () => callSavedContact({ name: num, phone: num }),
             };
           }
         }
 
-        // 7. Flashlight / Volume quick hardware
-        if (/(?:ফ্ল্যাশলাইট|টর্চ|flashlight|torch)/i.test(text)) {
-          const turnOff = /(?:অফ|বন্ধ|off)/i.test(lower);
+        const callNameMatch =
+          text.match(/^(.+?)(?:-?কে|\s+কে)?\s*(?:কল দাও|কল করো|কল কর|ফোন দাও|ফোন করো|ডায়াল করো|ডায়াল করো)$/i) ||
+          text.match(/^(?:কল দাও|কল করো|কল কর|ফোন দাও|ফোন করো|call|dial)\s+(.+?)(?:-?কে)?$/i);
+        if (callNameMatch && callNameMatch[1]) {
+          const cleanTarget = cleanSpokenContactName(callNameMatch[1]);
+          if (cleanTarget) {
+            const saved = findSavedContact(cleanTarget);
+            if (saved) {
+              return {
+                reply: `${saved.name}-কে কল করছি!`,
+                happy: true,
+                run: () => callSavedContact(saved),
+              };
+            }
+            return {
+              reply: `বস, Quick Contacts-এ "${cleanTarget}" নামে কোনো নম্বর সেভ করা নেই।`,
+              run: () => showToast(`Contact "${cleanTarget}" not found`),
+            };
+          }
+        }
+
+        // 7. Hardware & Quick Settings (Torch/Flashlight, Volume, WiFi, Bluetooth)
+        if (/(?:ফ্ল্যাশলাইট|টর্চ|flashlight|torch|লাইট\s*(?:জ্বালাও|অন|অফ|বন্ধ|নিভাও|নেভাও|চালু))/i.test(text)) {
+          const turnOff = /(?:অফ|বন্ধ|নিভাও|নেভাও|off)/i.test(lower);
           return {
-            reply: turnOff ? 'ফ্ল্যাশলাইট বন্ধ করেছি!' : 'ফ্ল্যাশলাইট অন করেছি!',
+            reply: turnOff ? 'টর্চ বন্ধ করেছি!' : 'টর্চ জ্বালিয়ে দিয়েছি!',
             run: () => hardwareControlAction('flashlight', turnOff ? 'off' : 'on'),
           };
         }
-        if (/(?:ভলিউম|volume|সাউন্ড)/i.test(text)) {
-          const val = /(?:মিউট|mute|বন্ধ)/i.test(lower)
+        if (/(?:ভলিউম|volume|সাউন্ড|আওয়াজ|আওয়াজ)/i.test(text)) {
+          const val = /(?:মিউট|mute|বন্ধ|চুপ)/i.test(lower)
             ? 'mute'
-            : /(?:কমাও|কম|down)/i.test(lower)
+            : /(?:কমাও|কম|নামাও|down|low)/i.test(lower)
             ? 'down'
             : /(?:ফুল|max|সর্বোচ্চ)/i.test(lower)
             ? 'max'
             : 'up';
           return {
-            reply: val === 'down' ? 'ভলিউম কমাচ্ছি!' : val === 'mute' ? 'মিউট করেছি!' : 'ভলিউম বাড়াচ্ছি!',
+            reply: val === 'down' ? 'ভলিউম কমাচ্ছি!' : val === 'mute' ? 'সাউন্ড মিউট করেছি!' : 'ভলিউম বাড়াচ্ছি!',
             run: () => hardwareControlAction('volume', val),
+          };
+        }
+        if (/(?:ওয়াইফাই|ওয়াইফাই|wifi|wi-fi)/i.test(text)) {
+          return {
+            reply: 'ওয়াইফাই সেটিংস খুলছি!',
+            run: () => hardwareControlAction('wifi', 'open'),
+          };
+        }
+        if (/(?:ব্লুটুথ|bluetooth)/i.test(text)) {
+          return {
+            reply: 'ব্লুটুথ সেটিংস খুলছি!',
+            run: () => hardwareControlAction('bluetooth', 'open'),
           };
         }
 
@@ -2975,7 +4145,7 @@
       }
 
       // ---------- Server REST JSON Chat Client (Strict 8s Timeout) ----------
-      async function sendToGeminiRest(userText, imageInline = null) {
+      async function sendToGeminiRest(userText, imageInline = null, skipFastPath = false, modelOverride = '') {
         if (!userText && !imageInline) return;
         stopAllSpeech();
         if (state.activeRestAbort) {
@@ -2983,15 +4153,24 @@
           state.activeRestAbort = null;
         }
 
+        if (userText && (COMPLIMENT_RE.test(userText) || CREATOR_ASK_RE.test(userText))) {
+          triggerBlush(4800);
+        }
+
         // 0ms Instant Local Fast-Path with Parallel Speech & Action
-        if (!imageInline) {
+        if (!imageInline && !skipFastPath) {
           const fastMatch = tryInstantLocalFastPath(userText);
           if (fastMatch) {
-            // Trigger action and speech in the exact same tick (0ms delay)
             fastMatch.run();
-            if (fastMatch.happy) state.happyUntil = performance.now() + 2600;
-            appendChatMessage('model', fastMatch.reply, '0ms Fast-Path');
-            speakText(fastMatch.reply);
+            if (fastMatch.asyncHandover) return;
+            if (fastMatch.blush) triggerBlush(4800);
+            else if (fastMatch.happy) state.happyUntil = performance.now() + 2600;
+            if (fastMatch.reply) {
+              appendChatMessage('model', fastMatch.reply, '0ms Fast-Path');
+              speakText(fastMatch.reply);
+            } else {
+              setCoreMode(state.micListening ? 'listening' : 'idle');
+            }
             return;
           }
         }
@@ -3006,11 +4185,25 @@
         if (state.history.length > 24) state.history = state.history.slice(-24);
 
         state.isProcessing = true;
+        requestScreenWakeLock();
         setCoreMode('thinking');
         showSubtitle('Thinking...', 0);
 
+        clearTimeout(state.processingSafetyTimer);
+        state.processingSafetyTimer = setTimeout(() => {
+          if (state.activeRestAbort) {
+            try { state.activeRestAbort.abort(); } catch {}
+            state.activeRestAbort = null;
+          }
+          state.isProcessing = false;
+          state.isListening = false;
+          if (state.coreMode === 'thinking') {
+            setCoreMode('idle');
+          }
+        }, 12000);
+
         try {
-          await runRestTurnLoop();
+          await runRestTurnLoop(0, modelOverride);
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'Unable to connect to Kyra server.';
           appendChatMessage('model', msg, 'Error');
@@ -3018,6 +4211,8 @@
           setCoreMode('idle');
           scheduleZeroTapRestart(650);
         } finally {
+          clearTimeout(state.processingSafetyTimer);
+          state.processingSafetyTimer = null;
           state.isProcessing = false;
           if (state.coreMode === 'thinking') {
             setCoreMode('idle');
@@ -3025,7 +4220,7 @@
         }
       }
 
-      async function runRestTurnLoop(depth = 0) {
+      async function runRestTurnLoop(depth = 0, modelOverride = '') {
         if (depth > 4) {
           state.isProcessing = false;
           setCoreMode('idle');
@@ -3043,7 +4238,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: state.history,
-              model: 'gemini-2.5-flash',
+              model: modelOverride || 'gemini-2.5-flash',
               userContext: buildUserContextString(),
             }),
             signal: controller.signal,
@@ -3086,7 +4281,7 @@
             });
           }
           state.history.push({ role: 'user', parts: responseParts });
-          await runRestTurnLoop(depth + 1);
+          await runRestTurnLoop(depth + 1, modelOverride);
           return;
         }
 
@@ -3167,6 +4362,7 @@
 
       async function startGeminiLiveMic() {
         stopAllSpeech();
+        requestScreenWakeLock();
         if (state.recognition) {
           try { state.recognition.abort(); } catch {}
         }
@@ -3302,18 +4498,23 @@
         if (state.coreMode === 'listening') setCoreMode('idle');
       }
 
-      // ---------- Zero-Tap Continuous SpeechRecognition ----------
+      // ---------- Zero-Tap Continuous SpeechRecognition + Instant Barge-In ----------
       function startZeroTapListening(forceSingleTap = false) {
         if (!forceSingleTap && (!state.settings.autoListen || state.micPausedByUser)) return;
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           state.isListening = false;
           state.micListening = false;
-          setCoreMode('idle');
+          if (!state.ttsSpeaking) setCoreMode('idle');
           showSubtitle('Speech recognition unavailable — use History & Tools text chat.', 4000);
           return;
         }
-        if (state.ttsSpeaking || state.liveActiveSources.size > 0 || state.isListening || state.micListening) return;
+        if (state.liveActiveSources.size > 0 || state.isListening || state.micListening) return;
+
+        if (forceSingleTap) {
+          state.bargeInArmed = true;
+          requestScreenWakeLock();
+        }
 
         if (state.recognition) {
           try { state.recognition.abort(); } catch {}
@@ -3327,40 +4528,83 @@
         rec.continuous = false;
 
         let finalTranscript = '';
+        let bargeInTriggered = false;
 
         rec.onstart = () => {
           state.micListening = true;
           state.isListening = true;
-          setCoreMode('listening');
+          if (!state.ttsSpeaking && !state.isProcessing) {
+            setCoreMode('listening');
+          } else {
+            syncAutoListenPill();
+          }
         };
 
         rec.onresult = (event) => {
+          if (bargeInTriggered) return;
           let interim = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const txt = event.results[i][0].transcript;
             if (event.results[i].isFinal) finalTranscript += `${txt} `;
             else interim += txt;
           }
-          const preview = (finalTranscript || interim).trim();
-          if (preview) showSubtitle(`“${preview}”`, 0);
+          const combined = (finalTranscript || interim).trim();
+
+          // Instant Voice Interrupt (Barge-In) while Kyra is speaking
+          if (state.ttsSpeaking) {
+            if (combined && BARGE_IN_STOP_RE.test(combined)) {
+              bargeInTriggered = true;
+              finalTranscript = '';
+              stopAllSpeech();
+              if (state.activeRestAbort) {
+                try { state.activeRestAbort.abort(); } catch {}
+                state.activeRestAbort = null;
+              }
+              state.isProcessing = false;
+              openWakeWindow(10000);
+              setCoreMode('listening');
+              showSubtitle('শুনছি বস, বলুন...', 2200);
+              logActionEntry('Instant Voice Barge-In');
+              try { rec.abort(); } catch {}
+              scheduleZeroTapRestart(180);
+            }
+            return;
+          }
+
+          if (combined) showSubtitle(`“${combined}”`, 0);
         };
 
         rec.onerror = (ev) => {
           state.micListening = false;
           state.isListening = false;
-          if (state.coreMode === 'listening') setCoreMode('idle');
+          if (!state.ttsSpeaking && state.coreMode === 'listening') setCoreMode('idle');
           if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+            state.bargeInArmed = false;
             showSubtitle('Allow microphone permission or use History & Tools text chat.', 5000);
             return;
           }
-          if (state.settings.autoListen && !state.micPausedByUser) {
-            scheduleZeroTapRestart(650);
+          if (bargeInTriggered || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) {
+            scheduleZeroTapRestart(550);
           }
         };
 
         rec.onend = () => {
           state.micListening = false;
           state.isListening = false;
+
+          if (bargeInTriggered) {
+            scheduleZeroTapRestart(180);
+            return;
+          }
+
+          // Ignore TTS self-echo while Kyra is speaking; keep barge-in mic active
+          if (state.ttsSpeaking) {
+            if (state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) {
+              scheduleZeroTapRestart(240);
+            }
+            return;
+          }
+
           const clean = finalTranscript.trim();
           const awakeNow = Date.now() < state.wakeWindowUntil;
 
@@ -3390,6 +4634,7 @@
             state.happyUntil = performance.now() + 2000;
             const wakeReply = 'জি বস, বলুন!';
             appendChatMessage('model', wakeReply, 'Awake 10s');
+            openWakeWindow(10000);
             speakText(wakeReply, () => {
               openWakeWindow(10000);
               scheduleZeroTapRestart(180);
@@ -3404,6 +4649,7 @@
 
           if (STOP_LISTEN_RE.test(effectiveCmd)) {
             state.micPausedByUser = true;
+            state.bargeInArmed = false;
             state.settings.autoListen = false;
             state.wakeWindowUntil = 0;
             syncWakeWordBadge();
@@ -3427,7 +4673,7 @@
         } catch {
           state.micListening = false;
           state.isListening = false;
-          setCoreMode('idle');
+          if (!state.ttsSpeaking) setCoreMode('idle');
           showSubtitle('Tap mic again to start voice recognition.', 3500);
         }
       }
@@ -3436,6 +4682,8 @@
         unlockAudioPlayback(false);
 
         if (state.isProcessing || state.coreMode === 'thinking') {
+          clearTimeout(state.processingSafetyTimer);
+          state.processingSafetyTimer = null;
           state.isProcessing = false;
           if (state.activeRestAbort) {
             try { state.activeRestAbort.abort(); } catch {}
@@ -3449,7 +4697,9 @@
         if (state.coreMode === 'speaking' || state.coreMode === 'gesturing') {
           stopAllSpeech();
           state.micPausedByUser = false;
-          scheduleZeroTapRestart(220);
+          state.bargeInArmed = true;
+          openWakeWindow(10000);
+          scheduleZeroTapRestart(200);
           return;
         }
 
@@ -3479,7 +4729,22 @@
       }
 
       // ---------- Vision Modal (Live Camera & Image Upload OCR) ----------
-      function openVisionModal(tab = 'camera', promptHint = '') {
+      function clearCameraAutoTimers() {
+        clearTimeout(state.cameraAutoCaptureTimer);
+        clearInterval(state.cameraAutoCountdownTimer);
+        state.cameraAutoCaptureTimer = null;
+        state.cameraAutoCountdownTimer = null;
+        document.getElementById('cameraAutoCountdown')?.classList.add('hidden');
+      }
+
+      function openLiveCameraReader() {
+        state.cameraFacing = 'environment';
+        const translatePrompt = 'Read all visible text accurately from this camera image and translate or explain its meaning clearly and concisely in natural sweet Bengali (বাংলা).';
+        openVisionModal('camera', translatePrompt, true);
+        logActionEntry('One-Tap Live Camera Reader (2s auto-capture)');
+      }
+
+      function openVisionModal(tab = 'camera', promptHint = '', autoCapture = false) {
         const modal = document.getElementById('visionModal');
         if (!modal) return;
         modal.classList.remove('hidden');
@@ -3488,15 +4753,16 @@
           const pInput = document.getElementById('visionPromptInput');
           if (pInput) pInput.value = promptHint;
         }
-        switchVisionTab(tab);
+        switchVisionTab(tab, autoCapture);
       }
 
       function closeVisionModal() {
+        clearCameraAutoTimers();
         document.getElementById('visionModal')?.classList.add('hidden');
         stopCameraStream();
       }
 
-      function switchVisionTab(tab) {
+      function switchVisionTab(tab, autoCapture = false) {
         const isCam = tab === 'camera';
         const tabCam = document.getElementById('visionTabCamera');
         const tabUp = document.getElementById('visionTabUpload');
@@ -3518,14 +4784,19 @@
         if (paneUp) paneUp.classList.toggle('hidden', isCam);
         if (btnAnalyzeUp) btnAnalyzeUp.classList.toggle('hidden', isCam || !state.uploadedImageData);
 
-        if (isCam) startCameraStream();
-        else stopCameraStream();
+        if (isCam) startCameraStream(autoCapture);
+        else {
+          clearCameraAutoTimers();
+          stopCameraStream();
+        }
       }
 
-      async function startCameraStream() {
+      async function startCameraStream(autoCapture = false) {
+        clearCameraAutoTimers();
         stopCameraStream();
         const video = document.getElementById('cameraVideo');
         const holder = document.getElementById('cameraPlaceholder');
+        const countdownBadge = document.getElementById('cameraAutoCountdown');
         if (!navigator.mediaDevices?.getUserMedia || !video) {
           if (holder) holder.textContent = 'Camera API unavailable on this browser.';
           return;
@@ -3538,7 +4809,34 @@
           state.cameraStream = stream;
           video.srcObject = stream;
           if (holder) holder.classList.add('hidden');
+
+          if (autoCapture) {
+            const scheduleAutoSnap = () => {
+              if (!state.cameraStream) return;
+              clearCameraAutoTimers();
+              let secs = 2;
+              if (countdownBadge) {
+                countdownBadge.textContent = `Auto-capturing in ${secs}s...`;
+                countdownBadge.classList.remove('hidden');
+              }
+              state.cameraAutoCountdownTimer = setInterval(() => {
+                secs = Math.max(0, secs - 1);
+                if (countdownBadge) {
+                  countdownBadge.textContent = secs > 0 ? `Auto-capturing in ${secs}s...` : 'Capturing now...';
+                }
+              }, 1000);
+              state.cameraAutoCaptureTimer = setTimeout(() => {
+                captureCameraFrameAndAnalyze();
+              }, 2000);
+            };
+            if (video.readyState >= 2 && video.videoWidth > 0) {
+              scheduleAutoSnap();
+            } else {
+              video.addEventListener('loadeddata', scheduleAutoSnap, { once: true });
+            }
+          }
         } catch {
+          clearCameraAutoTimers();
           if (holder) {
             holder.classList.remove('hidden');
             holder.textContent = 'Camera permission denied. Upload a photo instead!';
@@ -3547,6 +4845,7 @@
       }
 
       function stopCameraStream() {
+        clearCameraAutoTimers();
         if (state.cameraStream) {
           state.cameraStream.getTracks().forEach((t) => t.stop());
           state.cameraStream = null;
@@ -3554,6 +4853,7 @@
       }
 
       function captureCameraFrameAndAnalyze() {
+        clearCameraAutoTimers();
         const video = document.getElementById('cameraVideo');
         if (!video || !video.videoWidth) {
           showToast('Camera is starting...');
@@ -3718,7 +5018,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.AlarmClock
+import android.view.WindowManager
 import android.webkit.*
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -3727,12 +5030,21 @@ import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private var tts: android.speech.tts.TextToSpeech? = null
     private val serverUrl = "${appUrl}"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         requestRuntimePermissions()
+
+        tts = android.speech.tts.TextToSpeech(this) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                tts?.setPitch(1.32f)
+                tts?.setSpeechRate(0.98f)
+            }
+        }
 
         webView = WebView(this)
         setContentView(webView)
@@ -3755,6 +5067,12 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl(serverUrl)
     }
 
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+
     private fun requestRuntimePermissions() {
         val perms = arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA)
         val missing = perms.filter {
@@ -3773,10 +5091,14 @@ class MainActivity : AppCompatActivity() {
                 putExtra("query", query)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
-            startActivity(ytIntent)
-            Handler(Looper.getMainLooper()).postDelayed({
-                AutoActionService.instance?.tapTopVideoResult()
-            }, 2800L)
+            try {
+                startActivity(ytIntent)
+                Handler(Looper.getMainLooper()).postDelayed({
+                    AutoActionService.instance?.tapTopVideoResult()
+                }, 2800L)
+            } catch (_: Exception) {
+                openApp("youtube")
+            }
         }
 
         @JavascriptInterface
@@ -3800,7 +5122,7 @@ class MainActivity : AppCompatActivity() {
             val launch = if (pkg.isNotEmpty()) packageManager.getLaunchIntentForPackage(pkg) else null
             if (launch != null) {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                startActivity(launch)
+                try { startActivity(launch) } catch (_: Exception) {}
             }
         }
 
@@ -3810,14 +5132,14 @@ class MainActivity : AppCompatActivity() {
                 ?: run {
                     val backHome = Intent(this@MainActivity, MainActivity::class.java)
                     backHome.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    startActivity(backHome)
+                    try { startActivity(backHome) } catch (_: Exception) {}
                 }
         }
 
         @JavascriptInterface
         fun switchApp(target: String) {
             val key = target.lowercase().trim()
-            if (key.isEmpty() || key == "aether" || key == "home") {
+            if (key.isEmpty() || key == "kyra" || key == "aether" || key == "home") {
                 closeCurrentApp()
             } else {
                 openApp(key)
@@ -3847,12 +5169,12 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openCamera() {
-            startActivity(Intent("android.media.action.IMAGE_CAPTURE").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            try { startActivity(Intent("android.media.action.IMAGE_CAPTURE").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         }
 
         @JavascriptInterface
         fun openSettings() {
-            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         }
 
         @JavascriptInterface
@@ -3864,7 +5186,7 @@ class MainActivity : AppCompatActivity() {
         fun callNumber(phone: String) {
             val clean = phone.replace(Regex("[^0-9+]"), "")
             if (clean.isNotEmpty()) {
-                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                try { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
             }
         }
 
@@ -3896,6 +5218,46 @@ class MainActivity : AppCompatActivity() {
             try { startActivity(intent) } catch (_: Exception) {
                 runOnUiThread { Toast.makeText(this@MainActivity, "Timer set: $label", Toast.LENGTH_SHORT).show() }
             }
+        }
+
+        @JavascriptInterface
+        fun copyText(text: String) {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("KYRA", text))
+        }
+
+        @JavascriptInterface
+        fun pasteText() {
+            val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val text = cm.primaryClip?.getItemAt(0)?.text?.toString() ?: return
+            AutoActionService.instance?.typeTextInFocus(text)
+        }
+
+        @JavascriptInterface
+        fun takeScreenshot() {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                AutoActionService.instance?.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
+            }
+        }
+
+        @JavascriptInterface
+        fun getScreenText(): String {
+            return ""
+        }
+
+        @JavascriptInterface
+        fun replyNotification(appName: String, sender: String, replyText: String) {
+            copyText(replyText)
+            openApp(appName)
+        }
+
+        @JavascriptInterface
+        fun speakSweetly(text: String) {
+            val isBn = Regex("[\\\\u0980-\\\\u09FF]").containsMatchIn(text)
+            tts?.language = if (isBn) java.util.Locale("bn", "BD") else java.util.Locale.US
+            tts?.setPitch(1.3f)
+            tts?.setSpeechRate(0.98f)
+            tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "kyra_sweet_tts")
         }
     }
 }
@@ -4274,10 +5636,12 @@ Pre-configured live server URL: ${appUrl}
           setLucideIcon('historyChevronWrap', historyOpen ? 'chevron-up' : 'chevron-down', 'w-5 h-5');
         });
 
-        // Avatar Click -> Sweet Wave + Greeting
+        // Avatar Click -> Sweet Wave + Greeting (Sleepy-aware midnight–5AM)
         const waveAndGreet = () => {
-          state.happyUntil = performance.now() + 2400;
-          const greeting = 'হ্যালো! আমি কাইরা। আমাকে তৈরি করেছেন আমার বস RJ Jihad! বলুন কীভাবে সাহায্য করতে পারি?';
+          triggerBlush(3000);
+          const greeting = isSleepyHour()
+            ? 'রাত অনেক হয়ে গেছে বস RJ Jihad... আমার একটু ঘুম আসছে, তবুও আপনার জন্য জেগে আছি! কী করতে হবে বলুন 🌙'
+            : 'হ্যালো! আমি কাইরা। আমাকে তৈরি করেছেন আমার বস RJ Jihad! বলুন কীভাবে সাহায্য করতে পারি?';
           appendChatMessage('model', greeting);
           speakText(greeting);
         };
@@ -4289,15 +5653,19 @@ Pre-configured live server URL: ${appUrl}
           if (!state.settings.autoListen || state.micPausedByUser) {
             state.settings.autoListen = true;
             state.micPausedByUser = false;
+            state.bargeInArmed = true;
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             syncAutoListenPill();
+            requestScreenWakeLock();
             showToast("Wake-Word Listening ON (Say 'কাইরা' or 'Kyra')");
             startZeroTapListening();
           } else {
             state.settings.autoListen = false;
             state.micPausedByUser = true;
+            state.bargeInArmed = false;
             state.wakeWindowUntil = 0;
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+            releaseScreenWakeLock();
             if (state.recognition) {
               try { state.recognition.abort(); } catch {}
             }
@@ -4469,6 +5837,38 @@ Pre-configured live server URL: ${appUrl}
           showToast('5-minute timer started');
         });
 
+        // Quick Contacts Form
+        document.getElementById('addContactForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameEl = document.getElementById('contactNameInput');
+          const phoneEl = document.getElementById('contactPhoneInput');
+          const name = nameEl?.value.trim();
+          const phone = phoneEl?.value.trim();
+          if (!name || !phone) return;
+          state.contacts.unshift({ id: `c_${Date.now()}`, name, phone });
+          saveJson(STORAGE_KEYS.CONTACTS, state.contacts);
+          if (nameEl) nameEl.value = '';
+          if (phoneEl) phoneEl.value = '';
+          renderContacts();
+          showToast(`Saved ${name}`);
+        });
+
+        // Smart Snippets Vault Form
+        document.getElementById('addSnippetForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const labelEl = document.getElementById('snippetLabelInput');
+          const textEl = document.getElementById('snippetTextInput');
+          const label = labelEl?.value.trim();
+          const text = textEl?.value.trim();
+          if (!label || !text) return;
+          state.snippets.unshift({ id: `s_${Date.now()}`, label, text });
+          saveJson(STORAGE_KEYS.SNIPPETS, state.snippets);
+          if (labelEl) labelEl.value = '';
+          if (textEl) textEl.value = '';
+          renderSnippets();
+          showToast(`Saved snippet "${label}"`);
+        });
+
         // Manual Shortcuts & Routines
         document.querySelectorAll('.app-chip').forEach((chip) => {
           chip.addEventListener('click', () => {
@@ -4481,6 +5881,18 @@ Pre-configured live server URL: ${appUrl}
           btn.addEventListener('click', () => {
             const r = btn.getAttribute('data-routine');
             if (r) executeRoutine(r);
+          });
+        });
+        document.querySelectorAll('.routine-cfg-box').forEach((box) => {
+          box.addEventListener('change', () => {
+            const path = box.getAttribute('data-routine-cfg') || '';
+            const [routineKey, stepKey] = path.split('.');
+            if (routineKey && stepKey) {
+              if (!state.routines[routineKey]) state.routines[routineKey] = {};
+              state.routines[routineKey][stepKey] = Boolean(box.checked);
+              saveJson(STORAGE_KEYS.ROUTINES, state.routines);
+              showToast('Routine sequence updated');
+            }
           });
         });
         document.querySelectorAll('.outfit-btn').forEach((btn) => {
@@ -4667,8 +6079,18 @@ Pre-configured live server URL: ${appUrl}
         checkServerEngine();
         updatePwaInstallUI();
         renderNotes();
+        renderContacts();
+        renderSnippets();
+        renderRoutinesConfig();
         renderTimers();
         bindEvents();
+        initBatteryMonitor();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.settings.autoListen && !state.micPausedByUser) {
+            requestScreenWakeLock();
+          }
+        });
 
         // Explicit clean idle state until user taps Mic or toggles Auto On
         state.isProcessing = false;
@@ -4676,15 +6098,26 @@ Pre-configured live server URL: ${appUrl}
         state.micListening = false;
         state.settings.autoListen = false;
         state.micPausedByUser = true;
+        state.bargeInArmed = false;
         state.wakeWindowUntil = 0;
         setCoreMode('idle');
         syncAutoListenPill();
 
-        appendChatMessage('model', 'হ্যালো! আমি কাইরা। আমাকে ডাকতে বলুন "কাইরা" বা "Kyra" ✨');
-        showSubtitle('হ্যালো! আমি কাইরা — বলতে পারেন "কাইরা" বা "Kyra" ✨', 3600);
+        const bootMsg = isSleepyHour()
+          ? 'রাত অনেক হয়ে গেছে বস RJ Jihad... একটু ঘুম আসছে, তবুও আপনার জন্য জেগে আছি! আমাকে ডাকতে বলুন "কাইরা" বা "Kyra" 🌙'
+          : 'হ্যালো! আমি কাইরা। আমাকে ডাকতে বলুন "কাইরা" বা "Kyra" ✨';
+        appendChatMessage('model', bootMsg);
+        showSubtitle(isSleepyHour() ? 'রাত অনেক হয়েছে বস RJ Jihad... জেগে আছি 🌙' : 'হ্যালো! আমি কাইরা — বলতে পারেন "কাইরা" বা "Kyra" ✨', 4200);
 
         // Unlock audio playback on very first user gesture (Mobile Chrome / iOS Safari fix)
-        const firstTapUnlock = () => unlockAudioPlayback(false);
+        const firstTapUnlock = () => {
+          unlockAudioPlayback(false);
+          if (state.pendingBatteryAlert) {
+            const pending = state.pendingBatteryAlert;
+            state.pendingBatteryAlert = '';
+            speakText(pending);
+          }
+        };
         document.addEventListener('pointerdown', firstTapUnlock, { once: true, passive: true });
         document.addEventListener('touchstart', firstTapUnlock, { once: true, passive: true });
         document.addEventListener('keydown', firstTapUnlock, { once: true });

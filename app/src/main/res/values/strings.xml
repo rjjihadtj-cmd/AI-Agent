@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AETHER Assistant</string>
-    <string name="accessibility_service_description">Allows AETHER Assistant to launch installed apps, play YouTube tracks hands-free, navigate back/home, and tap or type on screen when commanded by voice.</string>
+    <string name="app_name">KYRA Assistant</string>
+    <string name="accessibility_service_description">Allows KYRA Assistant to launch installed apps, play YouTube tracks hands-free, navigate back/home, and tap or type on screen when commanded by voice.</string>
 </resources>

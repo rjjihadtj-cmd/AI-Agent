@@ -205,22 +205,28 @@ class PhoneControlService : AccessibilityService() {
             performGlobalAction(GLOBAL_ACTION_HOME)
         }, 160L)
         mainHandler.postDelayed({
-            val intent = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            }
-            startActivity(intent)
+            try {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                startActivity(intent)
+            } catch (_: Exception) {}
         }, 420L)
         return backOk
     }
 
     fun switchApp(appName: String): Boolean {
         val key = appName.trim().lowercase()
-        if (key.isEmpty() || key == "aether" || key == "home" || key == "assistant") {
-            val intent = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        if (key.isEmpty() || key == "kyra" || key == "কাইরা" || key == "aether" || key == "home" || key == "assistant") {
+            return try {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                startActivity(intent)
+                true
+            } catch (_: Exception) {
+                false
             }
-            startActivity(intent)
-            return true
         }
         return launchInstalledApp(key)
     }

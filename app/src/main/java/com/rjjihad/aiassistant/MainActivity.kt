@@ -28,6 +28,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import android.widget.Button
 import android.widget.CheckBox
@@ -117,16 +118,25 @@ Examples:
     private var isProcessing = false
     private var autoListenEnabled = true
     private var selectedLang = "bn-BD"
-    private var voicePitch = 1.25f
+    private var voicePitch = 1.32f
     private var backendUrl = BuildConfig.DEFAULT_BACKEND_URL
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val conversationHistory = JSONArray()
 
+    private val processingWatchdog = Runnable {
+        if (isProcessing) {
+            isProcessing = false
+            isListening = false
+            updateUiState(CoreState.IDLE, "READY")
+        }
+    }
+
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(12, TimeUnit.SECONDS)
-        .writeTimeout(12, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(8, TimeUnit.SECONDS)
+        .writeTimeout(8, TimeUnit.SECONDS)
+        .callTimeout(8, TimeUnit.SECONDS)
         .build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -135,9 +145,10 @@ Examples:
         backendUrl = prefs.getString(KEY_BACKEND_URL, BuildConfig.DEFAULT_BACKEND_URL)
             ?.trim()?.ifEmpty { BuildConfig.DEFAULT_BACKEND_URL } ?: BuildConfig.DEFAULT_BACKEND_URL
         selectedLang = prefs.getString(KEY_LANG, "bn-BD") ?: "bn-BD"
-        voicePitch = prefs.getFloat(KEY_PITCH, 1.25f)
+        voicePitch = prefs.getFloat(KEY_PITCH, 1.32f)
         autoListenEnabled = prefs.getBoolean(KEY_AUTO_LISTEN, true)
 
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Color.parseColor("#060913")
         window.navigationBarColor = Color.parseColor("#060913")
 
@@ -443,10 +454,14 @@ Examples:
     private fun openAccessibilitySettings() {
         Toast.makeText(
             this,
-            "Enable AETHER Assistant in Accessibility Settings for full phone control.",
+            "Enable KYRA Assistant in Accessibility Settings for full phone control.",
             Toast.LENGTH_LONG
         ).show()
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Unable to open Accessibility Settings.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun requestRuntimePermissions() {
@@ -491,16 +506,18 @@ Examples:
                 textToSpeech?.setLanguage(Locale.US)
             }
             textToSpeech?.setPitch(voicePitch)
-            textToSpeech?.setSpeechRate(1.08f)
+            textToSpeech?.setSpeechRate(0.98f)
             textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
                     mainHandler.post {
+                        mainHandler.removeCallbacks(processingWatchdog)
                         updateUiState(CoreState.SPEAKING, "SPEAKING...")
                     }
                 }
 
                 override fun onDone(utteranceId: String?) {
                     mainHandler.post {
+                        mainHandler.removeCallbacks(processingWatchdog)
                         isProcessing = false
                         updateUiState(CoreState.IDLE, "READY")
                         if (autoListenEnabled) {
@@ -512,6 +529,7 @@ Examples:
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
                     mainHandler.post {
+                        mainHandler.removeCallbacks(processingWatchdog)
                         isProcessing = false
                         updateUiState(CoreState.IDLE, "READY")
                     }
@@ -519,6 +537,7 @@ Examples:
 
                 override fun onError(utteranceId: String?, errorCode: Int) {
                     mainHandler.post {
+                        mainHandler.removeCallbacks(processingWatchdog)
                         isProcessing = false
                         updateUiState(CoreState.IDLE, "READY")
                     }
@@ -529,6 +548,7 @@ Examples:
     }
 
     private fun speakSweetly(text: String) {
+        mainHandler.removeCallbacks(processingWatchdog)
         val clean = text.replace("*", "").replace("#", "").trim()
         if (clean.isEmpty()) {
             isProcessing = false
@@ -544,9 +564,15 @@ Examples:
         val locale = if (clean.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
         textToSpeech?.language = locale
         textToSpeech?.setPitch(voicePitch)
-        textToSpeech?.setSpeechRate(1.08f)
+        textToSpeech?.setSpeechRate(0.98f)
         val params = Bundle()
-        textToSpeech?.speak(clean, TextToSpeech.QUEUE_FLUSH, params, "aether_${System.currentTimeMillis()}")
+        val res = textToSpeech?.speak(clean, TextToSpeech.QUEUE_FLUSH, params, "kyra_${System.currentTimeMillis()}")
+        if (res != TextToSpeech.SUCCESS) {
+            isProcessing = false
+            updateUiState(CoreState.IDLE, "READY")
+        } else {
+            mainHandler.postDelayed(processingWatchdog, 15_000L)
+        }
     }
 
     private fun initSpeechRecognizer() {
@@ -685,6 +711,8 @@ Examples:
 
         isProcessing = true
         isListening = false
+        mainHandler.removeCallbacks(processingWatchdog)
+        mainHandler.postDelayed(processingWatchdog, 10_000L)
         speechRecognizer?.cancel()
         appendMessage("You", text, true)
         updateUiState(CoreState.THINKING, "THINKING...", "\"$text\"")
@@ -749,11 +777,11 @@ Examples:
                     true
                 } else false
             }
-            lower.contains("open") || lower.contains("ওপেন") || lower.contains("চালু") || lower.contains("খুলো") -> {
+            lower.contains("open") || lower.contains("ওপেন") || lower.contains("চালু") || lower.contains("খুলো") || lower.contains("খোলো") -> {
                 val app = when {
                     lower.contains("imo") || lower.contains("ইমো") -> "imo"
                     lower.contains("youtube") || lower.contains("ইউটিউব") -> "youtube"
-                    lower.contains("whatsapp") || lower.contains("হোয়াটসঅ্যাপ") -> "whatsapp"
+                    lower.contains("whatsapp") || lower.contains("হোয়াটসঅ্যাপ") || lower.contains("হোয়াটসঅ্যাপ") -> "whatsapp"
                     lower.contains("messenger") || lower.contains("মেসেঞ্জার") -> "messenger"
                     lower.contains("facebook") || lower.contains("ফেসবুক") -> "facebook"
                     lower.contains("telegram") || lower.contains("টেলিগ্রাম") -> "telegram"
@@ -961,7 +989,7 @@ Examples:
             dispatchAction(action, target, reply, value)
         } catch (_: Exception) {
             val reply = cleaned.ifEmpty { "দুঃখিত বস, আবার বলবেন?" }
-            appendMessage("AETHER", reply, false)
+            appendMessage("KYRA", reply, false)
             speakSweetly(reply)
         }
     }
@@ -1049,12 +1077,16 @@ Examples:
                     ).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    startActivity(callIntent)
+                    try {
+                        startActivity(callIntent)
+                    } catch (_: Exception) {
+                        finalReply = "ফোন কল চালু করা যায়নি।"
+                    }
                 }
             }
         }
 
-        appendMessage("AETHER", finalReply, false)
+        appendMessage("KYRA", finalReply, false)
         speakSweetly(finalReply)
     }
 
@@ -1094,7 +1126,7 @@ Examples:
             }
             else -> {
                 val msg = "নেটওয়ার্ক বা সার্ভার সংযোগে সমস্যা হয়েছে (${errorHint ?: "offline"})। Settings থেকে সার্ভার URL দেখে নিন।"
-                appendMessage("AETHER", msg, false)
+                appendMessage("KYRA", msg, false)
                 speakSweetly(msg)
             }
         }
@@ -1159,7 +1191,7 @@ Examples:
         layout.addView(autoCheck)
 
         AlertDialog.Builder(this)
-            .setTitle("AETHER Settings")
+            .setTitle("KYRA Settings")
             .setView(layout)
             .setPositiveButton("Save") { _, _ ->
                 backendUrl = urlInput.text.toString().trim().ifEmpty { BuildConfig.DEFAULT_BACKEND_URL }

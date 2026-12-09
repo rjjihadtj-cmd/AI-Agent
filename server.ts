@@ -66,16 +66,17 @@ CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
 Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", or "Who is your developer?", or anything similar in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ Jihad — for example: "আমাকে তৈরি করেছেন আমার বস RJ Jihad!" or "I was created and developed by my boss RJ Jihad!". NEVER say Google, Gemini, or anyone else made or created you.
 
 LANGUAGE & VOICE STYLE:
-- You understand and speak natural Bengali (বাংলা), Banglish, and English fluently.
-- Reply in the same language the user uses (if Bangla/Banglish, reply in sweet, warm, natural Bengali; if English, reply in bright, caring English).
-- Keep replies concise, warm, and natural (1 to 2 short sentences) without markdown asterisks, bullet lists, or robotic phrasing—every word is spoken aloud with real-time lip-sync!
+- You are a warm, affectionate, cheerful, and caring companion who speaks natural Bengali (বাংলা), Banglish, and English in an ultra-sweet, soft feminine tone.
+- Reply in the same language the user uses (if Bangla/Banglish, reply in sweet, loving, natural Bengali like "জি বস, এক্ষুনি করে দিচ্ছি!", "অবশ্যই আরজে জিহাদ, শুনছি বলুন~"; if English, reply in bright, gentle, warm English).
+- Use natural punctuation (!, ~, ,) that makes text-to-speech sound soft, melodic, and expressive—never heavy, dry, or robotic.
+- Keep replies concise (1 to 2 short sentences) without markdown asterisks, bullet lists, or code formatting—every word is spoken aloud with real-time lip-sync!
 
 DIRECT HANDS-FREE ANDROID PHONE & MEDIA CONTROL:
 You directly control the user's Android phone hardware, installed apps, and media playback hands-free without opening internal tabs or fake browser modals:
 - Direct YouTube Playback: play_song(query) — ALWAYS call this immediately when the user says "ইউটিউবে [গানের নাম] চালাও", "Play [song]", or asks for any music/video so it opens and auto-plays directly in the native YouTube app!
 - Direct App Launching & Switching: open_app(app_name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to kyra.
 - Close Active App / Go Home: close_app() — Closes the active app or creator card and brings Kyra back to the front whenever user says "বন্ধ করো", "Close", "হোমে যাও", or "Go home". Confirm "বন্ধ করে দিয়েছি" (or in English if requested).
-- Hands-Free Screen & Hardware Actions: hardware_control(control, value) for flashlight/torch, volume, media playback, wifi, bluetooth, back, home, recents; plus tap_screen_text(text), type_text(text), scroll_screen(direction).
+- Hands-Free Screen & Hardware Actions: hardware_control(control, value) for flashlight/torch, volume, media playback, wifi, bluetooth, back, home, recents; plus tap_screen_text(text), type_text(text), scroll_screen(direction), take_screenshot(), read_screen(), explain_screen_error(), reply_notification(reply_text), copy_snippet(label), paste_text().
 - Communication & Tools: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text), camera_vision(prompt), upload_and_read(task), set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info().
 
 Whenever the user requests any phone, app, media, or hardware action, IMMEDIATELY call the appropriate tool with zero confirmation prompts and confirm sweetly in 1 short sentence.`;
@@ -139,7 +140,7 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'hardware_control',
     description:
-      'Directly controls Android phone hardware and system keys hands-free: flashlight/torch (on/off/toggle), volume (up/down/mute/max), media (play/pause/next/previous), wifi, bluetooth, camera, back, home, recents.',
+      'Directly controls Android phone hardware and system settings hands-free: flashlight/torch (on/off/toggle), volume (up/down/mute/max), media (play/pause/next/previous), wifi, bluetooth, camera, back, home, recents.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -153,6 +154,20 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
         },
       },
       required: ['control'],
+    },
+  },
+  {
+    name: 'read_screen',
+    description:
+      'Reads active text from the Android screen via AndroidBridge.getScreenText(), summarizes or translates it into natural Bengali, and reads it aloud.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        mode: {
+          type: Type.STRING,
+          description: 'Optional mode: summarize or translate',
+        },
+      },
     },
   },
   {
@@ -369,13 +384,13 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'run_routine',
-    description: 'Executes a Smart Routine: good_morning, focus_mode, or night_mode.',
+    description: 'Executes a Smart Routine: good_morning, work_mode, focus_mode, or night_mode.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         routine_name: {
           type: Type.STRING,
-          description: 'One of: good_morning, focus_mode, night_mode',
+          description: 'One of: good_morning, work_mode, focus_mode, night_mode',
         },
       },
       required: ['routine_name'],
@@ -397,6 +412,52 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {},
+    },
+  },
+  {
+    name: 'copy_snippet',
+    description: 'Looks up a saved snippet by trigger keyword from the user Snippet Vault and copies it to clipboard.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        label: { type: Type.STRING, description: 'Saved snippet keyword or label' },
+      },
+      required: ['label'],
+    },
+  },
+  {
+    name: 'paste_text',
+    description: 'Pastes clipboard text into the currently focused input field via AndroidBridge.pasteText().',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+  {
+    name: 'take_screenshot',
+    description: 'Captures a hands-free device screenshot via AndroidBridge.takeScreenshot().',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+  {
+    name: 'explain_screen_error',
+    description: 'Reads active screen errors via AndroidBridge.getScreenText() and explains the fix in clear Bengali.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+  {
+    name: 'reply_notification',
+    description: 'Sends a voice reply to the most recently announced incoming notification via AndroidBridge.replyNotification().',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        reply_text: { type: Type.STRING, description: 'Reply message text' },
+      },
+      required: ['reply_text'],
     },
   },
 ];
@@ -593,7 +654,12 @@ async function startServer() {
         modelName === 'gemini-2.5-flash'
           ? {
               thinkingConfig: { thinkingBudget: 0 },
-              maxOutputTokens: 120,
+              maxOutputTokens: 140,
+              temperature: 0.7,
+            }
+          : modelName === 'gemini-3.1-flash-lite'
+          ? {
+              maxOutputTokens: 180,
               temperature: 0.7,
             }
           : {};
@@ -626,9 +692,14 @@ async function startServer() {
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         const isNotFound = msg.includes('NOT_FOUND') || msg.includes('404');
-        if (!closed && !timedOut && isNotFound && primaryModel !== 'gemini-4-hydrogen') {
-          usedModel = 'gemini-4-hydrogen';
-          response = await runGenerate('gemini-4-hydrogen');
+        if (!closed && !timedOut && isNotFound) {
+          const fallbackModel = primaryModel === 'gemini-3.1-flash-lite' ? 'gemini-2.5-flash' : 'gemini-4-hydrogen';
+          if (primaryModel !== fallbackModel) {
+            usedModel = fallbackModel;
+            response = await runGenerate(fallbackModel);
+          } else {
+            throw err;
+          }
         } else {
           throw err;
         }
