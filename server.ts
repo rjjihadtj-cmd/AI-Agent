@@ -470,14 +470,14 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err || 'Unknown server error');
   if (raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID') || raw.includes('403') || raw.includes('400')) {
     return {
-      status: 400,
-      message: 'Unable to authenticate with Gemini. Verify your API key in Settings > Secrets.',
+      status: raw.includes('403') || raw.includes('PERMISSION_DENIED') ? 403 : 400,
+      message: `Unable to authenticate with Gemini (${raw}). Verify your API key in Settings > Secrets.`,
     };
   }
   if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
     return {
       status: 429,
-      message: 'Gemini quota limit reached. Please try again shortly or check your API tier in Settings > Secrets.',
+      message: `Gemini quota limit reached (${raw}). Please try again shortly or check your API tier in Settings > Secrets.`,
     };
   }
   if (raw.includes('NOT_FOUND') || raw.includes('404')) {
@@ -489,7 +489,7 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
   if (raw.includes('AbortError') || raw.toLowerCase().includes('timed out')) {
     return {
       status: 504,
-      message: 'Gemini API request timed out. Please try again.',
+      message: raw.toLowerCase().includes('timed out') ? raw : 'Gemini API request timed out after 19s. Please try again.',
     };
   }
   return { status: 500, message: raw };
@@ -610,7 +610,7 @@ async function startServer() {
     }
   });
 
-  // Fast REST JSON endpoint with multimodal image + function calling + strict 9.5s timeout
+  // Fast REST JSON endpoint with multimodal image + function calling + 19s timeout
   app.post('/api/gemini/chat', async (req: Request, res: Response) => {
     if (!hasConfiguredApiKey()) {
       res.status(503).json({
@@ -638,7 +638,7 @@ async function startServer() {
     const timeoutTimer = setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, 7500);
+    }, 19000);
 
     req.on('close', () => {
       if (!res.writableEnded) {
@@ -674,7 +674,7 @@ async function startServer() {
         },
       });
       const timeoutPromise = new Promise<never>((_, reject) => {
-        const onAbort = () => reject(new Error(timedOut ? 'Gemini request timed out after 7.5s.' : 'Request aborted'));
+        const onAbort = () => reject(new Error(timedOut ? 'Gemini request timed out after 19s.' : 'Request aborted'));
         if (controller.signal.aborted) {
           onAbort();
         } else {

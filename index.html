@@ -2993,7 +2993,7 @@
           return { ok: true, bridge: fromBridge, screenText: screenText.slice(0, 3500) };
         }
         const prompt = `Analyze any error, warning, or problem visible in this Android screen text and give a super clear, practical fix in sweet natural Bengali (বাংলা) in 2-3 short sentences without markdown:\n\n${screenText.slice(0, 3500)}`;
-        await sendToGeminiRest(prompt, null, true, 'gemini-3.1-flash-lite');
+        await sendToGeminiRest(prompt, null, true, 'gemini-2.5-flash');
         return { ok: true, bridge: fromBridge };
       }
 
@@ -4200,7 +4200,7 @@
           if (state.coreMode === 'thinking') {
             setCoreMode('idle');
           }
-        }, 12000);
+        }, 24000);
 
         try {
           await runRestTurnLoop(0, modelOverride);
@@ -4229,7 +4229,11 @@
 
         const controller = new AbortController();
         state.activeRestAbort = controller;
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        let didTimeout = false;
+        const timeoutId = setTimeout(() => {
+          didTimeout = true;
+          controller.abort();
+        }, 20000);
 
         let payload;
         try {
@@ -4244,16 +4248,22 @@
             signal: controller.signal,
           });
 
-          payload = await res.json().catch(() => ({}));
+          const rawText = await res.text().catch(() => '');
+          try {
+            payload = rawText ? JSON.parse(rawText) : {};
+          } catch {
+            payload = {};
+          }
           if (!res.ok) {
-            throw new Error(payload.error || `Server error (${res.status})`);
+            const detail = payload.error || rawText.trim().slice(0, 220) || res.statusText || 'Request failed';
+            throw new Error(`HTTP ${res.status}: ${detail}`);
           }
           if (payload.error) {
-            throw new Error(payload.error);
+            throw new Error(String(payload.error));
           }
         } catch (err) {
           if (err && err.name === 'AbortError') {
-            throw new Error('Request timed out after 8 seconds. Please try again.');
+            throw new Error(didTimeout ? 'Request timed out after 20 seconds. Please try again.' : 'Request cancelled.');
           }
           throw err;
         } finally {

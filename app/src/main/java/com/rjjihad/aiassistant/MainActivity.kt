@@ -133,10 +133,10 @@ Examples:
     }
 
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(8, TimeUnit.SECONDS)
-        .writeTimeout(8, TimeUnit.SECONDS)
-        .callTimeout(8, TimeUnit.SECONDS)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(20, TimeUnit.SECONDS)
         .build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -712,7 +712,7 @@ Examples:
         isProcessing = true
         isListening = false
         mainHandler.removeCallbacks(processingWatchdog)
-        mainHandler.postDelayed(processingWatchdog, 10_000L)
+        mainHandler.postDelayed(processingWatchdog, 24_000L)
         speechRecognizer?.cancel()
         appendMessage("You", text, true)
         updateUiState(CoreState.THINKING, "THINKING...", "\"$text\"")
@@ -832,7 +832,14 @@ Examples:
             override fun onResponse(call: Call, response: Response) {
                 val bodyStr = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                    mainHandler.post { handleLocalFallback(userText, "HTTP ${response.code}") }
+                    val apiErr = try {
+                        val errObj = JSONObject(bodyStr)
+                        errObj.optJSONObject("error")?.optString("message", "")
+                            ?.ifEmpty { errObj.optString("error", "") }
+                            .orEmpty()
+                    } catch (_: Exception) { "" }
+                    val msg = if (apiErr.isNotEmpty()) "HTTP ${response.code}: $apiErr" else "HTTP ${response.code}"
+                    mainHandler.post { handleLocalFallback(userText, msg) }
                     return
                 }
                 try {
@@ -882,7 +889,13 @@ Examples:
             override fun onResponse(call: Call, response: Response) {
                 val bodyStr = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                    mainHandler.post { handleLocalFallback(userText, "HTTP ${response.code}") }
+                    val apiErr = try {
+                        val errObj = JSONObject(bodyStr)
+                        errObj.optString("error", "")
+                            .ifEmpty { errObj.optJSONObject("error")?.optString("message", "").orEmpty() }
+                    } catch (_: Exception) { "" }
+                    val msg = if (apiErr.isNotEmpty()) "HTTP ${response.code}: $apiErr" else "HTTP ${response.code}"
+                    mainHandler.post { handleLocalFallback(userText, msg) }
                     return
                 }
                 try {
