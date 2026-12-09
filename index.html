@@ -1033,8 +1033,27 @@
           <span id="serverKeyState" class="font-mono text-sky-300">Checking...</span>
         </div>
         <p id="serverKeyHint" class="text-[11px] text-slate-400 leading-relaxed">
-          API keys stay secured on the server via <code class="text-sky-300">GEMINI_API_KEY</code> in Settings &gt; Secrets (or host Environment Variables).
+          Supports up to 3 backup API keys below (or server <code class="text-sky-300">GEMINI_API_KEY</code> / <code class="text-sky-300">GEMINI_API_KEY_2</code> / <code class="text-sky-300">GEMINI_API_KEY_3</code>).
         </p>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-slate-200">Gemini API Keys (3-Key Auto Failover)</span>
+          <button id="btnToggleApiKeyVisibility" type="button" class="text-[11px] text-sky-300 hover:text-sky-200 transition">Show</button>
+        </div>
+        <div>
+          <label for="settingApiKey1" class="block text-[11px] text-slate-400 mb-1">Primary Gemini API Key</label>
+          <input id="settingApiKey1" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... (Saved locally in browser)" class="w-full min-h-[38px] rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-300" />
+        </div>
+        <div>
+          <label for="settingApiKey2" class="block text-[11px] text-slate-400 mb-1">Backup Gemini API Key 2 (Optional)</label>
+          <input id="settingApiKey2" type="password" autocomplete="off" spellcheck="false" placeholder="Backup Key 2 (Auto-rotates on 429/403)" class="w-full min-h-[38px] rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-300" />
+        </div>
+        <div>
+          <label for="settingApiKey3" class="block text-[11px] text-slate-400 mb-1">Backup Gemini API Key 3 (Optional)</label>
+          <input id="settingApiKey3" type="password" autocomplete="off" spellcheck="false" placeholder="Backup Key 3 (Auto-rotates on 429/403)" class="w-full min-h-[38px] rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-300" />
+        </div>
       </div>
 
       <div class="space-y-3 text-xs">
@@ -1260,6 +1279,7 @@
 
       const STORAGE_KEYS = {
         SETTINGS: 'aether_settings_v3',
+        API_KEYS: 'kyra_gemini_api_keys_v1',
         TASKS: 'aether_tasks_v1',
         NOTES: 'aether_notes_v1',
         CONTACTS: 'kyra_contacts_v1',
@@ -1280,8 +1300,8 @@
       const DEFAULT_SETTINGS = {
         engineMode: 'auto',      // 'auto' | 'live' | 'rest'
         voiceProfile: 'Aoede',   // 'Aoede' | 'Kore' | 'Zephyr'
-        pitch: 1.34,             // Bright, cute, sweet female pitch
-        rate: 0.97,              // Gentle, soft, expressive cadence
+        pitch: 1.32,             // Bright, cute, sweet female pitch
+        rate: 0.98,              // Gentle, soft, expressive cadence
         language: 'auto',        // 'auto' | 'bn-BD' | 'en-US'
         autoListen: false,       // Starts idle until user taps Mic or toggles Auto On
         outfitTheme: 'cyan',
@@ -1307,8 +1327,11 @@
 
       const state = {
         settings: loadSettings(),
+        apiKeys: loadApiKeys(),
         coreMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'gesturing'
         isProcessing: false,
+        isSpeaking: false,
+        speechCooldownUntil: 0,
         isListening: false,
         gestureVariant: 0,
         gestureTimer: null,
@@ -1421,6 +1444,21 @@
         } catch {
           // Ignore quota issues
         }
+      }
+
+      function loadApiKeys() {
+        const saved = loadJson(STORAGE_KEYS.API_KEYS, {});
+        return {
+          key1: typeof saved?.key1 === 'string' ? saved.key1.trim() : '',
+          key2: typeof saved?.key2 === 'string' ? saved.key2.trim() : '',
+          key3: typeof saved?.key3 === 'string' ? saved.key3.trim() : '',
+        };
+      }
+
+      function getConfiguredApiKeysList() {
+        return [state.apiKeys?.key1, state.apiKeys?.key2, state.apiKeys?.key3]
+          .map((k) => String(k || '').trim())
+          .filter(Boolean);
       }
 
       function loadSettings() {
@@ -2095,6 +2133,7 @@
           if (!activelySpeaking) {
             if (isSpeechMode && !liveAudioActive && !ttsActuallySpeaking) {
               state.ttsSpeaking = false;
+              state.isSpeaking = false;
               stopSpeechGestures();
               setCoreMode(state.micListening ? 'listening' : 'idle');
             }
@@ -2233,6 +2272,7 @@
       function stopAllSpeech() {
         state.speechQueueToken++;
         state.ttsSpeaking = false;
+        state.isSpeaking = false;
         state.ttsAudioPlaying = false;
         state.ttsStartGraceUntil = 0;
         clearTimeout(state.ttsSafetyTimer);
@@ -2277,15 +2317,24 @@
       function scheduleZeroTapRestart(delayMs = 280) {
         clearTimeout(state.restartListenTimer);
         const awakeActive = Date.now() < state.wakeWindowUntil;
-        const canBargeIn = state.ttsSpeaking && state.bargeInArmed;
+        const canBargeIn = (state.ttsSpeaking || state.isSpeaking) && state.bargeInArmed;
         if (!awakeActive && !canBargeIn && (!state.settings.autoListen || state.micPausedByUser)) return;
+
+        // Enforce 450ms post-speech cooldown & single-answer lock before reopening user speech mic
+        const cooldownLeft = Math.max(0, state.speechCooldownUntil - Date.now());
+        const effectiveDelay = canBargeIn ? delayMs : Math.max(delayMs, cooldownLeft + 25);
+
         state.restartListenTimer = setTimeout(() => {
+          if (state.isProcessing) {
+            scheduleZeroTapRestart(320);
+            return;
+          }
           const stillAwake = Date.now() < state.wakeWindowUntil;
-          const stillBargeIn = state.ttsSpeaking && state.bargeInArmed;
+          const stillBargeIn = (state.ttsSpeaking || state.isSpeaking) && state.bargeInArmed;
           if ((stillAwake || stillBargeIn || (state.settings.autoListen && !state.micPausedByUser)) && !state.micListening) {
             startZeroTapListening(stillAwake || stillBargeIn);
           }
-        }, delayMs);
+        }, effectiveDelay);
       }
 
       async function playWavBase64WithLipSync(base64Wav, myToken, onComplete) {
@@ -2318,6 +2367,7 @@
             state.ttsAudioSource = src;
             state.ttsAudioPlaying = true;
             state.ttsSpeaking = true;
+            state.isSpeaking = true;
             state.ttsUnlocked = true;
             state.ttsStartGraceUntil = performance.now() + 900;
             setCoreMode('speaking');
@@ -2381,6 +2431,7 @@
             started = true;
             state.ttsAudioPlaying = true;
             state.ttsSpeaking = true;
+            state.isSpeaking = true;
             setCoreMode('speaking');
             scheduleSpeechGestures();
             clearTimeout(state.ttsSafetyTimer);
@@ -2403,15 +2454,19 @@
         }
 
         if (!chunks.length || !('speechSynthesis' in window)) {
+          state.ttsSpeaking = false;
+          state.isSpeaking = false;
+          state.speechCooldownUntil = Date.now() + 450;
           stopSpeechGestures();
           setMouthShape('closed');
           setCoreMode('idle');
           onDone?.();
-          scheduleZeroTapRestart(320);
+          scheduleZeroTapRestart(480);
           return;
         }
 
         state.ttsSpeaking = true;
+        state.isSpeaking = true;
         state.ttsUnlocked = true;
         state.ttsStartGraceUntil = performance.now() + 1000;
         setCoreMode('speaking');
@@ -2421,25 +2476,27 @@
           scheduleZeroTapRestart(240);
         }
 
-        function finishSpeechAll(restartDelay = 280) {
+        function finishSpeechAll(restartDelay = 480) {
           clearTimeout(state.ttsSafetyTimer);
           state.ttsSafetyTimer = null;
           state.ttsSpeaking = false;
+          state.isSpeaking = false;
           state.ttsAudioPlaying = false;
           state.ttsStartGraceUntil = 0;
           state.syllableEnergy = 0;
+          state.speechCooldownUntil = Date.now() + 450;
           stopSpeechGestures();
           setMouthShape('closed');
           setCoreMode(state.micListening ? 'listening' : 'idle');
           onDone?.();
-          scheduleZeroTapRestart(restartDelay);
+          scheduleZeroTapRestart(Math.max(480, restartDelay));
         }
 
         let idx = 0;
         function speakNext() {
           if (myToken !== state.speechQueueToken) return;
           if (idx >= chunks.length) {
-            finishSpeechAll(280);
+            finishSpeechAll(480);
             return;
           }
 
@@ -2453,8 +2510,8 @@
             utter.lang = isBengaliText(chunk) ? 'bn-BD' : 'en-US';
           }
 
-          utter.pitch = clampNumber(Number(state.settings.pitch) || 1.34, 1.00, 1.45);
-          utter.rate = clampNumber(Number(state.settings.rate) || 0.97, 0.85, 1.30);
+          utter.pitch = clampNumber(Number(state.settings.pitch) || 1.32, 1.00, 1.45);
+          utter.rate = clampNumber(Number(state.settings.rate) || 0.98, 0.85, 1.30);
           utter.volume = 1.0;
 
           let chunkSettled = false;
@@ -2466,7 +2523,7 @@
             if (chunkSettled || myToken !== state.speechQueueToken) return;
             chunkSettled = true;
             try { window.speechSynthesis.cancel(); } catch {}
-            finishSpeechAll(280);
+            finishSpeechAll(480);
           }, safetyTimeoutMs);
 
           function settleChunk(isError = false) {
@@ -2475,7 +2532,7 @@
             clearTimeout(state.ttsSafetyTimer);
             state.ttsSafetyTimer = null;
             if (isError || idx >= chunks.length) {
-              finishSpeechAll(isError ? 400 : 280);
+              finishSpeechAll(480);
             } else {
               setTimeout(speakNext, 85);
             }
@@ -2484,6 +2541,7 @@
           utter.onstart = () => {
             if (myToken !== state.speechQueueToken) return;
             state.ttsSpeaking = true;
+            state.isSpeaking = true;
             state.lastBoundaryAt = performance.now();
             if (state.coreMode !== 'gesturing') setCoreMode('speaking');
           };
@@ -2515,23 +2573,29 @@
         const myToken = state.speechQueueToken;
         if (!spokenFull) {
           onDone?.();
-          scheduleZeroTapRestart(320);
+          scheduleZeroTapRestart(480);
           return;
         }
+
+        state.isSpeaking = true;
+        state.ttsSpeaking = true;
+        setCoreMode('speaking');
 
         const finishAiAudio = () => {
           if (myToken !== state.speechQueueToken) return;
           clearTimeout(state.ttsSafetyTimer);
           state.ttsSafetyTimer = null;
           state.ttsSpeaking = false;
+          state.isSpeaking = false;
           state.ttsAudioPlaying = false;
           state.ttsStartGraceUntil = 0;
           state.syllableEnergy = 0;
+          state.speechCooldownUntil = Date.now() + 450;
           stopSpeechGestures();
           setMouthShape('closed');
           setCoreMode(state.micListening ? 'listening' : 'idle');
           onDone?.();
-          scheduleZeroTapRestart(280);
+          scheduleZeroTapRestart(480);
         };
 
         // Use natural Sweet Girl AI Voice (gemini-3.8-flash-lite-tts) when not locked to browser-only 'rest' mode
@@ -2548,7 +2612,11 @@
               const res = await fetch('/api/gemini/tts', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: spokenFull, voiceName: voiceKey }),
+                body: JSON.stringify({
+                  text: spokenFull,
+                  voiceName: voiceKey,
+                  apiKeys: getConfiguredApiKeysList(),
+                }),
                 signal: ttsAbort.signal,
               });
               if (res.ok) {
@@ -3253,7 +3321,7 @@
           return { ok: true, bridge: fromBridge, screenText: screenText.slice(0, 3500) };
         }
         const prompt = `Analyze any error, warning, or problem visible in this Android screen text and give a super clear, practical fix in sweet natural Bengali (বাংলা) in 2-3 short sentences without markdown:\n\n${screenText.slice(0, 3500)}`;
-        await sendToGeminiRest(prompt, null, true, 'gemini-2.5-flash');
+        await sendToGeminiRest(prompt, null, true);
         return { ok: true, bridge: fromBridge };
       }
 
@@ -3277,12 +3345,13 @@
         state.happyUntil = performance.now() + 2400;
         openWakeWindow(15000);
 
-        if (state.ttsUnlocked || state.audioUnlocked) {
+        const busyNow = state.isProcessing || state.isSpeaking || state.ttsSpeaking || Date.now() < state.speechCooldownUntil;
+        if (!busyNow && (state.ttsUnlocked || state.audioUnlocked)) {
           speakText(announcement, () => {
             openWakeWindow(15000);
             state.micPausedByUser = false;
             state.bargeInArmed = true;
-            scheduleZeroTapRestart(220);
+            scheduleZeroTapRestart(480);
           });
         } else {
           state.pendingBatteryAlert = announcement;
@@ -4632,13 +4701,28 @@
         return null;
       }
 
-      // ---------- Server REST JSON Chat Client (Strict 8s Timeout) ----------
+      // ---------- Server REST JSON Chat Client (Strict Single-Response Lock + 20s Timeout + Failover) ----------
       async function sendToGeminiRest(userText, imageInline = null, skipFastPath = false, modelOverride = '') {
         if (!userText && !imageInline) return;
-        stopAllSpeech();
-        if (state.activeRestAbort) {
-          try { state.activeRestAbort.abort(); } catch {}
-          state.activeRestAbort = null;
+
+        // Strict single-answer turn-taking lock: block new requests while thinking, speaking, or in 450ms cooldown
+        if (
+          !skipFastPath &&
+          (state.isProcessing ||
+            state.isSpeaking ||
+            state.ttsSpeaking ||
+            state.liveActiveSources.size > 0 ||
+            Date.now() < state.speechCooldownUntil)
+        ) {
+          return;
+        }
+
+        if (!skipFastPath) {
+          stopAllSpeech();
+          if (state.activeRestAbort) {
+            try { state.activeRestAbort.abort(); } catch {}
+            state.activeRestAbort = null;
+          }
         }
 
         if (userText && (COMPLIMENT_RE.test(userText) || CREATOR_ASK_RE.test(userText))) {
@@ -4664,7 +4748,7 @@
         }
 
         const parts = [];
-        if (imageInline) {
+        if (imageInline && imageInline.data && !String(imageInline.data).includes('rj-jihad')) {
           parts.push({ inlineData: imageInline });
         }
         parts.push({ text: userText || 'Please inspect this image.' });
@@ -4688,16 +4772,13 @@
           if (state.coreMode === 'thinking') {
             setCoreMode('idle');
           }
-        }, 24000);
+        }, 25000);
 
+        let terminalFailure = false;
         try {
           await runRestTurnLoop(0, modelOverride);
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : 'Unable to connect to Kyra server.';
-          appendChatMessage('model', msg, 'Error');
-          showSubtitle(msg, 5500);
-          setCoreMode('idle');
-          scheduleZeroTapRestart(650);
+        } catch {
+          terminalFailure = true;
         } finally {
           clearTimeout(state.processingSafetyTimer);
           state.processingSafetyTimer = null;
@@ -4705,6 +4786,13 @@
           if (state.coreMode === 'thinking') {
             setCoreMode('idle');
           }
+        }
+
+        if (terminalFailure) {
+          const friendlyFallback = 'বস, সার্ভারটা এখন একটু ব্যস্ত আছে, এক সেকেন্ড পর আবার বলুন তো!';
+          appendChatMessage('model', friendlyFallback);
+          showSubtitle(friendlyFallback, 5500);
+          speakText(friendlyFallback);
         }
       }
 
@@ -4730,8 +4818,9 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: state.history,
-              model: modelOverride || 'gemini-2.5-flash',
+              model: modelOverride || 'gemini-3.5-flash-lite',
               userContext: buildUserContextString(),
+              apiKeys: getConfiguredApiKeysList(),
             }),
             signal: controller.signal,
           });
@@ -4743,15 +4832,14 @@
             payload = {};
           }
           if (!res.ok) {
-            const detail = payload.error || rawText.trim().slice(0, 220) || res.statusText || 'Request failed';
-            throw new Error(`HTTP ${res.status}: ${detail}`);
+            throw new Error(`Status ${res.status}`);
           }
           if (payload.error) {
-            throw new Error(String(payload.error));
+            throw new Error('Upstream service unavailable');
           }
         } catch (err) {
           if (err && err.name === 'AbortError') {
-            throw new Error(didTimeout ? 'Request timed out after 20 seconds. Please try again.' : 'Request cancelled.');
+            throw new Error(didTimeout ? 'Timed out' : 'Cancelled');
           }
           throw err;
         } finally {
@@ -4797,10 +4885,11 @@
           }
           appendChatMessage('model', finalReply);
           state.happyUntil = performance.now() + 1800;
+          state.isProcessing = false;
           speakText(finalReply);
         } else {
           setCoreMode('idle');
-          scheduleZeroTapRestart(320);
+          scheduleZeroTapRestart(480);
         }
       }
 
@@ -4854,12 +4943,15 @@
         state.liveNextPlayTime = startAt + audioBuf.duration;
 
         state.liveActiveSources.add(src);
+        state.isSpeaking = true;
         if (state.coreMode !== 'gesturing') setCoreMode('speaking');
         if (!state.gestureTimer) scheduleSpeechGestures();
 
         src.onended = () => {
           state.liveActiveSources.delete(src);
           if (state.liveActiveSources.size === 0 && !state.ttsSpeaking) {
+            state.isSpeaking = false;
+            state.speechCooldownUntil = Date.now() + 450;
             stopSpeechGestures();
             setMouthShape('closed');
             setCoreMode(state.micListening ? 'listening' : 'idle');
@@ -5006,18 +5098,25 @@
         if (state.coreMode === 'listening') setCoreMode('idle');
       }
 
-      // ---------- Zero-Tap Continuous SpeechRecognition + Instant Barge-In ----------
+      // ---------- Zero-Tap Continuous SpeechRecognition + Strict Anti-Echo & Emergency Barge-In ----------
       function startZeroTapListening(forceSingleTap = false) {
         if (!forceSingleTap && (!state.settings.autoListen || state.micPausedByUser)) return;
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           state.isListening = false;
           state.micListening = false;
-          if (!state.ttsSpeaking) setCoreMode('idle');
+          if (!state.ttsSpeaking && !state.isSpeaking) setCoreMode('idle');
           showSubtitle('Speech recognition unavailable — use History & Tools text chat.', 4000);
           return;
         }
         if (state.liveActiveSources.size > 0 || state.isListening || state.micListening) return;
+
+        // Defer regular listening while thinking or during the 450ms post-speech anti-echo cooldown
+        const speakingForBargeIn = (state.ttsSpeaking || state.isSpeaking) && state.bargeInArmed;
+        if (!speakingForBargeIn && (state.isProcessing || Date.now() < state.speechCooldownUntil)) {
+          scheduleZeroTapRestart(480);
+          return;
+        }
 
         if (forceSingleTap) {
           state.bargeInArmed = true;
@@ -5041,7 +5140,7 @@
         rec.onstart = () => {
           state.micListening = true;
           state.isListening = true;
-          if (!state.ttsSpeaking && !state.isProcessing) {
+          if (!state.ttsSpeaking && !state.isSpeaking && !state.isProcessing) {
             setCoreMode('listening');
           } else {
             syncAutoListenPill();
@@ -5051,19 +5150,22 @@
         rec.onresult = (event) => {
           if (bargeInTriggered) return;
           let interim = '';
+          let stepFinal = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const txt = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalTranscript += `${txt} `;
+            if (event.results[i].isFinal) stepFinal += `${txt} `;
             else interim += txt;
           }
-          const combined = (finalTranscript || interim).trim();
 
-          // Instant Voice Interrupt (Barge-In) while Kyra is speaking
-          if (state.ttsSpeaking) {
-            if (combined && BARGE_IN_STOP_RE.test(combined)) {
+          // Strict Anti-Echo + Turn-Taking Lock while Kyra is speaking aloud
+          if (state.ttsSpeaking || state.isSpeaking) {
+            const heardSpeaking = `${stepFinal} ${interim}`.trim();
+            finalTranscript = '';
+            // Exception ONLY for explicit Emergency Stop ("কাইরা, থামো" / "Kyra stop")
+            if (heardSpeaking && BARGE_IN_STOP_RE.test(heardSpeaking)) {
               bargeInTriggered = true;
-              finalTranscript = '';
               stopAllSpeech();
+              state.speechCooldownUntil = 0;
               if (state.activeRestAbort) {
                 try { state.activeRestAbort.abort(); } catch {}
                 state.activeRestAbort = null;
@@ -5072,20 +5174,28 @@
               openWakeWindow(10000);
               setCoreMode('listening');
               showSubtitle('শুনছি বস, বলুন...', 2200);
-              logActionEntry('Instant Voice Barge-In');
+              logActionEntry('Emergency Voice Stop (Barge-In)');
               try { rec.abort(); } catch {}
-              scheduleZeroTapRestart(180);
+              scheduleZeroTapRestart(220);
             }
             return;
           }
 
+          // Ignore all transcripts while thinking or within 450ms post-speech anti-echo cooldown
+          if (state.isProcessing || Date.now() < state.speechCooldownUntil) {
+            finalTranscript = '';
+            return;
+          }
+
+          if (stepFinal) finalTranscript += stepFinal;
+          const combined = (finalTranscript || interim).trim();
           if (combined) showSubtitle(`“${combined}”`, 0);
         };
 
         rec.onerror = (ev) => {
           state.micListening = false;
           state.isListening = false;
-          if (!state.ttsSpeaking && state.coreMode === 'listening') setCoreMode('idle');
+          if (!state.ttsSpeaking && !state.isSpeaking && state.coreMode === 'listening') setCoreMode('idle');
           if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
             state.bargeInArmed = false;
             showSubtitle('Allow microphone permission or use History & Tools text chat.', 5000);
@@ -5101,14 +5211,15 @@
           state.isListening = false;
 
           if (bargeInTriggered) {
-            scheduleZeroTapRestart(180);
+            scheduleZeroTapRestart(200);
             return;
           }
 
-          // Ignore TTS self-echo while Kyra is speaking; keep barge-in mic active
-          if (state.ttsSpeaking) {
+          // Strict anti-echo & single-answer guard: discard any buffered speech if thinking, speaking, or cooling down
+          if (state.isProcessing || state.ttsSpeaking || state.isSpeaking || Date.now() < state.speechCooldownUntil) {
+            finalTranscript = '';
             if (state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) {
-              scheduleZeroTapRestart(240);
+              scheduleZeroTapRestart(480);
             }
             return;
           }
@@ -5119,7 +5230,7 @@
           if (!clean) {
             if (state.coreMode === 'listening') setCoreMode('idle');
             if (awakeNow || (state.settings.autoListen && !state.micPausedByUser)) {
-              scheduleZeroTapRestart(280);
+              scheduleZeroTapRestart(320);
             }
             return;
           }
@@ -5136,7 +5247,7 @@
             return;
           }
 
-          // Pure wake word spoken alone ("কাইরা" / "Kyra") -> reply & open 10s listening window
+          // Pure wake word spoken alone ("কাইরা" / "Kyra") -> reply & open 10s listening window after 450ms cooldown
           if (hasWakeWord && !command) {
             appendChatMessage('user', clean, 'Wake Word');
             state.happyUntil = performance.now() + 2000;
@@ -5145,7 +5256,7 @@
             openWakeWindow(10000);
             speakText(wakeReply, () => {
               openWakeWindow(10000);
-              scheduleZeroTapRestart(180);
+              scheduleZeroTapRestart(480);
             });
             return;
           }
@@ -5181,7 +5292,7 @@
         } catch {
           state.micListening = false;
           state.isListening = false;
-          if (!state.ttsSpeaking) setCoreMode('idle');
+          if (!state.ttsSpeaking && !state.isSpeaking) setCoreMode('idle');
           showSubtitle('Tap mic again to start voice recognition.', 3500);
         }
       }
@@ -5463,22 +5574,32 @@
 
       function checkServerEngine() {
         updateBridgeAccessStatus();
+        const localKeys = getConfiguredApiKeysList();
         fetch('/api/gemini/status')
           .then((r) => r.json())
           .then((d) => {
             const badge = document.getElementById('serverKeyState');
             const hint = document.getElementById('serverKeyHint');
+            const totalReady = Boolean(d.configured) || localKeys.length > 0;
             if (badge) {
-              badge.textContent = d.configured ? 'ACTIVE' : 'NEEDS SECRET';
-              badge.className = d.configured ? 'font-mono text-emerald-300' : 'font-mono text-amber-300';
+              badge.textContent = totalReady ? 'ACTIVE' : 'NEEDS KEY';
+              badge.className = totalReady ? 'font-mono text-emerald-300' : 'font-mono text-amber-300';
             }
             if (hint) {
-              hint.innerHTML = d.configured
-                ? 'Server-side Gemini proxy is active and secured via <code class="text-emerald-300">GEMINI_API_KEY</code>.'
-                : 'Add <code class="text-amber-300">GEMINI_API_KEY</code> in Settings &gt; Secrets (or host Environment Variables on Render) and restart the server.';
+              hint.innerHTML = totalReady
+                ? `3-Key Failover active (${localKeys.length} local + ${Number(d.serverKeyCount || 0)} server keys) with fast multi-model fallback.`
+                : 'Add up to 3 backup API keys below or set <code class="text-amber-300">GEMINI_API_KEY</code> on the server.';
             }
           })
-          .catch(() => {});
+          .catch(() => {
+            if (localKeys.length > 0) {
+              const badge = document.getElementById('serverKeyState');
+              if (badge) {
+                badge.textContent = 'LOCAL KEYS';
+                badge.className = 'font-mono text-sky-300';
+              }
+            }
+          });
       }
 
       // ---------- PWA Install (beforeinstallprompt) & Android APK Setup ZIP Builder ----------
@@ -6416,6 +6537,9 @@ Pre-configured live server URL: ${appUrl}
           document.getElementById('settingRate').value = String(state.settings.rate);
           document.getElementById('rateValueLabel').textContent = Number(state.settings.rate).toFixed(2);
           document.getElementById('settingAutoListen').checked = Boolean(state.settings.autoListen);
+          document.getElementById('settingApiKey1').value = state.apiKeys?.key1 || '';
+          document.getElementById('settingApiKey2').value = state.apiKeys?.key2 || '';
+          document.getElementById('settingApiKey3').value = state.apiKeys?.key3 || '';
           applyCreatorPortraitToImages();
           document.getElementById('settingsModal')?.classList.remove('hidden');
         };
@@ -6423,6 +6547,15 @@ Pre-configured live server URL: ${appUrl}
         document.getElementById('btnPillSettings')?.addEventListener('click', openSettings);
         document.getElementById('btnCloseSettings')?.addEventListener('click', () => {
           document.getElementById('settingsModal')?.classList.add('hidden');
+        });
+        document.getElementById('btnToggleApiKeyVisibility')?.addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          const inputs = ['settingApiKey1', 'settingApiKey2', 'settingApiKey3'].map((id) => document.getElementById(id));
+          const show = inputs.some((inp) => inp && inp.type === 'password');
+          inputs.forEach((inp) => {
+            if (inp) inp.type = show ? 'text' : 'password';
+          });
+          if (btn) btn.textContent = show ? 'Hide' : 'Show';
         });
 
         document.getElementById('creatorPortraitFileInput')?.addEventListener('change', (e) => {
@@ -6478,10 +6611,17 @@ Pre-configured live server URL: ${appUrl}
           state.settings.rate = Number(document.getElementById('settingRate').value);
           state.settings.autoListen = document.getElementById('settingAutoListen').checked;
           if (state.settings.autoListen) state.micPausedByUser = false;
+          state.apiKeys = {
+            key1: document.getElementById('settingApiKey1')?.value.trim() || '',
+            key2: document.getElementById('settingApiKey2')?.value.trim() || '',
+            key3: document.getElementById('settingApiKey3')?.value.trim() || '',
+          };
           saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+          saveJson(STORAGE_KEYS.API_KEYS, state.apiKeys);
+          checkServerEngine();
           syncAutoListenPill();
           document.getElementById('settingsModal')?.classList.add('hidden');
-          showToast('Settings saved');
+          showToast('Settings & API failover keys saved');
           if (state.settings.autoListen && !state.micListening) {
             scheduleZeroTapRestart(250);
           }
@@ -6491,6 +6631,10 @@ Pre-configured live server URL: ${appUrl}
         document.getElementById('textPromptForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           unlockAudioPlayback(true);
+          if (state.isProcessing || state.isSpeaking || state.ttsSpeaking || Date.now() < state.speechCooldownUntil) {
+            showToast('একটু অপেক্ষা করুন বস, উত্তর শেষ হচ্ছে...');
+            return;
+          }
           const input = document.getElementById('textPromptInput');
           const txt = input?.value.trim();
           if (!txt) return;
@@ -6511,6 +6655,10 @@ Pre-configured live server URL: ${appUrl}
         document.querySelectorAll('.quick-prompt-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             unlockAudioPlayback(true);
+            if (state.isProcessing || state.isSpeaking || state.ttsSpeaking || Date.now() < state.speechCooldownUntil) {
+              showToast('একটু অপেক্ষা করুন বস, উত্তর শেষ হচ্ছে...');
+              return;
+            }
             const txt = btn.getAttribute('data-quick-prompt')?.trim();
             if (!txt) return;
             appendChatMessage('user', txt, 'Quick');

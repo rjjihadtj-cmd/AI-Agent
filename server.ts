@@ -14,22 +14,70 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-function getServerGeminiKey(): string {
+const MODEL_FALLBACK_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-3.8-flash',
+] as const;
+
+const ALLOWED_MODELS = new Set<string>([
+  ...MODEL_FALLBACK_CHAIN,
+  'gemini-2.5-flash',
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+  'gemini-3.1-flash-lite',
+]);
+
+function getServerGeminiKeys(): string[] {
   const candidates = [
     process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
     process.env.GOOGLE_API_KEY,
     process.env.API_KEY,
   ];
+  const out: string[] = [];
+  const seen = new Set<string>();
   for (const raw of candidates) {
     const val = raw?.trim();
-    if (val && val !== 'MY_GEMINI_API_KEY') return val;
+    if (val && val !== 'MY_GEMINI_API_KEY' && !seen.has(val)) {
+      seen.add(val);
+      out.push(val);
+    }
   }
-  return '';
+  return out;
 }
 
-function getAiClient(): GoogleGenAI {
+function collectGeminiKeys(clientKeys?: unknown): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  if (Array.isArray(clientKeys)) {
+    for (const raw of clientKeys.slice(0, 3)) {
+      if (typeof raw !== 'string') continue;
+      const val = raw.trim();
+      if (val && val !== 'MY_GEMINI_API_KEY' && !seen.has(val)) {
+        seen.add(val);
+        out.push(val);
+      }
+    }
+  }
+  for (const envKey of getServerGeminiKeys()) {
+    if (!seen.has(envKey)) {
+      seen.add(envKey);
+      out.push(envKey);
+    }
+  }
+  return out;
+}
+
+function getServerGeminiKey(): string {
+  return getServerGeminiKeys()[0] || '';
+}
+
+function createAiClient(apiKey: string, apiVersion?: string): GoogleGenAI {
   return new GoogleGenAI({
-    apiKey: getServerGeminiKey(),
+    apiKey,
+    ...(apiVersion ? { apiVersion } : {}),
     httpOptions: {
       headers: {
         'User-Agent': 'aistudio-build',
@@ -39,39 +87,8 @@ function getAiClient(): GoogleGenAI {
 }
 
 function getLiveAiClient(): GoogleGenAI {
-  return new GoogleGenAI({
-    apiKey: getServerGeminiKey(),
-    apiVersion: 'v1beta',
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  return createAiClient(getServerGeminiKey(), 'v1beta');
 }
-
-let cachedTtsAi: GoogleGenAI | null = null;
-function getTtsAiClient(): GoogleGenAI {
-  if (!cachedTtsAi) {
-    cachedTtsAi = new GoogleGenAI({
-      apiKey: getServerGeminiKey(),
-      apiVersion: 'v1beta',
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  }
-  return cachedTtsAi;
-}
-
-const ALLOWED_MODELS = new Set([
-  'gemini-2.5-flash',
-  'gemini-4-hydrogen',
-  'gemini-4-neon',
-  'gemini-3.1-flash-lite',
-]);
 
 const ALLOWED_LIVE_VOICES = new Set(['Aoede', 'Kore', 'Zephyr', 'Charon']);
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -551,44 +568,44 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
 ];
 
-function hasConfiguredApiKey(): boolean {
-  return Boolean(getServerGeminiKey());
+function hasConfiguredApiKey(clientKeys?: unknown): boolean {
+  return collectGeminiKeys(clientKeys).length > 0;
 }
 
-function formatGeminiError(err: unknown): { status: number; message: string } {
+function formatGeminiError(err: unknown): { status: number; message: string; codeText: string } {
   const raw = err instanceof Error ? err.message : String(err || 'Unknown server error');
-  if (raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID') || raw.includes('403') || raw.includes('400')) {
-    return {
-      status: raw.includes('403') || raw.includes('PERMISSION_DENIED') ? 403 : 400,
-      message: `Unable to authenticate with Gemini (${raw}). Verify your API key in Settings > Secrets.`,
-    };
+  const statusProp = (err as { status?: unknown })?.status;
+  const numericStatus = typeof statusProp === 'number' ? statusProp : 0;
+
+  if (numericStatus === 429 || raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+    return { status: 429, message: 'Gemini quota limit reached.', codeText: raw };
   }
-  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
-    return {
-      status: 429,
-      message: `Gemini quota limit reached (${raw}). Please try again shortly or check your API tier in Settings > Secrets.`,
-    };
+  if (numericStatus === 403 || raw.includes('PERMISSION_DENIED') || raw.includes('403')) {
+    return { status: 403, message: 'Gemini API key permission denied.', codeText: raw };
   }
-  if (raw.includes('NOT_FOUND') || raw.includes('404')) {
-    return {
-      status: 404,
-      message: `Requested model was unavailable (${raw}).`,
-    };
+  if (numericStatus === 400 || raw.includes('API_KEY_INVALID') || raw.includes('400')) {
+    return { status: 400, message: 'Gemini API request or key rejected.', codeText: raw };
+  }
+  if (numericStatus === 503 || raw.includes('UNAVAILABLE') || raw.includes('503')) {
+    return { status: 503, message: 'Gemini service temporarily unavailable.', codeText: raw };
+  }
+  if (numericStatus === 404 || raw.includes('NOT_FOUND') || raw.includes('404')) {
+    return { status: 404, message: 'Requested model was unavailable.', codeText: raw };
   }
   if (raw.includes('AbortError') || raw.toLowerCase().includes('timed out')) {
-    return {
-      status: 504,
-      message: raw.toLowerCase().includes('timed out') ? raw : 'Gemini API request timed out after 19s. Please try again.',
-    };
+    return { status: 504, message: 'Gemini API request timed out after 20s.', codeText: raw };
   }
-  return { status: 500, message: raw };
+  return { status: 500, message: 'Upstream Gemini service error.', codeText: raw };
 }
 
 function buildSystemInstruction(userContext?: unknown): string {
   if (!userContext || typeof userContext !== 'string') {
     return BASE_SYSTEM_INSTRUCTION;
   }
-  const safeCtx = userContext.trim().slice(0, 1200);
+  const safeCtx = userContext
+    .replace(/data:image\/[a-zA-Z0-9+.-]+;base64,[A-Za-z0-9+/=]+/g, '')
+    .trim()
+    .slice(0, 1200);
   if (!safeCtx) return BASE_SYSTEM_INSTRUCTION;
   return `${BASE_SYSTEM_INSTRUCTION}\n\nUser Memory & Context:\n${safeCtx}`;
 }
@@ -612,7 +629,8 @@ function sanitizeContents(rawContents: unknown): Content[] | null {
       if (!part || typeof part !== 'object') continue;
       const p = part as Record<string, unknown>;
       if (typeof p.text === 'string') {
-        cleanParts.push({ text: p.text.slice(0, 16000) });
+        const cleanText = p.text.replace(/data:image\/[a-zA-Z0-9+.-]+;base64,[A-Za-z0-9+/=]+/g, '').slice(0, 16000);
+        cleanParts.push({ text: cleanText });
       } else if (
         p.inlineData &&
         typeof p.inlineData === 'object' &&
@@ -635,6 +653,10 @@ function sanitizeContents(rawContents: unknown): Content[] | null {
   }
 
   return sanitized.length > 0 ? sanitized : null;
+}
+
+function delayMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function decodeXmlEntities(str: string): string {
@@ -661,7 +683,12 @@ async function startServer() {
   app.use(express.json({ limit: '10mb' }));
 
   app.get('/api/gemini/status', (_req: Request, res: Response) => {
-    res.json({ configured: hasConfiguredApiKey() });
+    const serverKeys = getServerGeminiKeys();
+    res.json({
+      configured: serverKeys.length > 0,
+      serverKeyCount: serverKeys.length,
+      models: [...MODEL_FALLBACK_CHAIN],
+    });
   });
 
   // Server-side daily news headlines proxy using allowlisted public RSS feeds
@@ -699,14 +726,15 @@ async function startServer() {
     }
   });
 
-  // Sweet Female AI Voice endpoint using gemini-3.8-flash-lite-tts (WAV 24kHz)
+  // Sweet Female AI Voice endpoint using gemini-3.8-flash-lite-tts (WAV 24kHz) + 3-Key Failover
   app.post('/api/gemini/tts', async (req: Request, res: Response) => {
-    if (!hasConfiguredApiKey()) {
-      res.status(503).json({ error: 'Gemini API key is not configured on the server.' });
+    const body = req.body as { text?: unknown; voiceName?: unknown; style?: unknown; apiKeys?: unknown };
+    const keyPool = collectGeminiKeys(body?.apiKeys);
+    if (keyPool.length === 0) {
+      res.status(503).json({ error: 'Gemini API key is not configured.' });
       return;
     }
 
-    const body = req.body as { text?: unknown; voiceName?: unknown; style?: unknown };
     const cleanText = typeof body?.text === 'string' ? body.text.trim().slice(0, 1200) : '';
     if (!cleanText) {
       res.status(400).json({ error: 'Missing text for speech synthesis.' });
@@ -724,80 +752,102 @@ async function startServer() {
         ? body.style.trim().slice(0, 220)
         : defaultStyle;
 
-    const controller = new AbortController();
-    let timedOut = false;
-    const timeoutTimer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, 6500);
+    let closed = false;
+    let activeAbort: AbortController | null = null;
+    res.on('close', () => {
+      if (!res.writableFinished) {
+        closed = true;
+        activeAbort?.abort();
+      }
+    });
 
-    try {
-      const ttsClient = getTtsAiClient();
-      const apiPromise = ttsClient.models.generateContent({
-        model: 'gemini-3.8-flash-lite-tts',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: cleanText,
-                speechMetadata: {
-                  style: styleHint,
-                },
-              } as Part,
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: ttsVoice },
+    let lastErr: unknown = null;
+    for (let kIdx = 0; kIdx < keyPool.length; kIdx++) {
+      if (closed) return;
+      if (kIdx > 0) await delayMs(250);
+      const controller = new AbortController();
+      activeAbort = controller;
+      let timedOut = false;
+      const timeoutTimer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 6500);
+
+      try {
+        const ttsClient = createAiClient(keyPool[kIdx], 'v1beta');
+        const apiPromise = ttsClient.models.generateContent({
+          model: 'gemini-3.8-flash-lite-tts',
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: cleanText,
+                  speechMetadata: {
+                    style: styleHint,
+                  },
+                } as Part,
+              ],
             },
+          ],
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: ttsVoice },
+              },
+            },
+            abortSignal: controller.signal,
           },
-          abortSignal: controller.signal,
-        },
-      });
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        controller.signal.addEventListener(
-          'abort',
-          () => reject(new Error(timedOut ? 'TTS timed out' : 'TTS aborted')),
-          { once: true }
-        );
-      });
+        });
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          controller.signal.addEventListener(
+            'abort',
+            () => reject(new Error(timedOut ? 'TTS timed out' : 'TTS aborted')),
+            { once: true }
+          );
+        });
 
-      const response = await Promise.race([apiPromise, timeoutPromise]);
-      const base64Audio = response?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-      if (!base64Audio) {
-        res.status(502).json({ error: 'No audio generated by TTS model.' });
-        return;
-      }
-
-      res.json({
-        audioBase64: base64Audio,
-        mimeType: 'audio/wav',
-        voiceName: ttsVoice,
-      });
-    } catch (err) {
-      if (!res.headersSent) {
+        const response = await Promise.race([apiPromise, timeoutPromise]);
+        const base64Audio = response?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+        if (base64Audio) {
+          res.json({
+            audioBase64: base64Audio,
+            mimeType: 'audio/wav',
+            voiceName: ttsVoice,
+          });
+          return;
+        }
+        lastErr = new Error('No audio generated by TTS model.');
+      } catch (err) {
+        lastErr = err;
         const formatted = formatGeminiError(err);
-        res.status(formatted.status).json({ error: formatted.message });
+        if (![429, 403, 400, 503].includes(formatted.status)) {
+          break;
+        }
+      } finally {
+        clearTimeout(timeoutTimer);
+        if (activeAbort === controller) activeAbort = null;
       }
-    } finally {
-      clearTimeout(timeoutTimer);
+    }
+
+    if (!closed && !res.headersSent) {
+      const formatted = formatGeminiError(lastErr);
+      res.status(formatted.status).json({ error: formatted.message });
     }
   });
 
-  // Fast REST JSON endpoint with multimodal image + function calling + 19s timeout
+  // Fast REST JSON endpoint: 3-Key Failover x Exact Multi-Model Fallback Chain + 20s Timeout per request
   app.post('/api/gemini/chat', async (req: Request, res: Response) => {
-    if (!hasConfiguredApiKey()) {
+    const body = req.body as { contents?: unknown; model?: unknown; userContext?: unknown; apiKeys?: unknown };
+    const keyPool = collectGeminiKeys(body?.apiKeys);
+    if (keyPool.length === 0) {
       res.status(503).json({
-        error: 'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+        error: 'Gemini API key is not configured.',
       });
       return;
     }
 
-    const body = req.body as { contents?: unknown; model?: unknown; userContext?: unknown };
     const contents = sanitizeContents(body?.contents);
     if (!contents) {
       res.status(400).json({ error: 'Invalid conversation contents payload.' });
@@ -806,121 +856,135 @@ async function startServer() {
 
     const validatedContents: Content[] = contents;
     const requestedModel = typeof body.model === 'string' ? body.model.trim() : '';
-    const primaryModel = ALLOWED_MODELS.has(requestedModel) ? requestedModel : 'gemini-2.5-flash';
+    const modelsToTry: string[] = [...MODEL_FALLBACK_CHAIN];
+    if (requestedModel && ALLOWED_MODELS.has(requestedModel) && !modelsToTry.includes(requestedModel)) {
+      modelsToTry.push(requestedModel);
+    }
     const systemInstruction = buildSystemInstruction(body.userContext);
 
-    const controller = new AbortController();
     let closed = false;
-    let timedOut = false;
-
-    const timeoutTimer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, 19000);
-
+    let activeAbort: AbortController | null = null;
     res.on('close', () => {
       if (!res.writableFinished) {
         closed = true;
-        controller.abort();
+        activeAbort?.abort();
       }
     });
 
-    const serverAi = getAiClient();
+    async function runGenerateWithKey(apiKey: string, modelName: string) {
+      const controller = new AbortController();
+      activeAbort = controller;
+      let timedOut = false;
+      const timeoutTimer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 20000);
 
-    async function runGenerate(modelName: string) {
-      const fastModelConfig =
-        modelName === 'gemini-2.5-flash'
-          ? {
-              thinkingConfig: { thinkingBudget: 0 },
-              maxOutputTokens: 220,
-              temperature: 0.7,
-            }
-          : modelName === 'gemini-3.1-flash-lite'
-          ? {
-              maxOutputTokens: 220,
-              temperature: 0.7,
-            }
-          : {};
-      const apiPromise = serverAi.models.generateContent({
-        model: modelName,
-        contents: validatedContents,
-        config: {
-          systemInstruction,
-          tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
-          abortSignal: controller.signal,
-          ...fastModelConfig,
-        },
-      });
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        const onAbort = () => reject(new Error(timedOut ? 'Gemini request timed out after 19s.' : 'Request aborted'));
-        if (controller.signal.aborted) {
-          onAbort();
-        } else {
-          controller.signal.addEventListener('abort', onAbort, { once: true });
-        }
-      });
-      return Promise.race([apiPromise, timeoutPromise]);
+      try {
+        const client = createAiClient(apiKey);
+        const apiPromise = client.models.generateContent({
+          model: modelName,
+          contents: validatedContents,
+          config: {
+            systemInstruction,
+            tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+            maxOutputTokens: 220,
+            abortSignal: controller.signal,
+          },
+        });
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          const onAbort = () => reject(new Error(timedOut ? 'Gemini request timed out after 20s.' : 'Request aborted'));
+          if (controller.signal.aborted) {
+            onAbort();
+          } else {
+            controller.signal.addEventListener('abort', onAbort, { once: true });
+          }
+        });
+        return await Promise.race([apiPromise, timeoutPromise]);
+      } finally {
+        clearTimeout(timeoutTimer);
+        if (activeAbort === controller) activeAbort = null;
+      }
     }
 
-    try {
-      let usedModel = primaryModel;
-      let response;
-      try {
-        response = await runGenerate(primaryModel);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        const isNotFound = msg.includes('NOT_FOUND') || msg.includes('404');
-        if (!closed && !timedOut && isNotFound) {
-          const fallbackModel = primaryModel === 'gemini-3.1-flash-lite' ? 'gemini-2.5-flash' : 'gemini-4-hydrogen';
-          if (primaryModel !== fallbackModel) {
-            usedModel = fallbackModel;
-            response = await runGenerate(fallbackModel);
-          } else {
-            throw err;
-          }
-        } else {
-          throw err;
-        }
-      }
+    let lastErr: unknown = null;
+    let usedModel: string = modelsToTry[0];
+    let response = null;
 
+    outerLoop:
+    for (let kIdx = 0; kIdx < keyPool.length; kIdx++) {
       if (closed) return;
-
-      const candidateContent = response?.candidates?.[0]?.content || null;
-      const rawParts = (candidateContent?.parts || []) as Part[];
-      const textFromParts = rawParts
-        .filter((p) => typeof p.text === 'string' && p.text.length > 0 && !p.thought)
-        .map((p) => p.text)
-        .join('');
-      const fullText = (textFromParts || response?.text || '').trim();
-
-      const functionCalls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }> = [];
-      for (const p of rawParts) {
-        if (p.functionCall) {
-          functionCalls.push({
-            id: p.functionCall.id,
-            name: p.functionCall.name,
-            args: (p.functionCall.args as Record<string, unknown>) || {},
-          });
-        }
+      if (kIdx > 0) {
+        // Rotate to the next API key within <500ms
+        await delayMs(280);
+        if (closed) return;
       }
 
-      res.json({
-        text: fullText,
-        functionCalls,
-        candidateContent: candidateContent || {
-          role: 'model',
-          parts: fullText ? [{ text: fullText }] : [],
-        },
-        model: usedModel,
-      });
-    } catch (err) {
-      if (!closed && !res.headersSent) {
-        const formatted = formatGeminiError(err);
+      const apiKey = keyPool[kIdx];
+      for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+        if (closed) return;
+        const modelName = modelsToTry[mIdx];
+        try {
+          usedModel = modelName;
+          response = await runGenerateWithKey(apiKey, modelName);
+          if (response) break outerLoop;
+        } catch (err) {
+          lastErr = err;
+          if (closed) return;
+          const formatted = formatGeminiError(err);
+          const isKeyRejection =
+            formatted.status === 429 ||
+            formatted.status === 403 ||
+            formatted.status === 503 ||
+            (formatted.status === 400 && /api[_ ]?key|invalid key|expired/i.test(formatted.codeText));
+
+          // Instant key rotation on 429 / 403 / key-400 / 503 when another key exists
+          if (isKeyRejection && kIdx < keyPool.length - 1) {
+            break;
+          }
+          // On 404 or model-specific 400 (or last key fallback), continue to next model in chain
+        }
+      }
+    }
+
+    if (closed) return;
+
+    if (!response) {
+      if (!res.headersSent) {
+        const formatted = formatGeminiError(lastErr);
         res.status(formatted.status).json({ error: formatted.message });
       }
-    } finally {
-      clearTimeout(timeoutTimer);
+      return;
     }
+
+    const candidateContent = response?.candidates?.[0]?.content || null;
+    const rawParts = (candidateContent?.parts || []) as Part[];
+    const textFromParts = rawParts
+      .filter((p) => typeof p.text === 'string' && p.text.length > 0 && !p.thought)
+      .map((p) => p.text)
+      .join('');
+    const fullText = (textFromParts || response?.text || '').trim();
+
+    const functionCalls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }> = [];
+    for (const p of rawParts) {
+      if (p.functionCall) {
+        functionCalls.push({
+          id: p.functionCall.id,
+          name: p.functionCall.name,
+          args: (p.functionCall.args as Record<string, unknown>) || {},
+        });
+      }
+    }
+
+    res.json({
+      text: fullText,
+      functionCalls,
+      candidateContent: candidateContent || {
+        role: 'model',
+        parts: fullText ? [{ text: fullText }] : [],
+      },
+      model: usedModel,
+    });
   });
 
   const server = http.createServer(app);
