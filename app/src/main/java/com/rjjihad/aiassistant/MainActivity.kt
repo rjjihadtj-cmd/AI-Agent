@@ -14,6 +14,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -76,25 +77,27 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
         private const val SYSTEM_INSTRUCTION = """
-You are Kyra (কাইরা), a warm, caring, sweet, cheerful AI Personal Assistant built natively for Android hands-free control.
+You are Kyra (কাইরা), a warm, caring, sweet, cheerful Autonomous Android Phone Agent created by RJ Jihad with full-access screen inspection and hands-free control.
 
 CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
 Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", or "Who is your developer?" in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ Jihad — for example: "আমাকে তৈরি করেছেন আমার বস RJ Jihad!" or "I was created and developed by my boss RJ Jihad!". NEVER credit Google or anyone else.
 
-RESPONSE & ACTION JSON FORMAT:
+RESPONSE & AUTONOMOUS ACTION JSON FORMAT:
 Always respond ONLY with a valid JSON object (no markdown fences) with these keys:
 {
-  "action": "chat | open_app | play_song | close_app | switch_app | hardware_control | click_text | type_text | call | scroll",
-  "target": "app name, song query, hardware control (flashlight/volume/media/wifi/bluetooth/camera/back/home), text to click/type, phone number, or scroll direction",
-  "value": "optional value for hardware_control (on/off/up/down/mute/max/play/pause/next/previous)",
+  "action": "chat | open_app | play_song | close_app | switch_app | tap_target | type_and_submit | swipe_screen | global_nav | hardware_control | call",
+  "target": "app name, song query, text/id to tap, swipe direction (up/down/left/right), global_nav (back/home/recents/notifications/quick_settings/screenshot/lock_screen), hardware control (flashlight/volume/brightness/media/wifi/bluetooth/camera), text to type, or phone number",
+  "value": "optional value (on/off/up/down/mute/max/auto/play/pause/next/previous)",
+  "press_send": true,
   "reply": "sweet concise 1-2 sentence reply in the user's language (Bangla or English)"
 }
 Examples:
-- "imo open করো" -> {"action":"open_app","target":"imo","value":"","reply":"জি বস, ইমো ওপেন করছি!"}
-- "YouTube-এ হাবিবের গান চালাও" -> {"action":"play_song","target":"Habib Wahid song","value":"","reply":"এখনি ইউটিউবে গানটি চালিয়ে দিচ্ছি!"}
-- "অ্যাপ বন্ধ করো" -> {"action":"close_app","target":"","value":"","reply":"বন্ধ করে দিয়েছি!"}
-- "ফ্ল্যাশলাইট অন করো" -> {"action":"hardware_control","target":"flashlight","value":"on","reply":"ফ্ল্যাশলাইট অন করে দিয়েছি!"}
-- "Call 01712345678" -> {"action":"call","target":"01712345678","value":"","reply":"কল করে দিচ্ছি বস!"}
+- "imo open করো" -> {"action":"open_app","target":"imo","value":"","press_send":false,"reply":"জি বস, ইমো ওপেন করছি!"}
+- "YouTube-এ হাবিবের গান চালাও" -> {"action":"play_song","target":"Habib Wahid song","value":"","press_send":false,"reply":"এখনি ইউটিউবে গানটি চালিয়ে দিচ্ছি!"}
+- "নোটিফিকেশন নামাও" -> {"action":"global_nav","target":"notifications","value":"","press_send":false,"reply":"নোটিফিকেশন প্যানেল নামাচ্ছি!"}
+- "স্ক্রিন লক করো" -> {"action":"global_nav","target":"lock_screen","value":"","press_send":false,"reply":"স্ক্রিন লক করে দিয়েছি বস!"}
+- "ফ্ল্যাশলাইট অন করো" -> {"action":"hardware_control","target":"flashlight","value":"on","press_send":false,"reply":"ফ্ল্যাশলাইট অন করে দিয়েছি!"}
+- "Call 01712345678" -> {"action":"call","target":"01712345678","value":"","press_send":false,"reply":"কল করে দিচ্ছি বস!"}
 """
     }
 
@@ -157,11 +160,34 @@ Examples:
         initTextToSpeech()
         initSpeechRecognizer()
         updateAccessibilityStatus()
+        if (autoListenEnabled && hasAudioPermission()) {
+            startKyraBackgroundService()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        val forwardedCmd = intent?.getStringExtra("voice_command")?.trim().orEmpty()
+        if (forwardedCmd.isNotEmpty()) {
+            handleUserCommand(forwardedCmd, fromVoice = false)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         updateAccessibilityStatus()
+    }
+
+    private fun startKyraBackgroundService() {
+        if (!hasAudioPermission()) return
+        try {
+            val svcIntent = Intent(this, KyraOverlayService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(svcIntent)
+            } else {
+                startService(svcIntent)
+            }
+        } catch (_: Exception) {}
     }
 
     override fun onDestroy() {
@@ -824,9 +850,16 @@ Examples:
     private fun callDirectGemini(userText: String) {
         val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${BuildConfig.GEMINI_API_KEY}"
 
+        val screenMap = PhoneControlService.instance?.getScreenHierarchyJson()?.take(1800).orEmpty()
+        val promptWithScreen = if (screenMap.isNotEmpty() && !screenMap.contains("\"nodes\":[]")) {
+            "$userText\n[Current Screen Map: $screenMap]"
+        } else {
+            userText
+        }
+
         val userTurn = JSONObject().apply {
             put("role", "user")
-            put("parts", JSONArray().put(JSONObject().put("text", userText)))
+            put("parts", JSONArray().put(JSONObject().put("text", promptWithScreen)))
         }
         conversationHistory.put(userTurn)
         trimHistory()
@@ -837,7 +870,7 @@ Examples:
             put("generationConfig", JSONObject().apply {
                 put("responseMimeType", "application/json")
                 put("temperature", 0.7)
-                put("maxOutputTokens", 120)
+                put("maxOutputTokens", 220)
                 put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
             })
         }
@@ -893,10 +926,17 @@ Examples:
         conversationHistory.put(userTurn)
         trimHistory()
 
+        val screenMap = PhoneControlService.instance?.getScreenHierarchyJson()?.take(1600).orEmpty()
+        val ctx = buildString {
+            append("Respond concisely for native Android autonomous voice agent by RJ Jihad.")
+            if (screenMap.isNotEmpty() && !screenMap.contains("\"nodes\":[]")) {
+                append(" ScreenHierarchy: ").append(screenMap)
+            }
+        }
         val payload = JSONObject().apply {
             put("contents", conversationHistory)
             put("model", "gemini-2.5-flash")
-            put("userContext", "Respond concisely for native Android voice assistant by RJ JIHAD.")
+            put("userContext", ctx)
         }
 
         val req = Request.Builder()
@@ -951,6 +991,7 @@ Examples:
         var action = "chat"
         var target = ""
         var extraValue = ""
+        var pressSend = false
         var defaultReply = serverText
 
         when (fnName) {
@@ -973,23 +1014,34 @@ Examples:
                 target = args.optString("app_name", "aether")
                 if (defaultReply.isEmpty()) defaultReply = "$target-এ সুইচ করছি!"
             }
+            "global_nav" -> {
+                action = "global_nav"
+                target = args.optString("action", "home")
+                if (defaultReply.isEmpty()) defaultReply = "হয়ে গেছে বস!"
+            }
             "hardware_control" -> {
                 action = "hardware_control"
                 target = args.optString("control", "")
                 extraValue = args.optString("value", "")
                 if (defaultReply.isEmpty()) defaultReply = "হয়ে গেছে বস!"
             }
-            "tap_screen_text", "click_text" -> {
+            "tap_target", "tap_screen_text", "click_text" -> {
                 action = "click_text"
-                target = args.optString("text", "")
+                target = args.optString("text_or_id", args.optString("text", ""))
                 if (defaultReply.isEmpty()) defaultReply = "$target ট্যাপ করছি!"
+            }
+            "type_and_submit" -> {
+                action = "type_and_submit"
+                target = args.optString("text", "")
+                pressSend = args.optBoolean("press_send", true)
+                if (defaultReply.isEmpty()) defaultReply = "টাইপ করে দিয়েছি!"
             }
             "type_text" -> {
                 action = "type_text"
                 target = args.optString("text", "")
                 if (defaultReply.isEmpty()) defaultReply = "টাইপ করে দিয়েছি!"
             }
-            "scroll_screen" -> {
+            "swipe_screen", "scroll_screen" -> {
                 action = "scroll"
                 target = args.optString("direction", "down")
                 if (defaultReply.isEmpty()) defaultReply = "স্ক্রল করছি!"
@@ -1001,7 +1053,7 @@ Examples:
             }
         }
 
-        dispatchAction(action, target, defaultReply, extraValue)
+        dispatchAction(action, target, defaultReply, extraValue, pressSend)
     }
 
     private fun processAiJsonResponse(rawText: String) {
@@ -1021,8 +1073,9 @@ Examples:
             val action = json.optString("action", "chat").lowercase()
             val target = json.optString("target", "")
             val value = json.optString("value", "")
+            val pressSend = json.optBoolean("press_send", false)
             val reply = json.optString("reply", "জি বস, বলুন!")
-            dispatchAction(action, target, reply, value)
+            dispatchAction(action, target, reply, value, pressSend)
         } catch (_: Exception) {
             val reply = cleaned.ifEmpty { "দুঃখিত বস, আবার বলবেন?" }
             appendMessage("KYRA", reply, false)
@@ -1030,7 +1083,7 @@ Examples:
         }
     }
 
-    private fun dispatchAction(action: String, target: String, reply: String, extraValue: String = "") {
+    private fun dispatchAction(action: String, target: String, reply: String, extraValue: String = "", pressSend: Boolean = false) {
         val service = PhoneControlService.instance
         var finalReply = reply
 
@@ -1047,6 +1100,14 @@ Examples:
                     service.switchApp(target)
                 } else if (target.isNotBlank() && target.lowercase() !in listOf("aether", "home", "assistant")) {
                     PhoneControlService.launchInstalledApp(this, target)
+                }
+            }
+            "global_nav" -> {
+                if (service != null) {
+                    val ok = service.performGlobalByName(target)
+                    if (!ok) finalReply = "$target নেভিগেশন কমান্ডটি চালু করা যায়নি।"
+                } else {
+                    finalReply = "নেভিগেশনের জন্য Accessibility Ctrl চালু করুন।"
                 }
             }
             "hardware_control" -> {
@@ -1081,12 +1142,20 @@ Examples:
                     finalReply = "অ্যাপ বন্ধ করতে অনুগ্রহ করে উপরের Enable Ctrl থেকে Accessibility চালু করুন।"
                 }
             }
-            "click_text" -> {
+            "tap_target", "click_text" -> {
                 if (service != null) {
                     val clicked = service.clickTextOnScreen(target)
                     if (!clicked) finalReply = "স্ক্রিনে '$target' খুঁজে পাইনি।"
                 } else {
                     finalReply = "স্ক্রিন কন্ট্রোলের জন্য Accessibility চালু করুন।"
+                }
+            }
+            "type_and_submit" -> {
+                if (service != null) {
+                    val typed = service.typeAndSendOnScreen(target, pressSend)
+                    if (!typed) finalReply = "টাইপ করার জন্য ইনপুট বক্স পাওয়া যায়নি।"
+                } else {
+                    finalReply = "টাইপ করার জন্য Accessibility চালু করুন।"
                 }
             }
             "type_text" -> {
@@ -1097,7 +1166,7 @@ Examples:
                     finalReply = "টাইপ করার জন্য Accessibility চালু করুন।"
                 }
             }
-            "scroll" -> {
+            "swipe_screen", "scroll" -> {
                 service?.scrollScreen(target)
             }
             "call" -> {

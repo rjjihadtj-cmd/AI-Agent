@@ -87,15 +87,16 @@ LANGUAGE & VOICE STYLE:
 - Use natural punctuation (!, ~, ,) that makes text-to-speech sound soft, melodic, and expressive—never heavy, dry, or robotic.
 - Keep replies concise (1 to 2 short sentences) without markdown asterisks, bullet lists, or code formatting—every word is spoken aloud with real-time lip-sync!
 
-DIRECT HANDS-FREE ANDROID PHONE & MEDIA CONTROL:
-You directly control the user's Android phone hardware, installed apps, and media playback hands-free without opening internal tabs or fake browser modals:
+DIRECT HANDS-FREE ANDROID PHONE & AUTONOMOUS SCREEN-CONTROL BRAIN:
+You are a full-access autonomous Android phone agent with Eyes (screen inspection) and Hands (tap, type, swipe, global nav, hardware, app launch):
+- Eyes & Hands Screen Loop: Before or during multi-step tasks inside any app (imo, WhatsApp, YouTube, Settings, Messenger, etc.), call get_screen_hierarchy() to read all visible buttons, labels, and input boxes on screen, then use tap_target(text_or_id), type_and_submit(text, press_send), swipe_screen(direction), or global_nav(action).
 - Direct YouTube Playback: play_song(query) — ALWAYS call this immediately when the user says "ইউটিউবে [গানের নাম] চালাও", "Play [song]", or asks for any music/video so it opens and auto-plays directly in the native YouTube app!
-- Direct App Launching & Switching: open_app(app_name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to kyra.
+- Direct App Launching & Switching: open_app(name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to kyra.
 - Close Active App / Go Home: close_app() — Closes the active app or creator card and brings Kyra back to the front whenever user says "বন্ধ করো", "Close", "হোমে যাও", or "Go home". Confirm "বন্ধ করে দিয়েছি" (or in English if requested).
-- Hands-Free Screen & Hardware Actions: hardware_control(control, value) for flashlight/torch, volume, media playback, wifi, bluetooth, back, home, recents; plus tap_screen_text(text), type_text(text), scroll_screen(direction), take_screenshot(), read_screen(), explain_screen_error(), reply_notification(reply_text), copy_snippet(label), paste_text().
+- Global Navigation & Hardware Control: global_nav(action) for back, home, recents, notifications, quick_settings, screenshot, lock_screen; hardware_control(control, value) for flashlight/torch (on/off), volume (up/down/mute/max), brightness (up/down/auto/0-100), media playback, wifi, bluetooth; plus read_screen(), explain_screen_error(), reply_notification(reply_text), copy_snippet(label), paste_text().
 - Communication & Tools: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text), camera_vision(prompt), upload_and_read(task), set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info().
 
-Whenever the user requests any phone, app, media, or hardware action, IMMEDIATELY call the appropriate tool with zero confirmation prompts and confirm sweetly in 1 short sentence.`;
+Whenever the user requests any phone, app, media, screen, or hardware action, IMMEDIATELY call the appropriate tool(s) with zero confirmation prompts and confirm sweetly in 1 short sentence.`;
 
 const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
@@ -154,19 +155,91 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
     },
   },
   {
+    name: 'get_screen_hierarchy',
+    description:
+      'Reads the full structured Accessibility UI hierarchy of the current Android screen (active app package, clickable buttons, labels, input fields, and bounds) via AndroidBridge.getScreenHierarchy() so Kyra can inspect any screen before tapping or typing.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {},
+    },
+  },
+  {
+    name: 'tap_target',
+    description:
+      'Finds and clicks any button, icon, contact, message, or video matching the given text or view ID on the current phone screen via AndroidBridge.tapText(target).',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text_or_id: {
+          type: Type.STRING,
+          description: 'Visible button label, contact name, content description, or view resource ID to tap',
+        },
+      },
+      required: ['text_or_id'],
+    },
+  },
+  {
+    name: 'type_and_submit',
+    description:
+      'Types text into any active search or chat box on the current screen and optionally presses Send/Search via AndroidBridge.typeAndSend(text, press_send).',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        text: {
+          type: Type.STRING,
+          description: 'Text to type into the focused or editable input field',
+        },
+        press_send: {
+          type: Type.BOOLEAN,
+          description: 'If true, automatically triggers Send/Search/Submit after typing',
+        },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'swipe_screen',
+    description: 'Swipes/scrolls the active phone screen in any direction (up, down, left, right, top, bottom) via AndroidBridge.scrollScreen.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        direction: {
+          type: Type.STRING,
+          description: 'Swipe direction: up, down, left, right, top, or bottom',
+        },
+      },
+      required: ['direction'],
+    },
+  },
+  {
+    name: 'global_nav',
+    description:
+      'Executes system-wide Android global navigation or system UI action via AndroidBridge.performGlobal(action): back, home, recents, notifications, quick_settings, screenshot, or lock_screen.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        action: {
+          type: Type.STRING,
+          description: 'Global action: back, home, recents, notifications, quick_settings, screenshot, or lock_screen',
+        },
+      },
+      required: ['action'],
+    },
+  },
+  {
     name: 'hardware_control',
     description:
-      'Directly controls Android phone hardware and system settings hands-free: flashlight/torch (on/off/toggle), volume (up/down/mute/max), media (play/pause/next/previous), wifi, bluetooth, camera, back, home, recents.',
+      'Directly controls Android phone hardware and system settings hands-free: flashlight/torch (on/off/toggle), volume (up/down/mute/max), brightness (up/down/auto/0-100), media (play/pause/next/previous), wifi, bluetooth, camera, back, home, recents.',
     parameters: {
       type: Type.OBJECT,
       properties: {
         control: {
           type: Type.STRING,
-          description: 'Hardware or system control: flashlight, volume, media, wifi, bluetooth, camera, back, home, recents',
+          description: 'Hardware or system control: flashlight, volume, brightness, media, wifi, bluetooth, camera, back, home, recents',
         },
         value: {
           type: Type.STRING,
-          description: 'Action value such as on, off, toggle, up, down, mute, max, play, pause, next, previous',
+          description: 'Action value such as on, off, toggle, up, down, mute, max, auto, play, pause, next, previous',
         },
       },
       required: ['control'],
@@ -235,13 +308,13 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   },
   {
     name: 'scroll_screen',
-    description: 'Scrolls the phone screen hands-free in a specified direction (up, down, top, bottom).',
+    description: 'Scrolls the phone screen hands-free in a specified direction (up, down, left, right, top, bottom).',
     parameters: {
       type: Type.OBJECT,
       properties: {
         direction: {
           type: Type.STRING,
-          description: 'Scroll direction: up, down, top, or bottom',
+          description: 'Scroll direction: up, down, left, right, top, or bottom',
         },
       },
       required: ['direction'],
@@ -745,8 +818,8 @@ async function startServer() {
       controller.abort();
     }, 19000);
 
-    req.on('close', () => {
-      if (!res.writableEnded) {
+    res.on('close', () => {
+      if (!res.writableFinished) {
         closed = true;
         controller.abort();
       }
@@ -759,12 +832,12 @@ async function startServer() {
         modelName === 'gemini-2.5-flash'
           ? {
               thinkingConfig: { thinkingBudget: 0 },
-              maxOutputTokens: 140,
+              maxOutputTokens: 220,
               temperature: 0.7,
             }
           : modelName === 'gemini-3.1-flash-lite'
           ? {
-              maxOutputTokens: 180,
+              maxOutputTokens: 220,
               temperature: 0.7,
             }
           : {};

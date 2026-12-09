@@ -2581,6 +2581,42 @@
         speakWithBrowserFemaleTts(text, myToken, onDone);
       }
 
+      const speakSweetly = (text, onDone) => speakText(text, onDone);
+
+      function startPersistentMediaSession() {
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: 'KYRA — Autonomous Voice Agent',
+              artist: 'Created by RJ Jihad',
+              album: "Say 'কাইরা' or 'Kyra' to wake",
+              artwork: [
+                { src: `${window.location.origin}/rj-jihad.jpg`, sizes: '512x512', type: 'image/jpeg' },
+              ],
+            });
+            navigator.mediaSession.playbackState = 'playing';
+            navigator.mediaSession.setActionHandler('play', () => {
+              openWakeWindow(10000);
+              startZeroTapListening(true);
+            });
+            navigator.mediaSession.setActionHandler('pause', () => {
+              stopAllSpeech();
+            });
+            navigator.mediaSession.setActionHandler('nexttrack', () => {
+              hardwareControlAction('media', 'next');
+            });
+            navigator.mediaSession.setActionHandler('previoustrack', () => {
+              hardwareControlAction('media', 'previous');
+            });
+          } catch {}
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.startBackgroundService === 'function') {
+          try {
+            window.AndroidBridge.startBackgroundService();
+          } catch {}
+        }
+      }
+
       // ---------- History Transcript & Action Log ----------
       function appendChatMessage(role, text, badge = '') {
         if (role === 'action') {
@@ -2638,12 +2674,22 @@
         const recentNotes = state.notes.slice(0, 5).map((n) => n.text);
         const contactNames = state.contacts.slice(0, 12).map((c) => `${c.name}(${c.phone})`);
         const prefPairs = Object.entries(state.prefs).map(([k, v]) => `${k}: ${v}`);
+        let screenSnap = '';
+        if (window.AndroidBridge && typeof window.AndroidBridge.getScreenHierarchy === 'function') {
+          try {
+            const raw = String(window.AndroidBridge.getScreenHierarchy() || '').trim();
+            if (raw && raw !== '{"package":"","nodes":[]}') {
+              screenSnap = raw.slice(0, 900);
+            }
+          } catch {}
+        }
         return [
           `Time: ${new Date().toLocaleTimeString()}`,
           window.AndroidBridge ? 'Runtime: AndroidAPK WebView' : 'Runtime: Mobile/Desktop Web',
           prefPairs.length ? `Prefs: ${prefPairs.join(', ')}` : '',
           contactNames.length ? `Contacts: ${contactNames.join(', ')}` : '',
           recentNotes.length ? `Notes: ${recentNotes.join('; ')}` : '',
+          screenSnap ? `ActiveScreen: ${screenSnap}` : '',
         ]
           .filter(Boolean)
           .join(' | ');
@@ -3595,6 +3641,19 @@
           return { ok: true, control: `${ctrl}_settings` };
         }
 
+        if (ctrl === 'brightness') {
+          if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
+            try {
+              window.AndroidBridge.hardwareControl('brightness', val || 'up');
+              logActionEntry(`AndroidBridge.hardwareControl("brightness", "${val || 'up'}")`);
+              return { ok: true, control: 'brightness', value: val || 'up', bridge: true };
+            } catch {}
+          }
+          launchAndroidUri('intent:#Intent;action=android.settings.DISPLAY_SETTINGS;end');
+          logActionEntry('Opened Display Brightness settings');
+          return { ok: true, control: 'brightness_settings' };
+        }
+
         if (window.AndroidBridge && typeof window.AndroidBridge.hardwareControl === 'function') {
           try {
             window.AndroidBridge.hardwareControl(ctrl, val);
@@ -3609,6 +3668,73 @@
 
         logActionEntry(`Hardware command (${ctrl} ${val}) requires Native APK`);
         return { ok: false, error: 'Requires native Android APK AndroidBridge for hardware control.' };
+      }
+
+      function globalNavAction(action = '') {
+        const act = String(action || '').toLowerCase().trim();
+        if (!act) return { ok: false, error: 'Missing global_nav action' };
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.performGlobal === 'function') {
+          try {
+            window.AndroidBridge.performGlobal(act);
+            logActionEntry(`AndroidBridge.performGlobal("${act}")`);
+            return { ok: true, action: act, bridge: true };
+          } catch {}
+        }
+
+        if (act === 'home' || act === 'back') return hardwareControlAction(act);
+        if (act === 'recents' || act === 'notifications' || act === 'quick_settings' || act === 'lock_screen') {
+          return hardwareControlAction(act, '');
+        }
+        if (act === 'screenshot') return takeScreenshotAction();
+        return { ok: false, error: `Requires native Android APK AndroidBridge for global_nav(${act}).` };
+      }
+
+      function getFullScreenMap() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getScreenHierarchy === 'function') {
+          try {
+            const raw = String(window.AndroidBridge.getScreenHierarchy() || '').trim();
+            if (raw) {
+              logActionEntry('AndroidBridge.getScreenHierarchy()');
+              try {
+                const parsed = JSON.parse(raw);
+                return {
+                  ok: true,
+                  source: 'android_hierarchy',
+                  packageName: parsed.package || '',
+                  nodes: Array.isArray(parsed.nodes) ? parsed.nodes.slice(0, 80) : [],
+                  raw: raw.slice(0, 3200),
+                };
+              } catch {
+                return { ok: true, source: 'android_raw', raw: raw.slice(0, 3200) };
+              }
+            }
+          } catch {}
+        }
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.getScreenText === 'function') {
+          try {
+            const txt = String(window.AndroidBridge.getScreenText() || '').trim();
+            if (txt) {
+              logActionEntry('AndroidBridge.getScreenText()');
+              return { ok: true, source: 'android_text', raw: txt.slice(0, 3200) };
+            }
+          } catch {}
+        }
+
+        const domNodes = [...document.querySelectorAll('button, a, input, textarea, [role="button"]')]
+          .slice(0, 45)
+          .map((el) => ({
+            cls: el.tagName.toLowerCase(),
+            id: el.id || undefined,
+            text: (el.textContent || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 60),
+            editable: el.tagName === 'INPUT' || el.tagName === 'TEXTAREA',
+            clickable: el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button',
+          }))
+          .filter((n) => n.text || n.id);
+
+        logActionEntry('DOM Screen Map inspected');
+        return { ok: true, source: 'web_dom', packageName: 'web.kyra', nodes: domNodes };
       }
 
       async function autoPostAction(platform, content) {
@@ -3655,7 +3781,11 @@
 
         const needle = target.toLowerCase();
         const candidates = [...document.querySelectorAll('button, a, [role="button"], label')];
-        const match = candidates.find((el) => (el.textContent || '').trim().toLowerCase().includes(needle));
+        const match = candidates.find(
+          (el) =>
+            (el.id || '').toLowerCase() === needle ||
+            (el.textContent || '').trim().toLowerCase().includes(needle)
+        );
         if (match) {
           match.click();
           logActionEntry(`Tapped "${target}"`);
@@ -3664,9 +3794,17 @@
         return { ok: false, error: `Could not find "${target}" on screen.` };
       }
 
-      function typeScreenTextAction(text) {
+      function typeAndSubmitAction(text, pressSend = true) {
         const val = String(text || '');
         if (!val) return { ok: false, error: 'Missing text to type' };
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.typeAndSend === 'function') {
+          try {
+            window.AndroidBridge.typeAndSend(val, Boolean(pressSend));
+            logActionEntry(`AndroidBridge.typeAndSend(..., ${Boolean(pressSend)})`);
+            return { ok: true, typed: val, pressSend: Boolean(pressSend), bridge: true };
+          } catch {}
+        }
 
         if (window.AndroidBridge && typeof window.AndroidBridge.typeText === 'function') {
           try {
@@ -3680,9 +3818,16 @@
         if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
           active.value = val;
           active.dispatchEvent(new Event('input', { bubbles: true }));
-          return { ok: true, typed: val };
+          if (pressSend && active.form) {
+            active.form.requestSubmit?.();
+          }
+          return { ok: true, typed: val, pressSend: Boolean(pressSend) };
         }
         return { ok: false, error: 'No active input box found.' };
+      }
+
+      function typeScreenTextAction(text) {
+        return typeAndSubmitAction(text, false);
       }
 
       function scrollScreenAction(direction) {
@@ -3698,6 +3843,8 @@
         if (dir === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
         else if (dir === 'bottom') window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
         else if (dir === 'up') window.scrollBy({ top: -window.innerHeight * 0.75, behavior: 'smooth' });
+        else if (dir === 'left') window.scrollBy({ left: -window.innerWidth * 0.75, behavior: 'smooth' });
+        else if (dir === 'right') window.scrollBy({ left: window.innerWidth * 0.75, behavior: 'smooth' });
         else window.scrollBy({ top: window.innerHeight * 0.75, behavior: 'smooth' });
 
         return { ok: true, direction: dir };
@@ -3831,29 +3978,105 @@
         return { ok: false, error: 'Unknown routine' };
       }
 
-      // ---------- Master Tool Dispatcher ----------
+      // ---------- Universal Action Executor & Master Tool Dispatcher ----------
+      async function executeUniversalAction(actionObj = {}) {
+        const act = String(actionObj.action || '').toLowerCase().trim();
+        const target = actionObj.target ?? actionObj.name ?? actionObj.text_or_id ?? actionObj.text ?? '';
+        const value = actionObj.value ?? '';
+        const pressSend = typeof actionObj.press_send === 'boolean' ? actionObj.press_send : true;
+        const reply = String(actionObj.reply || '').trim();
+
+        let result;
+        switch (act) {
+          case 'open_app':
+            result = openAppSafe(target, value);
+            break;
+          case 'tap_target':
+          case 'tap_screen_text':
+          case 'click_text':
+            result = tapScreenTextAction(target);
+            break;
+          case 'type_and_submit':
+            result = typeAndSubmitAction(target, pressSend);
+            break;
+          case 'type_text':
+            result = typeScreenTextAction(target);
+            break;
+          case 'swipe_screen':
+          case 'scroll_screen':
+          case 'scroll':
+            result = scrollScreenAction(target || value || 'down');
+            break;
+          case 'global_nav':
+            result = globalNavAction(target || value);
+            break;
+          case 'hardware_control':
+          case 'control_hardware':
+            result = hardwareControlAction(target, value);
+            break;
+          case 'call':
+          case 'make_call': {
+            const num = String(target || '').replace(/[^\d+]/g, '');
+            if (!num) result = { ok: false, error: 'Invalid phone number' };
+            else {
+              callSavedContact({ name: num, phone: num });
+              result = { ok: true, dialing: num };
+            }
+            break;
+          }
+          case 'play_song':
+            result = playSongDirectly(target);
+            break;
+          case 'close_app':
+            result = closeCurrentApp();
+            break;
+          case 'switch_app':
+            result = switchAppAction(target || 'kyra');
+            break;
+          case 'get_screen_hierarchy':
+            result = getFullScreenMap();
+            break;
+          default:
+            result = { ok: true, chat: true };
+            break;
+        }
+
+        if (reply) {
+          appendChatMessage('model', reply);
+          state.happyUntil = performance.now() + 1800;
+          speakSweetly(reply);
+        }
+        return result;
+      }
+
       async function executeToolCall(fnName, args = {}) {
         logActionEntry(`Action: ${fnName}`);
         showSubtitle(`Executing ${fnName.replace(/_/g, ' ')}...`, 2400);
 
         switch (fnName) {
+          case 'get_screen_hierarchy':
+            return getFullScreenMap();
+
           case 'play_song':
           case 'play_youtube':
             return playSongDirectly(args.query || args.song || '');
 
           case 'open_app':
-            return openAppSafe(args.app_name, args.query || '');
+            return openAppSafe(args.app_name || args.name, args.query || '');
 
           case 'close_app':
           case 'close_current_app':
             return closeCurrentApp();
 
           case 'switch_app':
-            return switchAppAction(args.app_name || args.target || 'aether');
+            return switchAppAction(args.app_name || args.target || 'kyra');
+
+          case 'global_nav':
+            return globalNavAction(args.action || args.target || '');
 
           case 'control_hardware':
           case 'hardware_control':
-            return hardwareControlAction(args.control || args.action, args.value || '');
+            return hardwareControlAction(args.control || args.type || args.action, args.value || '');
 
           case 'read_screen':
             return await readActiveScreen(true);
@@ -3861,13 +4084,18 @@
           case 'auto_post':
             return await autoPostAction(args.platform, args.content);
 
+          case 'tap_target':
           case 'tap_screen_text':
           case 'click_text':
-            return tapScreenTextAction(args.text);
+            return tapScreenTextAction(args.text_or_id || args.text || args.target || '');
+
+          case 'type_and_submit':
+            return typeAndSubmitAction(args.text || '', typeof args.press_send === 'boolean' ? args.press_send : true);
 
           case 'type_text':
             return typeScreenTextAction(args.text);
 
+          case 'swipe_screen':
           case 'scroll_screen':
             return scrollScreenAction(args.direction);
 
@@ -4156,7 +4384,31 @@
           };
         }
 
-        // 2. Close / Home / Back
+        // 2. Close / Home / Back / Global Nav (Recents, Notifications, Quick Settings, Lock Screen)
+        if (/^(?:স্ক্রিন লক করো|স্ক্রিন লক কর|ফোন লক করো|লক করো|lock screen|lock the screen)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'স্ক্রিন লক করে দিয়েছি বস!' : 'Locking screen now!',
+            run: () => globalNavAction('lock_screen'),
+          };
+        }
+        if (/^(?:নোটিফিকেশন দেখাও|নোটিফিকেশন নামাও|নোটিফিকেশন প্যানেল|open notifications|show notifications|notifications)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'নোটিফিকেশন প্যানেল খুলছি!' : 'Opening notifications!',
+            run: () => globalNavAction('notifications'),
+          };
+        }
+        if (/^(?:কুইক সেটিংস|quick settings)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'কুইক সেটিংস খুলছি!' : 'Opening quick settings!',
+            run: () => globalNavAction('quick_settings'),
+          };
+        }
+        if (/^(?:রিসেন্ট অ্যাপস|রিসেন্ট দেখাও|recents|recent apps)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'রিসেন্ট অ্যাপস দেখাচ্ছি!' : 'Opening recent apps!',
+            run: () => globalNavAction('recents'),
+          };
+        }
         if (CLOSE_MEDIA_RE.test(text) || /^(?:বন্ধ করো|বন্ধ কর|বন্ধ করে দাও|অ্যাপ বন্ধ করো|close app|close it)$/i.test(text)) {
           return {
             reply: isBengaliText(text) ? 'বন্ধ করে দিয়েছি!' : 'Closing now!',
@@ -4172,15 +4424,24 @@
         if (/^(?:পেছনে যাও|ব্যাক করো|ব্যাক যাও|go back|back)$/i.test(text)) {
           return {
             reply: isBengaliText(text) ? 'পেছনে যাচ্ছি!' : 'Going back!',
-            run: () => hardwareControlAction('back'),
+            run: () => globalNavAction('back'),
           };
         }
 
-        // 3. Scroll screen
-        if (/(?:স্ক্রল|scroll)/i.test(text)) {
-          const dir = /(?:উপরে|up|top)/i.test(text) ? 'up' : /(?:bottom|নিচে একেবারে)/i.test(text) ? 'bottom' : 'down';
+        // 3. 4-Way Swipe / Scroll screen
+        if (/(?:স্ক্রল|সোয়াইপ|সোয়াপ|scroll|swipe)/i.test(text)) {
+          const dir = /(?:উপরে|up|top)/i.test(text)
+            ? 'up'
+            : /(?:বামে|left)/i.test(text)
+            ? 'left'
+            : /(?:ডানে|right)/i.test(text)
+            ? 'right'
+            : /(?:bottom|নিচে একেবারে)/i.test(text)
+            ? 'bottom'
+            : 'down';
+          const bnDir = dir === 'up' ? 'উপরে' : dir === 'left' ? 'বামে' : dir === 'right' ? 'ডানে' : 'নিচে';
           return {
-            reply: dir === 'up' ? 'উপরে স্ক্রল করছি!' : 'নিচে স্ক্রল করছি!',
+            reply: `${bnDir} স্ক্রল করছি!`,
             run: () => scrollScreenAction(dir),
           };
         }
@@ -4297,6 +4558,19 @@
           return {
             reply: val === 'down' ? 'ভলিউম কমাচ্ছি!' : val === 'mute' ? 'সাউন্ড মিউট করেছি!' : 'ভলিউম বাড়াচ্ছি!',
             run: () => hardwareControlAction('volume', val),
+          };
+        }
+        if (/(?:ব্রাইটনেস|আলো\s*(?:বাড়াও|কমাও|ফুল|অটো)|brightness)/i.test(text)) {
+          const val = /(?:অটো|auto)/i.test(lower)
+            ? 'auto'
+            : /(?:কমাও|কম|নামাও|down|low)/i.test(lower)
+            ? 'down'
+            : /(?:ফুল|max|সর্বোচ্চ)/i.test(lower)
+            ? 'max'
+            : 'up';
+          return {
+            reply: val === 'down' ? 'ব্রাইটনেস কমাচ্ছি!' : val === 'auto' ? 'অটো ব্রাইটনেস অন করেছি!' : 'ব্রাইটনেস বাড়াচ্ছি!',
+            run: () => hardwareControlAction('brightness', val),
           };
         }
         if (/(?:ওয়াইফাই|ওয়াইফাই|wifi|wi-fi)/i.test(text)) {
@@ -4435,7 +4709,7 @@
       }
 
       async function runRestTurnLoop(depth = 0, modelOverride = '') {
-        if (depth > 4) {
+        if (depth > 6) {
           state.isProcessing = false;
           setCoreMode('idle');
           return;
@@ -4511,6 +4785,16 @@
 
         const finalReply = String(payload.text || '').trim();
         if (finalReply) {
+          // Support structured JSON action replies if emitted directly
+          if (finalReply.startsWith('{') && finalReply.endsWith('}')) {
+            try {
+              const actionJson = JSON.parse(finalReply);
+              if (actionJson && typeof actionJson === 'object' && actionJson.action) {
+                await executeUniversalAction(actionJson);
+                return;
+              }
+            } catch {}
+          }
           appendChatMessage('model', finalReply);
           state.happyUntil = performance.now() + 1800;
           speakText(finalReply);
@@ -5378,12 +5662,41 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun typeText(text: String) {
-            AutoActionService.instance?.typeTextInFocus(text)
+            AutoActionService.instance?.typeAndSendOnScreen(text, false)
+        }
+
+        @JavascriptInterface
+        fun typeAndSend(text: String, pressSend: Boolean) {
+            AutoActionService.instance?.typeAndSendOnScreen(text, pressSend)
         }
 
         @JavascriptInterface
         fun scrollScreen(direction: String) {
             AutoActionService.instance?.scrollScreen(direction)
+        }
+
+        @JavascriptInterface
+        fun performGlobal(action: String) {
+            AutoActionService.instance?.performGlobalByName(action)
+        }
+
+        @JavascriptInterface
+        fun getScreenHierarchy(): String {
+            return AutoActionService.instance?.getScreenHierarchyJson() ?: "{\"package\":\"\",\"nodes\":[]}"
+        }
+
+        @JavascriptInterface
+        fun startBackgroundService() {
+            runOnUiThread {
+                try {
+                    val i = Intent(this@MainActivity, KyraOverlayService::class.java)
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        startForegroundService(i)
+                    } else {
+                        startService(i)
+                    }
+                } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface
@@ -5467,7 +5780,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getScreenText(): String {
-            return ""
+            return AutoActionService.instance?.getScreenText() ?: ""
         }
 
         @JavascriptInterface
@@ -5517,11 +5830,15 @@ import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.content.Intent
 import android.graphics.Path
+import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import org.json.JSONArray
+import org.json.JSONObject
 
 class AutoActionService : AccessibilityService() {
     companion object {
@@ -5551,6 +5868,63 @@ class AutoActionService : AccessibilityService() {
         }, 350)
     }
 
+    fun performGlobalByName(action: String): Boolean {
+        return when (action.trim().lowercase()) {
+            "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
+            "home" -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "notifications" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            "quick_settings" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            "screenshot" -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+            "lock_screen" -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+            else -> false
+        }
+    }
+
+    fun getScreenHierarchyJson(): String {
+        val root = rootInActiveWindow ?: return "{\\"package\\":\\"\\",\\"nodes\\":[]}"
+        val out = JSONObject()
+        out.put("package", root.packageName?.toString().orEmpty())
+        val nodes = JSONArray()
+        collectNodes(root, nodes, 0)
+        out.put("nodes", nodes)
+        return out.toString()
+    }
+
+    fun getScreenText(): String {
+        val root = rootInActiveWindow ?: return ""
+        val lines = LinkedHashSet<String>()
+        fun walk(n: AccessibilityNodeInfo?, d: Int) {
+            if (n == null || d > 14 || lines.size >= 40) return
+            val t = n.text?.toString()?.trim().orEmpty()
+            val c = n.contentDescription?.toString()?.trim().orEmpty()
+            if (t.isNotEmpty()) lines.add(t) else if (c.isNotEmpty()) lines.add(c)
+            for (i in 0 until n.childCount) walk(n.getChild(i), d + 1)
+        }
+        walk(root, 0)
+        return lines.joinToString(" | ")
+    }
+
+    private fun collectNodes(n: AccessibilityNodeInfo?, arr: JSONArray, depth: Int) {
+        if (n == null || depth > 14 || arr.length() >= 80) return
+        val t = n.text?.toString()?.trim().orEmpty()
+        val d = n.contentDescription?.toString()?.trim().orEmpty()
+        val id = n.viewIdResourceName?.substringAfterLast("/")?.trim().orEmpty()
+        if (n.isVisibleToUser && (t.isNotEmpty() || d.isNotEmpty() || n.isClickable || n.isEditable)) {
+            val r = Rect()
+            n.getBoundsInScreen(r)
+            val o = JSONObject()
+            if (id.isNotEmpty()) o.put("id", id)
+            if (t.isNotEmpty()) o.put("text", t.take(80))
+            if (d.isNotEmpty()) o.put("desc", d.take(80))
+            if (n.isClickable) o.put("clickable", true)
+            if (n.isEditable) o.put("editable", true)
+            o.put("center", "\${r.centerX()},\${r.centerY()}")
+            arr.put(o)
+        }
+        for (i in 0 until n.childCount) collectNodes(n.getChild(i), arr, depth + 1)
+    }
+
     fun clickNodeByText(target: String): Boolean {
         val root = rootInActiveWindow ?: return false
         val matches = root.findAccessibilityNodeInfosByText(target)
@@ -5569,13 +5943,15 @@ class AutoActionService : AccessibilityService() {
     fun scrollScreen(direction: String) {
         val dm = resources.displayMetrics
         val cx = dm.widthPixels / 2f
+        val cy = dm.heightPixels / 2f
         val topY = dm.heightPixels * 0.25f
         val botY = dm.heightPixels * 0.78f
         val path = Path().apply {
-            if (direction.equals("up", true) || direction.equals("top", true)) {
-                moveTo(cx, topY); lineTo(cx, botY)
-            } else {
-                moveTo(cx, botY); lineTo(cx, topY)
+            when (direction.trim().lowercase()) {
+                "up", "top" -> { moveTo(cx, topY); lineTo(cx, botY) }
+                "left" -> { moveTo(dm.widthPixels * 0.82f, cy); lineTo(dm.widthPixels * 0.18f, cy) }
+                "right" -> { moveTo(dm.widthPixels * 0.18f, cy); lineTo(dm.widthPixels * 0.82f, cy) }
+                else -> { moveTo(cx, botY); lineTo(cx, topY) }
             }
         }
         val stroke = GestureDescription.StrokeDescription(path, 0, 320)
@@ -5589,13 +5965,23 @@ class AutoActionService : AccessibilityService() {
         dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
-    fun typeTextInFocus(text: String): Boolean {
+    fun typeTextInFocus(text: String): Boolean = typeAndSendOnScreen(text, false)
+
+    fun typeAndSendOnScreen(text: String, pressSend: Boolean): Boolean {
         val root = rootInActiveWindow ?: return false
         val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
-        return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        val typed = focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        if (typed && pressSend) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    focused.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+                }
+            }, 140)
+        }
+        return typed
     }
 
     fun performHardwareControl(ctx: Context, control: String, value: String) {
@@ -5605,6 +5991,8 @@ class AutoActionService : AccessibilityService() {
             "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
             "home" -> performGlobalAction(GLOBAL_ACTION_HOME)
             "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "notifications" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            "quick_settings" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
             "flashlight", "torch" -> {
                 val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager
                 val id = cm?.cameraIdList?.firstOrNull()
@@ -5631,6 +6019,74 @@ class AutoActionService : AccessibilityService() {
 }
 `;
 
+        const kyraOverlayServiceKt = `package com.rjjihad.aether
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.os.Build
+import android.os.IBinder
+import android.provider.Settings
+import android.view.Gravity
+import android.view.WindowManager
+import android.widget.TextView
+
+class KyraOverlayService : Service() {
+    private var wm: WindowManager? = null
+    private var bubble: TextView? = null
+    private var mediaSession: MediaSession? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(NotificationChannel("kyra_bg", "KYRA Background Agent", NotificationManager.IMPORTANCE_LOW))
+        }
+        val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val nb = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, "kyra_bg") else @Suppress("DEPRECATION") Notification.Builder(this)
+        val notif = nb.setContentTitle("KYRA Autonomous Agent").setContentText("Say Kyra anytime • RJ Jihad").setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentIntent(pi).setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) startForeground(4091, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(4091, notif)
+
+        try {
+            mediaSession = MediaSession(this, "KyraSession").apply {
+                setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE).setState(PlaybackState.STATE_PLAYING, 0L, 1f).build())
+                isActive = true
+            }
+        } catch (_: Exception) {}
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+            try {
+                wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+                val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END; x = 24; y = 220 }
+                bubble = TextView(this).apply {
+                    text = "KYRA"
+                    setTextColor(Color.parseColor("#E0F2FE"))
+                    setPadding(26, 16, 26, 16)
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#D90F172A")); setStroke(3, Color.parseColor("#7DD3FC")) }
+                    setOnClickListener { startActivity(Intent(this@KyraOverlayService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
+                }
+                wm?.addView(bubble, lp)
+            } catch (_: Exception) {}
+        }
+    }
+
+    override fun onDestroy() {
+        try { if (bubble != null) wm?.removeView(bubble) } catch (_: Exception) {}
+        try { mediaSession?.release() } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}
+`;
+
         const manifestXml = `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.rjjihad.aether">
@@ -5639,6 +6095,11 @@ class AutoActionService : AccessibilityService() {
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
@@ -5670,6 +6131,12 @@ class AutoActionService : AccessibilityService() {
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <service
+            android:name=".KyraOverlayService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
     </application>
 </manifest>
 `;
@@ -5784,6 +6251,7 @@ Pre-configured live server URL: ${appUrl}
           'build-apk.yml': { path: '.github/workflows/build-apk.yml', content: workflowYml },
           'README.md': { path: 'README.md', content: readmeMd },
           _extra: [
+            { path: 'app/src/main/java/com/rjjihad/aether/KyraOverlayService.kt', content: kyraOverlayServiceKt },
             { path: 'app/src/main/res/xml/accessibility_service_config.xml', content: accessibilityXml },
             { path: 'app/src/main/res/values/strings.xml', content: stringsXml },
             { path: 'build.gradle', content: buildGradleRoot },
@@ -5904,6 +6372,7 @@ Pre-configured live server URL: ${appUrl}
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             syncAutoListenPill();
             requestScreenWakeLock();
+            startPersistentMediaSession();
             showToast("Wake-Word Listening ON (Say 'কাইরা' or 'Kyra')");
             startZeroTapListening();
           } else {
@@ -6359,6 +6828,7 @@ Pre-configured live server URL: ${appUrl}
         // Unlock audio playback on very first user gesture (Mobile Chrome / iOS Safari fix)
         const firstTapUnlock = () => {
           unlockAudioPlayback(false);
+          startPersistentMediaSession();
           if (state.pendingBatteryAlert) {
             const pending = state.pendingBatteryAlert;
             state.pendingBatteryAlert = '';

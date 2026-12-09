@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -18,6 +19,8 @@ import android.provider.Settings
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import org.json.JSONArray
+import org.json.JSONObject
 
 class PhoneControlService : AccessibilityService() {
 
@@ -231,6 +234,32 @@ class PhoneControlService : AccessibilityService() {
         return launchInstalledApp(key)
     }
 
+    fun performGlobalByName(action: String): Boolean {
+        val act = action.trim().lowercase()
+        return when (act) {
+            "back", "go_back", "পেছনে" -> performGlobalAction(GLOBAL_ACTION_BACK)
+            "home", "go_home", "হোম" -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents", "recent", "apps", "রিসেন্ট" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "notifications", "notification", "নোটিফিকেশন" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            "quick_settings", "quicksettings", "settings_panel" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            "screenshot", "স্ক্রিনশট" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+                } else {
+                    false
+                }
+            }
+            "lock", "lock_screen", "screen_lock", "লক" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+                } else {
+                    false
+                }
+            }
+            else -> false
+        }
+    }
+
     fun performHardwareControl(control: String, value: String): Boolean {
         val ctrl = control.trim().lowercase()
         val valLower = value.trim().lowercase()
@@ -238,6 +267,10 @@ class PhoneControlService : AccessibilityService() {
             "back" -> performGlobalAction(GLOBAL_ACTION_BACK)
             "home" -> performGlobalAction(GLOBAL_ACTION_HOME)
             "recents" -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "notifications" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            "quick_settings" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            "screenshot" -> performGlobalByName("screenshot")
+            "lock_screen" -> performGlobalByName("lock_screen")
             "flashlight", "torch" -> try {
                 val cm = getSystemService(Context.CAMERA_SERVICE) as? CameraManager
                 val id = cm?.cameraIdList?.firstOrNull()
@@ -263,6 +296,36 @@ class PhoneControlService : AccessibilityService() {
                     else -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
                 }
                 true
+            }
+            "brightness" -> {
+                try {
+                    if (Settings.System.canWrite(this)) {
+                        if (valLower == "auto") {
+                            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
+                        } else {
+                            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                            val cur = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128)
+                            val target = when {
+                                valLower == "up" || valLower == "increase" -> (cur + 45).coerceIn(15, 255)
+                                valLower == "down" || valLower == "decrease" || valLower == "low" -> (cur - 45).coerceIn(15, 255)
+                                valLower == "max" || valLower == "full" -> 255
+                                valLower == "min" -> 20
+                                valLower.toIntOrNull() != null -> ((valLower.toInt().coerceIn(5, 100) / 100f) * 255f).toInt().coerceIn(15, 255)
+                                else -> 160
+                            }
+                            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, target)
+                        }
+                        true
+                    } else {
+                        startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        true
+                    }
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        true
+                    } catch (_: Exception) { false }
+                }
             }
             "media" -> {
                 val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
@@ -291,6 +354,62 @@ class PhoneControlService : AccessibilityService() {
         }
     }
 
+    fun getScreenHierarchyJson(): String {
+        val root = rootInActiveWindow ?: return "{\"package\":\"\",\"nodes\":[]}"
+        val out = JSONObject()
+        out.put("package", root.packageName?.toString().orEmpty())
+        val nodes = JSONArray()
+        collectScreenNodes(root, nodes, 0)
+        out.put("nodes", nodes)
+        return out.toString()
+    }
+
+    fun getScreenText(): String {
+        val root = rootInActiveWindow ?: return ""
+        val lines = LinkedHashSet<String>()
+        collectReadableText(root, lines, 0)
+        return lines.take(45).joinToString(" | ")
+    }
+
+    private fun collectReadableText(node: AccessibilityNodeInfo?, lines: MutableSet<String>, depth: Int) {
+        if (node == null || depth > 14 || lines.size >= 45) return
+        val txt = node.text?.toString()?.trim().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+        if (txt.isNotEmpty()) lines.add(txt)
+        else if (desc.isNotEmpty()) lines.add(desc)
+        for (i in 0 until node.childCount) {
+            collectReadableText(node.getChild(i), lines, depth + 1)
+        }
+    }
+
+    private fun collectScreenNodes(node: AccessibilityNodeInfo?, arr: JSONArray, depth: Int) {
+        if (node == null || depth > 14 || arr.length() >= 85) return
+        val txt = node.text?.toString()?.trim().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+        val resId = node.viewIdResourceName?.substringAfterLast("/")?.trim().orEmpty()
+        val meaningful = node.isVisibleToUser && (txt.isNotEmpty() || desc.isNotEmpty() || node.isClickable || node.isEditable)
+        if (meaningful) {
+            val bounds = Rect()
+            node.getBoundsInScreen(bounds)
+            val obj = JSONObject().apply {
+                if (resId.isNotEmpty()) put("id", resId)
+                if (txt.isNotEmpty()) put("text", txt.take(90))
+                if (desc.isNotEmpty() && desc != txt) put("desc", desc.take(90))
+                put("cls", node.className?.toString()?.substringAfterLast(".") ?: "")
+                if (node.isClickable) put("clickable", true)
+                if (node.isEditable) put("editable", true)
+                if (node.isScrollable) put("scrollable", true)
+                if (node.isFocused) put("focused", true)
+                put("center", "${bounds.centerX()},${bounds.centerY()}")
+            }
+            arr.put(obj)
+        }
+        for (i in 0 until node.childCount) {
+            if (arr.length() >= 85) break
+            collectScreenNodes(node.getChild(i), arr, depth + 1)
+        }
+    }
+
     fun clickTextOnScreen(targetText: String): Boolean {
         val query = targetText.trim()
         if (query.isEmpty()) return false
@@ -311,6 +430,10 @@ class PhoneControlService : AccessibilityService() {
     }
 
     fun typeTextOnScreen(textToType: String): Boolean {
+        return typeAndSendOnScreen(textToType, false)
+    }
+
+    fun typeAndSendOnScreen(textToType: String, pressSend: Boolean): Boolean {
         val root = rootInActiveWindow ?: return false
         val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
         val targetNode = if (focused != null && focused.isEditable) {
@@ -323,27 +446,47 @@ class PhoneControlService : AccessibilityService() {
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, textToType)
         }
-        return targetNode.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        val typed = targetNode.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+
+        if (typed && pressSend) {
+            mainHandler.postDelayed({
+                var sent = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    sent = targetNode.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+                }
+                if (!sent) {
+                    for (hint in listOf("send", "search", "submit", "go", "done", "পাঠান", "খুঁজুন")) {
+                        if (clickTextOnScreen(hint)) break
+                    }
+                }
+            }, 140L)
+        }
+        return typed
     }
 
     fun scrollScreen(direction: String): Boolean {
         val metrics = resources.displayMetrics
         val centerX = metrics.widthPixels * 0.5f
-        val startY: Float
-        val endY: Float
-        when (direction.lowercase()) {
+        val centerY = metrics.heightPixels * 0.5f
+        val dir = direction.trim().lowercase()
+        val path = Path()
+        when (dir) {
             "up", "top", "উপরে" -> {
-                startY = metrics.heightPixels * 0.35f
-                endY = metrics.heightPixels * 0.78f
+                path.moveTo(centerX, metrics.heightPixels * 0.30f)
+                path.lineTo(centerX, metrics.heightPixels * 0.80f)
+            }
+            "left", "বামে" -> {
+                path.moveTo(metrics.widthPixels * 0.82f, centerY)
+                path.lineTo(metrics.widthPixels * 0.18f, centerY)
+            }
+            "right", "ডানে" -> {
+                path.moveTo(metrics.widthPixels * 0.18f, centerY)
+                path.lineTo(metrics.widthPixels * 0.82f, centerY)
             }
             else -> {
-                startY = metrics.heightPixels * 0.75f
-                endY = metrics.heightPixels * 0.30f
+                path.moveTo(centerX, metrics.heightPixels * 0.78f)
+                path.lineTo(centerX, metrics.heightPixels * 0.26f)
             }
-        }
-        val path = Path().apply {
-            moveTo(centerX, startY)
-            lineTo(centerX, endY)
         }
         val stroke = GestureDescription.StrokeDescription(path, 0L, 320L)
         return dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
@@ -372,7 +515,8 @@ class PhoneControlService : AccessibilityService() {
         if (node == null) return null
         val text = node.text?.toString()?.lowercase() ?: ""
         val desc = node.contentDescription?.toString()?.lowercase() ?: ""
-        if (text.contains(queryLower) || desc.contains(queryLower)) {
+        val resId = node.viewIdResourceName?.substringAfterLast("/")?.lowercase() ?: ""
+        if (text.contains(queryLower) || desc.contains(queryLower) || (resId.isNotEmpty() && resId.contains(queryLower))) {
             return node
         }
         for (i in 0 until node.childCount) {
