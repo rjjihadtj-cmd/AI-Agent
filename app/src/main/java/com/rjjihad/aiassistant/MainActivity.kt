@@ -118,7 +118,7 @@ Examples:
     private var isProcessing = false
     private var autoListenEnabled = true
     private var selectedLang = "bn-BD"
-    private var voicePitch = 1.32f
+    private var voicePitch = 1.34f
     private var backendUrl = BuildConfig.DEFAULT_BACKEND_URL
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -145,7 +145,7 @@ Examples:
         backendUrl = prefs.getString(KEY_BACKEND_URL, BuildConfig.DEFAULT_BACKEND_URL)
             ?.trim()?.ifEmpty { BuildConfig.DEFAULT_BACKEND_URL } ?: BuildConfig.DEFAULT_BACKEND_URL
         selectedLang = prefs.getString(KEY_LANG, "bn-BD") ?: "bn-BD"
-        voicePitch = prefs.getFloat(KEY_PITCH, 1.32f)
+        voicePitch = prefs.getFloat(KEY_PITCH, 1.34f)
         autoListenEnabled = prefs.getBoolean(KEY_AUTO_LISTEN, true)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -498,15 +498,38 @@ Examples:
         textToSpeech = TextToSpeech(this, this)
     }
 
+    private fun applySweetFemaleTtsVoice(locale: Locale) {
+        val tts = textToSpeech ?: return
+        tts.language = locale
+        try {
+            val allVoices = tts.voices ?: return
+            val langPrefix = locale.language.lowercase(Locale.US)
+            val maleTags = listOf("male", "man", "boy", "ban-local", "ban-network", "bng-local", "bng-network", "prabhat", "bashkar", "hemant", "ravi")
+            val femaleTags = listOf("bnf", "bdb", "female", "woman", "girl", "nabanita", "tanishaa", "samantha", "aria", "jenny", "wavenet-a", "wavenet-c")
+            val langVoices = allVoices.filter { v ->
+                v.locale.language.equals(langPrefix, ignoreCase = true) &&
+                    maleTags.none { m -> v.name.lowercase(Locale.US).contains(m) }
+            }
+            val picked = langVoices.firstOrNull { v ->
+                femaleTags.any { f -> v.name.lowercase(Locale.US).contains(f) }
+            } ?: langVoices.firstOrNull()
+            if (picked != null) {
+                tts.voice = picked
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             val locale = if (selectedLang.startsWith("bn")) Locale("bn", "BD") else Locale.US
             val res = textToSpeech?.setLanguage(locale)
             if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                textToSpeech?.setLanguage(Locale.US)
+                applySweetFemaleTtsVoice(Locale.US)
+            } else {
+                applySweetFemaleTtsVoice(locale)
             }
             textToSpeech?.setPitch(voicePitch)
-            textToSpeech?.setSpeechRate(0.98f)
+            textToSpeech?.setSpeechRate(0.96f)
             textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
                     mainHandler.post {
@@ -562,9 +585,9 @@ Examples:
             return
         }
         val locale = if (clean.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
-        textToSpeech?.language = locale
+        applySweetFemaleTtsVoice(locale)
         textToSpeech?.setPitch(voicePitch)
-        textToSpeech?.setSpeechRate(0.98f)
+        textToSpeech?.setSpeechRate(0.96f)
         val params = Bundle()
         val res = textToSpeech?.speak(clean, TextToSpeech.QUEUE_FLUSH, params, "kyra_${System.currentTimeMillis()}")
         if (res != TextToSpeech.SUCCESS) {
