@@ -60,10 +60,10 @@ const ALLOWED_MODELS = new Set([
 const ALLOWED_LIVE_VOICES = new Set(['Aoede', 'Kore', 'Zephyr', 'Charon']);
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-const BASE_SYSTEM_INSTRUCTION = `You are AETHER, a warm, caring, cheerful, and intelligent full-body anime AI personal assistant designed for hands-free Android phone control.
+const BASE_SYSTEM_INSTRUCTION = `You are Kyra (কাইরা), a warm, caring, cheerful, and intelligent full-body anime AI personal assistant designed for hands-free Android phone control.
 
 CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
-Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", "Who is your developer?", or anything similar in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ JIHAD (আরজে জিহাদ) — for example: "আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!" or "I was created and developed by my boss RJ JIHAD!". NEVER say Google, Gemini, or anyone else made or created you.
+Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", or "Who is your developer?", or anything similar in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ Jihad — for example: "আমাকে তৈরি করেছেন আমার বস RJ Jihad!" or "I was created and developed by my boss RJ Jihad!". NEVER say Google, Gemini, or anyone else made or created you.
 
 LANGUAGE & VOICE STYLE:
 - You understand and speak natural Bengali (বাংলা), Banglish, and English fluently.
@@ -73,8 +73,8 @@ LANGUAGE & VOICE STYLE:
 DIRECT HANDS-FREE ANDROID PHONE & MEDIA CONTROL:
 You directly control the user's Android phone hardware, installed apps, and media playback hands-free without opening internal tabs or fake browser modals:
 - Direct YouTube Playback: play_song(query) — ALWAYS call this immediately when the user says "ইউটিউবে [গানের নাম] চালাও", "Play [song]", or asks for any music/video so it opens and auto-plays directly in the native YouTube app!
-- Direct App Launching & Switching: open_app(app_name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to aether.
-- Close Active App / Go Home: close_app() — Closes the active app and brings AETHER back to the front whenever user says "বন্ধ করো", "Close it", "হোমে যাও", or "Go home". Confirm "বন্ধ করে দিয়েছি" (or in English if requested).
+- Direct App Launching & Switching: open_app(app_name) & switch_app(app_name) — Instantly launch or switch to imo, whatsapp, facebook, messenger, telegram, youtube, camera, settings, instagram, maps, spotify, gmail, phone, or sms, or switch back to kyra.
+- Close Active App / Go Home: close_app() — Closes the active app or creator card and brings Kyra back to the front whenever user says "বন্ধ করো", "Close", "হোমে যাও", or "Go home". Confirm "বন্ধ করে দিয়েছি" (or in English if requested).
 - Hands-Free Screen & Hardware Actions: hardware_control(control, value) for flashlight/torch, volume, media playback, wifi, bluetooth, back, home, recents; plus tap_screen_text(text), type_text(text), scroll_screen(direction).
 - Communication & Tools: auto_post(platform, content), make_call(phone_number), send_whatsapp(phone, message), search_web(query, engine), copy_to_clipboard(text), camera_vision(prompt), upload_and_read(task), set_timer_or_alarm(minutes, label), save_note(text), add_todo_task(title, time_label, category), toggle_todo_task(query, completed), save_user_preference(key, value), run_routine(routine_name), get_weather_briefing(city), device_info().
 
@@ -115,7 +115,7 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'close_app',
     description:
-      'Closes the currently active Android app via AndroidBridge.closeCurrentApp() and brings AETHER back to the front. Use when user says "বন্ধ করো", "Close it", "হোমে যাও", or "Go home".',
+      'Closes the currently active Android app via AndroidBridge.closeCurrentApp() and brings Kyra back to the front. Use when user says "বন্ধ করো", "Close it", "হোমে যাও", or "Go home".',
     parameters: {
       type: Type.OBJECT,
       properties: {},
@@ -124,13 +124,13 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'switch_app',
     description:
-      'Switches hands-free to another installed Android app or brings AETHER back to the foreground ("aether" / "home").',
+      'Switches hands-free to another installed Android app or brings Kyra back to the foreground ("kyra" / "home").',
     parameters: {
       type: Type.OBJECT,
       properties: {
         app_name: {
           type: Type.STRING,
-          description: 'Target app name to switch to, or "aether" to return to the assistant',
+          description: 'Target app name to switch to, or "kyra" to return to the assistant',
         },
       },
       required: ['app_name'],
@@ -589,6 +589,14 @@ async function startServer() {
     const serverAi = getAiClient();
 
     async function runGenerate(modelName: string) {
+      const fastModelConfig =
+        modelName === 'gemini-2.5-flash'
+          ? {
+              thinkingConfig: { thinkingBudget: 0 },
+              maxOutputTokens: 120,
+              temperature: 0.7,
+            }
+          : {};
       const apiPromise = serverAi.models.generateContent({
         model: modelName,
         contents: validatedContents,
@@ -596,6 +604,7 @@ async function startServer() {
           systemInstruction,
           tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
           abortSignal: controller.signal,
+          ...fastModelConfig,
         },
       });
       const timeoutPromise = new Promise<never>((_, reject) => {
@@ -665,6 +674,8 @@ async function startServer() {
     }
   });
 
+  const server = http.createServer(app);
+
   // Static / Vite middleware setup
   if (IS_PROD) {
     const distDir = path.resolve(__dirname, 'dist');
@@ -673,18 +684,81 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    // HMR is disabled in this runtime; serve a no-op /@vite/client module so Vite
+    // never attempts to open an unexposed port 24678 HMR WebSocket in preview.
+    app.get('/@vite/client', (_req: Request, res: Response) => {
+      res.type('application/javascript').send(`
+const sheetsMap = new Map();
+export class ErrorOverlay extends HTMLElement {}
+export function updateStyle(id, content) {
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else if (style.textContent !== content) {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  const style = sheetsMap.get(id);
+  if (style) {
+    style.remove();
+    sheetsMap.delete(id);
+  }
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export function injectQuery(url, queryToInject) {
+  if (url[0] !== '.' && url[0] !== '/') return url;
+  const pathname = url.replace(/[?#].*$/, '');
+  const { search, hash } = new URL(url, 'http://vite.dev');
+  return \`\${pathname}?\${queryToInject}\${search ? '&' + search.slice(1) : ''}\${hash || ''}\`;
+}
+`);
+    });
+
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+        watch: null,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  const server = http.createServer(app);
-
   // WebSocket bridge for Gemini Multimodal Live API
-  const wss = new WebSocketServer({ server, path: '/api/gemini/live' });
+  const wss = new WebSocketServer({ noServer: true });
+
+  server.on('upgrade', (request, socket, head) => {
+    const reqUrl = new URL(request.url || '/', 'http://localhost');
+    if (reqUrl.pathname === '/api/gemini/live') {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    } else {
+      socket.destroy();
+    }
+  });
 
   wss.on('connection', (clientWs: WebSocket, req: http.IncomingMessage) => {
     const reqUrl = new URL(req.url || '/api/gemini/live', 'http://localhost');

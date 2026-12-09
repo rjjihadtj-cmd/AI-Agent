@@ -13,13 +13,13 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.json',
-        includeAssets: ['apple-touch-icon.png', 'icon.svg'],
+        includeAssets: ['apple-touch-icon.png', 'icon.svg', 'rj-jihad.jpg'],
         manifest: {
           id: '/',
-          name: 'AETHER AI Companion',
-          short_name: 'AETHER',
+          name: 'KYRA AI Companion',
+          short_name: 'KYRA',
           description:
-            'Holographic AI personal assistant by RJ JIHAD with real-time lip-sync, voice control, and AndroidBridge automation.',
+            'Holographic AI personal assistant by RJ Jihad with wake-word activation, real-time lip-sync, voice control, and AndroidBridge automation.',
           theme_color: '#060913',
           background_color: '#060913',
           display: 'standalone',

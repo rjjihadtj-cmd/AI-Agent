@@ -344,7 +344,7 @@
     <!-- Minimal Corner Controls (Zero Clutter) -->
     <div class="w-full flex items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-2.5">
-        <span class="font-display text-sm sm:text-base font-semibold tracking-widest text-slate-100">AETHER</span>
+        <span class="font-display text-sm sm:text-base font-semibold tracking-widest text-slate-100">KYRA</span>
         <span id="nightModeBadge" class="hidden items-center text-[11px] font-mono text-indigo-300">Night</span>
         <div id="stageTimersRow" class="hidden flex-wrap items-center gap-1.5"></div>
       </div>
@@ -358,7 +358,7 @@
     <div class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
       <div id="avatarBackGlow" class="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full blur-3xl opacity-35 pointer-events-none transition-all duration-300" style="background: radial-gradient(circle, var(--accent-primary) 0%, var(--accent-secondary) 55%, transparent 78%);"></div>
 
-      <svg id="animeAvatarSvg" viewBox="0 0 420 620" class="h-[58dvh] sm:h-[62dvh] max-h-[540px] w-auto select-none cursor-pointer avatar-aura" role="img" aria-label="AETHER Full-Body Anime AI Companion">
+      <svg id="animeAvatarSvg" viewBox="0 0 420 620" class="h-[58dvh] sm:h-[62dvh] max-h-[540px] w-auto select-none cursor-pointer avatar-aura" role="img" aria-label="KYRA Full-Body Anime AI Companion">
         <defs>
           <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fff4ec" />
@@ -607,15 +607,20 @@
       </svg>
     </div>
 
-    <!-- BOTTOM OF HERO: 1-Line Fading Subtitle + Floating Voice Control Pill -->
-    <div class="w-full flex flex-col items-center gap-3 shrink-0">
+    <!-- BOTTOM OF HERO: 1-Line Fading Subtitle + Wake Badge + Floating Voice Control Pill -->
+    <div class="w-full flex flex-col items-center gap-2.5 shrink-0">
       <!-- Subtle 1-Line Fading Subtitle -->
       <p id="liveSubtitle" class="subtitle-line opacity-0 translate-y-1 max-w-xl w-full text-center text-xs sm:text-sm font-medium text-sky-100/95 truncate px-4 h-5 pointer-events-none"></p>
+
+      <!-- Subtle Wake-Word Hint / Active Window Indicator -->
+      <button id="wakeWordStatusBtn" type="button" title="Tap to toggle hands-free wake listening" class="text-[11px] font-medium tracking-wide text-sky-200/85 hover:text-white bg-slate-900/55 border border-sky-300/20 hover:border-sky-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap">
+        Say 'কাইরা' or 'Kyra' to wake
+      </button>
 
       <!-- Sleek Floating Voice Control Pill -->
       <div id="voiceControlPill" class="glass-panel rounded-full px-2.5 py-2 flex items-center gap-2 sm:gap-3 shadow-2xl">
         <!-- 1. Auto-Listen Status Toggle -->
-        <button id="btnAutoListenPill" type="button" title="Toggle Zero-Tap Auto-Listen" class="flex min-h-[44px] items-center gap-2 rounded-full bg-slate-900/75 hover:bg-slate-800/80 border border-slate-700/70 px-3.5 py-2 text-xs font-medium text-slate-200 transition whitespace-nowrap shrink-0">
+        <button id="btnAutoListenPill" type="button" title="Toggle Zero-Tap Wake Listening" class="flex min-h-[44px] items-center gap-2 rounded-full bg-slate-900/75 hover:bg-slate-800/80 border border-slate-700/70 px-3.5 py-2 text-xs font-medium text-slate-200 transition whitespace-nowrap shrink-0">
           <span id="autoListenDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
           <span id="autoListenText">Auto Off</span>
         </button>
@@ -683,7 +688,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-quick-prompt="তোমাকে কে বানিয়েছে?" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-sky-400/15 border border-slate-800 hover:border-sky-300/40 px-2.5 py-1 text-[11px] text-sky-200 transition">তোমাকে কে বানিয়েছে?</button>
             <button type="button" data-quick-prompt="Play lofi chill beats on YouTube" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-pink-400/15 border border-slate-800 hover:border-pink-300/40 px-2.5 py-1 text-[11px] text-pink-200 transition">Play on YouTube</button>
-            <button type="button" data-quick-prompt="Hello Aether, how are you?" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-violet-400/15 border border-slate-800 hover:border-violet-300/40 px-2.5 py-1 text-[11px] text-violet-200 transition">Hello Aether</button>
+            <button type="button" data-quick-prompt="Hello Kyra, how are you?" class="quick-prompt-btn rounded-xl bg-slate-900/80 hover:bg-violet-400/15 border border-slate-800 hover:border-violet-300/40 px-2.5 py-1 text-[11px] text-violet-200 transition">Hello Kyra</button>
           </div>
         </div>
 
@@ -697,13 +702,22 @@
             <div id="tabPanelChat" class="h-64 overflow-y-auto hud-scroll space-y-2.5 pr-1"></div>
           </div>
 
-          <!-- Executed Action Logs -->
+          <!-- Executed Action Logs & Native Bridge Status -->
           <div class="rounded-2xl bg-slate-950/65 border border-slate-800/80 p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <h3 class="text-xs font-mono uppercase tracking-wider text-pink-300">Executed Action Logs</h3>
               <span id="bridgeStatusLabel" class="text-[11px] font-mono text-slate-400">Web Mode</span>
             </div>
-            <ul id="actionLogsList" class="h-64 overflow-y-auto hud-scroll space-y-1.5 text-xs text-slate-300 pr-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="bridgeAccessDot" class="h-2 w-2 rounded-full bg-amber-400 shrink-0"></span>
+                <span id="bridgeAccessBadge" class="text-[11px] text-slate-300 truncate">Native Phone Bridge (Accessibility): Checking...</span>
+              </div>
+              <button id="btnGrantFullAccess" type="button" class="min-h-[32px] rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 px-2.5 py-1 text-[11px] font-medium text-sky-100 transition shrink-0">
+                Grant Full Phone Access
+              </button>
+            </div>
+            <ul id="actionLogsList" class="h-52 overflow-y-auto hud-scroll space-y-1.5 text-xs text-slate-300 pr-1">
               <li class="text-slate-500">No actions executed yet.</li>
             </ul>
           </div>
@@ -777,7 +791,7 @@
             <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3.5 flex flex-col justify-between gap-3">
               <div class="space-y-1">
                 <div class="text-xs font-semibold text-sky-200">1. Direct Web-App Install (PWA)</div>
-                <p class="text-[11px] text-slate-400 leading-relaxed">Installs AETHER directly to your Android/iOS Home Screen as a standalone fullscreen app with offline caching.</p>
+                <p class="text-[11px] text-slate-400 leading-relaxed">Installs KYRA directly to your Android/iOS Home Screen as a standalone fullscreen app with offline caching.</p>
               </div>
               <button id="btnInstallPwa" type="button" class="min-h-[44px] w-full rounded-xl bg-gradient-to-r from-sky-300 to-cyan-300 hover:opacity-95 px-4 py-2 text-xs font-semibold text-slate-950 transition flex items-center justify-center gap-2">
                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -868,7 +882,7 @@
       </div>
 
       <div class="space-y-2 pt-1 border-t border-slate-800">
-        <input id="visionPromptInput" type="text" value="Describe what you see or read any visible text clearly." placeholder="What should Aether look for?" class="w-full min-h-[42px] rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-300" />
+        <input id="visionPromptInput" type="text" value="Describe what you see or read any visible text clearly." placeholder="What should Kyra look for?" class="w-full min-h-[42px] rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-300" />
         <button id="btnAnalyzeUploaded" type="button" class="hidden min-h-[44px] w-full rounded-xl bg-gradient-to-r from-pink-300 to-sky-300 px-4 py-2.5 text-xs font-semibold text-slate-950 transition">
           Analyze Selected Image
         </button>
@@ -939,18 +953,32 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="settingRate" class="text-slate-300 font-medium">Speaking Speed</label>
-            <span id="rateValueLabel" class="font-mono text-pink-300 tabular-nums">1.04</span>
+            <span id="rateValueLabel" class="font-mono text-pink-300 tabular-nums">1.06</span>
           </div>
-          <input id="settingRate" type="range" min="0.85" max="1.30" step="0.01" value="1.04" class="cyber-range w-full" />
+          <input id="settingRate" type="range" min="0.85" max="1.30" step="0.01" value="1.06" class="cyber-range w-full" />
         </div>
 
         <label class="flex items-center justify-between rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 cursor-pointer">
           <div>
-            <div class="font-medium text-slate-200">Zero-Tap Auto-Listen</div>
-            <div class="text-[11px] text-slate-400">Restart listening automatically after replies</div>
+            <div class="font-medium text-slate-200">Zero-Tap Wake Listening</div>
+            <div class="text-[11px] text-slate-400">Continuously wait for 'কাইরা' or 'Kyra' hands-free</div>
           </div>
           <input id="settingAutoListen" type="checkbox" checked class="h-4 w-4 accent-sky-300" />
         </label>
+
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-slate-200">Creator Portrait (RJ Jihad)</span>
+            <button id="btnResetCreatorPortrait" type="button" class="text-[11px] text-sky-300 hover:text-sky-200 transition">Reset Default</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="settingsPortraitPreview" src="/rj-jihad.jpg" alt="RJ Jihad portrait preview" referrerpolicy="no-referrer" class="w-12 h-12 rounded-xl object-cover border border-sky-300/40 shrink-0" />
+            <label for="creatorPortraitFileInput" class="flex-1 min-h-[40px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-[11px] font-medium text-slate-200 cursor-pointer transition">
+              Change Creator Photo
+              <input id="creatorPortraitFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+          </div>
+        </div>
 
         <div class="flex items-center gap-2 pt-1">
           <button id="btnTestVoice" type="button" class="min-h-[44px] flex-1 rounded-xl bg-pink-400/20 hover:bg-pink-400/30 border border-pink-300/40 px-3 py-2 text-xs font-medium text-pink-100 transition">
@@ -1053,13 +1081,49 @@
   <div id="iosInstallModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
     <div class="glass-modal w-full max-w-sm rounded-3xl p-5 space-y-3 text-slate-100">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-base font-semibold text-white">Install AETHER to Home Screen</h3>
+        <h3 class="font-display text-base font-semibold text-white">Install KYRA to Home Screen</h3>
         <button id="btnCloseIosGuide" type="button" class="rounded-lg p-1 text-slate-400 hover:text-white">
           <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div id="pwaGuideBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
       <button id="btnDoneIosGuide" type="button" class="min-h-[42px] w-full rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-xs font-semibold text-sky-100 transition">Got it</button>
+    </div>
+  </div>
+
+  <!-- HOLOGRAPHIC CREATOR SHOWCASE CARD (RJ JIHAD) -->
+  <div id="creatorShowcaseModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-sm rounded-3xl p-[1.5px] bg-gradient-to-br from-sky-300 via-pink-300 to-violet-400 shadow-[0_0_50px_rgba(125,211,252,0.42)]">
+      <div class="relative rounded-[22px] bg-[#070b18]/95 backdrop-blur-2xl p-5 sm:p-6 flex flex-col items-center text-center space-y-4 overflow-hidden">
+        <div class="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/80 to-transparent"></div>
+
+        <div class="relative mt-1">
+          <div class="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-sky-400/35 to-pink-400/35 blur-lg pointer-events-none"></div>
+          <img
+            id="creatorPortraitImg"
+            src="/rj-jihad.jpg"
+            alt="RJ Jihad — Creator and Developer of Kyra"
+            referrerpolicy="no-referrer"
+            class="relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl object-cover object-top border border-sky-300/60 shadow-[0_0_24px_rgba(125,211,252,0.35)]"
+          />
+          <div id="creatorPortraitFallback" class="hidden relative w-44 h-44 sm:w-48 sm:h-48 rounded-2xl border border-sky-300/50 bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 flex-col items-center justify-center gap-1">
+            <span class="font-display text-3xl font-bold text-sky-200">RJ</span>
+            <span class="text-xs text-pink-200">RJ Jihad</span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <h3 class="font-display text-lg font-bold tracking-tight text-white">Created &amp; Developed by RJ Jihad</h3>
+          <p class="text-xs text-sky-200/85">Architect &amp; Creator of Kyra (কাইরা) AI Companion</p>
+        </div>
+
+        <div class="w-full flex items-center justify-between gap-3 pt-1">
+          <span id="creatorCountdownText" class="text-[11px] font-mono text-slate-400 tabular-nums">Auto closes in 8s</span>
+          <button id="btnCloseCreatorCard" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-300/40 text-xs font-semibold text-sky-100 transition">
+            Close · বন্ধ করো
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1075,13 +1139,17 @@
         TASKS: 'aether_tasks_v1',
         NOTES: 'aether_notes_v1',
         PREFS: 'aether_prefs_v1',
+        PORTRAIT: 'kyra_creator_portrait_v1',
       };
+
+      const DEFAULT_CREATOR_PORTRAIT = '/rj-jihad.jpg';
+      const FALLBACK_CREATOR_PORTRAIT = '/assets/aistudio/1796799052220_03dd4a23.jpg';
 
       const DEFAULT_SETTINGS = {
         engineMode: 'auto',      // 'auto' | 'live' | 'rest'
         voiceProfile: 'Aoede',   // 'Aoede' | 'Kore' | 'Zephyr'
         pitch: 1.25,             // Bright sweet female pitch
-        rate: 1.04,              // Natural light speaking speed
+        rate: 1.06,              // Sweet clear female delivery
         language: 'auto',        // 'auto' | 'bn-BD' | 'en-US'
         autoListen: false,       // Starts idle until user taps Mic or toggles Auto On
         outfitTheme: 'cyan',
@@ -1097,8 +1165,10 @@
 
       const MALE_VOICE_RE = /\b(male|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|guy|thomas|fred|oliver|william)\b/i;
       const STOP_LISTEN_RE = /(চুপ করো|চুপ থাকো|শোনা বন্ধ করো|বন্ধ হও|stop listening|mute mic|be quiet|pause listening)/i;
-      const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|অ্যাপ বন্ধ করো|হোমে যাও|হোম স্ক্রিনে যাও|close it|close youtube|close video|close app|stop video|go home|back home)$/i;
-      const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche)/i;
+      const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|অ্যাপ বন্ধ করো|হোমে যাও|হোম স্ক্রিনে যাও|close|close it|close card|close youtube|close video|close app|stop video|go home|back home)$/i;
+      const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche|tomar malik ke)/i;
+      const WAKE_WORD_MATCH_RE = /(?:^|[\s,।!?;:'"“”‘’\-])(kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\s,।!?;:'"“”‘’\-])/i;
+      const WAKE_WORD_STRIP_RE = /(?:^|[\s,।!?;:'"“”‘’\-])(?:hey|hi|hello|ok|okay|হ্যালো|হাই|এই|ওহে|শোনো)?[\s,]*(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\s,।!?;:'"“”‘’\-])/gi;
 
       const state = {
         settings: loadSettings(),
@@ -1108,6 +1178,10 @@
         gestureVariant: 0,
         gestureTimer: null,
         micPausedByUser: true,
+        wakeWindowUntil: 0,
+        wakeCountdownTimer: null,
+        creatorCardTimer: null,
+        creatorCountdownTimer: null,
         nightMode: false,
         happyUntil: 0,
         nextBlinkAt: performance.now() + 2600,
@@ -1297,6 +1371,121 @@
         gesturing: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`,
       };
 
+      function getCreatorPortraitUrl() {
+        try {
+          const custom = localStorage.getItem(STORAGE_KEYS.PORTRAIT);
+          if (custom && custom.trim()) return custom.trim();
+        } catch {}
+        return DEFAULT_CREATOR_PORTRAIT;
+      }
+
+      function applyCreatorPortraitToImages() {
+        const src = getCreatorPortraitUrl();
+        const modalImg = document.getElementById('creatorPortraitImg');
+        const fallbackDiv = document.getElementById('creatorPortraitFallback');
+        const settingsImg = document.getElementById('settingsPortraitPreview');
+
+        if (modalImg) {
+          modalImg.classList.remove('hidden');
+          if (fallbackDiv) {
+            fallbackDiv.classList.add('hidden');
+            fallbackDiv.classList.remove('flex');
+          }
+          modalImg.onerror = () => {
+            if (!modalImg.src.includes(FALLBACK_CREATOR_PORTRAIT) && modalImg.src.indexOf('data:') !== 0) {
+              modalImg.src = FALLBACK_CREATOR_PORTRAIT;
+            } else {
+              modalImg.classList.add('hidden');
+              if (fallbackDiv) {
+                fallbackDiv.classList.remove('hidden');
+                fallbackDiv.classList.add('flex');
+              }
+            }
+          };
+          modalImg.src = src;
+        }
+        if (settingsImg) {
+          settingsImg.onerror = () => {
+            if (!settingsImg.src.includes(FALLBACK_CREATOR_PORTRAIT) && settingsImg.src.indexOf('data:') !== 0) {
+              settingsImg.src = FALLBACK_CREATOR_PORTRAIT;
+            }
+          };
+          settingsImg.src = src;
+        }
+      }
+
+      function dismissCreatorShowcaseCard() {
+        clearTimeout(state.creatorCardTimer);
+        clearInterval(state.creatorCountdownTimer);
+        state.creatorCardTimer = null;
+        state.creatorCountdownTimer = null;
+        document.getElementById('creatorShowcaseModal')?.classList.add('hidden');
+      }
+
+      function showCreatorShowcaseCard() {
+        const modal = document.getElementById('creatorShowcaseModal');
+        if (!modal) return;
+        applyCreatorPortraitToImages();
+        modal.classList.remove('hidden');
+
+        clearTimeout(state.creatorCardTimer);
+        clearInterval(state.creatorCountdownTimer);
+
+        let secsLeft = 8;
+        const countdownEl = document.getElementById('creatorCountdownText');
+        if (countdownEl) countdownEl.textContent = `Auto closes in ${secsLeft}s`;
+
+        state.creatorCountdownTimer = setInterval(() => {
+          secsLeft = Math.max(0, secsLeft - 1);
+          if (countdownEl) countdownEl.textContent = secsLeft > 0 ? `Auto closes in ${secsLeft}s` : 'Closing...';
+        }, 1000);
+
+        state.creatorCardTimer = setTimeout(() => {
+          dismissCreatorShowcaseCard();
+        }, 8000);
+      }
+
+      function parseWakeWordInput(rawText) {
+        const raw = String(rawText || '').trim();
+        if (!raw) return { hasWakeWord: false, command: '' };
+        const hasWakeWord = WAKE_WORD_MATCH_RE.test(raw);
+        if (!hasWakeWord) return { hasWakeWord: false, command: raw };
+        const stripped = raw
+          .replace(WAKE_WORD_STRIP_RE, ' ')
+          .replace(/^[\s,।!?;:'"“”‘’\-:]+/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return { hasWakeWord: true, command: stripped };
+      }
+
+      function syncWakeWordBadge() {
+        const btn = document.getElementById('wakeWordStatusBtn');
+        if (!btn) return;
+        const remMs = state.wakeWindowUntil - Date.now();
+        if (remMs > 0) {
+          const secs = Math.ceil(remMs / 1000);
+          btn.textContent = `Awake (${secs}s) — বলুন...`;
+          btn.className = 'text-[11px] font-medium tracking-wide text-emerald-200 bg-emerald-500/15 border border-emerald-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap tabular-nums';
+        } else {
+          btn.textContent = "Say 'কাইরা' or 'Kyra' to wake";
+          btn.className = 'text-[11px] font-medium tracking-wide text-sky-200/85 hover:text-white bg-slate-900/55 border border-sky-300/20 hover:border-sky-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap';
+        }
+      }
+
+      function openWakeWindow(durationMs = 10000) {
+        state.wakeWindowUntil = Date.now() + durationMs;
+        syncWakeWordBadge();
+        clearInterval(state.wakeCountdownTimer);
+        state.wakeCountdownTimer = setInterval(() => {
+          if (Date.now() >= state.wakeWindowUntil) {
+            state.wakeWindowUntil = 0;
+            clearInterval(state.wakeCountdownTimer);
+            state.wakeCountdownTimer = null;
+          }
+          syncWakeWordBadge();
+        }, 400);
+      }
+
       function syncAutoListenPill() {
         const dot = document.getElementById('autoListenDot');
         const txt = document.getElementById('autoListenText');
@@ -1311,6 +1500,7 @@
           else if (active) txt.textContent = 'Auto On';
           else txt.textContent = 'Auto Off';
         }
+        syncWakeWordBadge();
       }
 
       function setCoreMode(mode) {
@@ -1746,10 +1936,12 @@
 
       function scheduleZeroTapRestart(delayMs = 280) {
         clearTimeout(state.restartListenTimer);
-        if (!state.settings.autoListen || state.micPausedByUser) return;
+        const awakeActive = Date.now() < state.wakeWindowUntil;
+        if (!awakeActive && (!state.settings.autoListen || state.micPausedByUser)) return;
         state.restartListenTimer = setTimeout(() => {
-          if (state.settings.autoListen && !state.micPausedByUser && !state.ttsSpeaking && !state.micListening) {
-            startZeroTapListening();
+          const stillAwake = Date.now() < state.wakeWindowUntil;
+          if ((stillAwake || (state.settings.autoListen && !state.micPausedByUser)) && !state.ttsSpeaking && !state.micListening) {
+            startZeroTapListening(stillAwake);
           }
         }, delayMs);
       }
@@ -1808,7 +2000,7 @@
           }
 
           utter.pitch = clampNumber(Number(state.settings.pitch) || 1.25, 1.00, 1.45);
-          utter.rate = clampNumber(Number(state.settings.rate) || 1.04, 0.85, 1.30);
+          utter.rate = clampNumber(Number(state.settings.rate) || 1.06, 0.85, 1.30);
 
           let chunkSettled = false;
           state.ttsStartGraceUntil = performance.now() + 900;
@@ -2209,18 +2401,12 @@
           } catch {}
         }
 
-        const intentUri = `intent://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}#Intent;package=com.google.android.youtube;scheme=https;end`;
         const vndUri = `vnd.youtube://results?search_query=${encodeURIComponent(cleanQuery)}`;
-        const isAndroid = /Android/i.test(navigator.userAgent);
-
-        if (isAndroid) {
-          launchAndroidUri(intentUri, vndUri);
-        } else {
-          window.location.href = vndUri;
-        }
+        const intentUri = `intent://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}#Intent;package=com.google.android.youtube;scheme=https;end`;
+        launchAndroidUri(vndUri, intentUri);
 
         logActionEntry(`Direct YouTube: ${cleanQuery}`);
-        return { ok: true, playing: cleanQuery, intentUri, vndUri };
+        return { ok: true, playing: cleanQuery, vndUri, intentUri };
       }
 
       function openAppSafe(appName, extraQuery = '') {
@@ -2287,8 +2473,10 @@
       }
 
       function closeCurrentApp() {
+        const cardWasOpen = !document.getElementById('creatorShowcaseModal')?.classList.contains('hidden');
+        dismissCreatorShowcaseCard();
         let bridged = false;
-        if (window.AndroidBridge && typeof window.AndroidBridge.closeCurrentApp === 'function') {
+        if (!cardWasOpen && window.AndroidBridge && typeof window.AndroidBridge.closeCurrentApp === 'function') {
           try {
             window.AndroidBridge.closeCurrentApp();
             bridged = true;
@@ -2298,19 +2486,19 @@
         document.getElementById('calcModal')?.classList.add('hidden');
         document.getElementById('waModal')?.classList.add('hidden');
         document.getElementById('settingsModal')?.classList.add('hidden');
-        logActionEntry(bridged ? 'AndroidBridge.closeCurrentApp()' : 'Returned to AETHER');
+        logActionEntry(bridged ? 'AndroidBridge.closeCurrentApp()' : (cardWasOpen ? 'Closed Creator Showcase Card' : 'Returned to KYRA'));
         showSubtitle('বন্ধ করে দিয়েছি', 2600);
         return { ok: true, closed: true, confirmation: 'বন্ধ করে দিয়েছি' };
       }
 
-      function switchAppAction(appName = 'aether') {
+      function switchAppAction(appName = 'kyra') {
         const key = normalizeAppKey(appName);
-        if (!key || key === 'aether' || key === 'home' || key === 'assistant') {
+        if (!key || key === 'kyra' || key === 'কাইরা' || key === 'aether' || key === 'home' || key === 'assistant') {
           if (window.AndroidBridge && typeof window.AndroidBridge.switchApp === 'function') {
             try {
-              window.AndroidBridge.switchApp('aether');
-              logActionEntry('AndroidBridge.switchApp("aether")');
-              return { ok: true, switchedTo: 'aether', bridge: true };
+              window.AndroidBridge.switchApp('kyra');
+              logActionEntry('AndroidBridge.switchApp("kyra")');
+              return { ok: true, switchedTo: 'kyra', bridge: true };
             } catch {}
           }
           return closeCurrentApp();
@@ -2632,6 +2820,160 @@
         }
       }
 
+      // ---------- 0ms Instant Local Fast-Path (Bangla / Banglish / English) ----------
+      function tryInstantLocalFastPath(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        const lower = text.toLowerCase();
+
+        // 1. Creator identity -> Pops up Holographic RJ Jihad Portrait Card + Sweet Reply
+        if (CREATOR_ASK_RE.test(text)) {
+          return {
+            reply: 'আমাকে তৈরি করেছেন আমার বস RJ Jihad!',
+            happy: true,
+            run: () => showCreatorShowcaseCard(),
+          };
+        }
+
+        // 2. Close / Home / Back
+        if (CLOSE_MEDIA_RE.test(text) || /^(?:বন্ধ করো|বন্ধ কর|বন্ধ করে দাও|অ্যাপ বন্ধ করো|close app|close it)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'বন্ধ করে দিয়েছি!' : 'Closing now!',
+            run: () => closeCurrentApp(),
+          };
+        }
+        if (/^(?:হোমে যাও|হোম স্ক্রিনে যাও|go home|home screen|home|হোম)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'হোমে যাচ্ছি!' : 'Going home!',
+            run: () => closeCurrentApp(),
+          };
+        }
+        if (/^(?:পেছনে যাও|ব্যাক করো|ব্যাক যাও|go back|back)$/i.test(text)) {
+          return {
+            reply: isBengaliText(text) ? 'পেছনে যাচ্ছি!' : 'Going back!',
+            run: () => hardwareControlAction('back'),
+          };
+        }
+
+        // 3. Scroll screen
+        if (/(?:স্ক্রল|scroll)/i.test(text)) {
+          const dir = /(?:উপরে|up|top)/i.test(text) ? 'up' : /(?:bottom|নিচে একেবারে)/i.test(text) ? 'bottom' : 'down';
+          return {
+            reply: dir === 'up' ? 'উপরে স্ক্রল করছি!' : 'নিচে স্ক্রল করছি!',
+            run: () => scrollScreenAction(dir),
+          };
+        }
+
+        // 4. Click / Tap text on screen
+        let m = text.match(/^(?:click|tap)\s+(.+)$/i) || text.match(/^(.+?)\s*(?:ক্লিক করো|ক্লিক কর|ট্যাপ করো|ট্যাপ কর)$/i);
+        if (m && m[1]?.trim()) {
+          const target = m[1].trim();
+          return {
+            reply: `${target} ক্লিক করছি!`,
+            run: () => tapScreenTextAction(target),
+          };
+        }
+
+        // 5. Auto-Post
+        m = text.match(/^(?:পোস্ট করো|পোস্ট কর|ফেসবুকে পোস্ট করো|post)\s+(.+)$/i) || text.match(/^(.+?)\s*(?:পোস্ট করো|পোস্ট কর)$/i);
+        if (m && m[1]?.trim()) {
+          const content = m[1].trim();
+          const platform = /whatsapp|হোয়াটসঅ্যাপ/i.test(lower)
+            ? 'whatsapp'
+            : /telegram|টেলিগ্রাম/i.test(lower)
+            ? 'telegram'
+            : 'facebook';
+          return {
+            reply: `${platform}-এ পোস্ট তৈরি করছি!`,
+            run: () => autoPostAction(platform, content),
+          };
+        }
+
+        // 6. Direct Phone Call
+        m = text.match(/(?:কল করো|কল কর|call)\s*([+0-9][0-9\s-]{4,})/i) || text.match(/([+0-9][0-9\s-]{5,})\s*(?:কল করো|কল কর)/i);
+        if (m && m[1]) {
+          const num = m[1].replace(/[^\d+]/g, '');
+          if (num.length >= 5) {
+            return {
+              reply: `${num} নম্বরে কল করছি!`,
+              run: () => {
+                if (window.AndroidBridge?.callNumber) {
+                  try { window.AndroidBridge.callNumber(num); return; } catch {}
+                }
+                window.location.href = `tel:${num}`;
+              },
+            };
+          }
+        }
+
+        // 7. Flashlight / Volume quick hardware
+        if (/(?:ফ্ল্যাশলাইট|টর্চ|flashlight|torch)/i.test(text)) {
+          const turnOff = /(?:অফ|বন্ধ|off)/i.test(lower);
+          return {
+            reply: turnOff ? 'ফ্ল্যাশলাইট বন্ধ করেছি!' : 'ফ্ল্যাশলাইট অন করেছি!',
+            run: () => hardwareControlAction('flashlight', turnOff ? 'off' : 'on'),
+          };
+        }
+        if (/(?:ভলিউম|volume|সাউন্ড)/i.test(text)) {
+          const val = /(?:মিউট|mute|বন্ধ)/i.test(lower)
+            ? 'mute'
+            : /(?:কমাও|কম|down)/i.test(lower)
+            ? 'down'
+            : /(?:ফুল|max|সর্বোচ্চ)/i.test(lower)
+            ? 'max'
+            : 'up';
+          return {
+            reply: val === 'down' ? 'ভলিউম কমাচ্ছি!' : val === 'mute' ? 'মিউট করেছি!' : 'ভলিউম বাড়াচ্ছি!',
+            run: () => hardwareControlAction('volume', val),
+          };
+        }
+
+        // 8. Direct YouTube Song / Video Auto-Play
+        const isPlayCmd = /(?:ইউটিউবে|ইউটিউব-এ|youtube-এ|youtube এ|গান|play\s+|চালাও|শোনাও)/i.test(text);
+        if (isPlayCmd && !/(?:ওপেন|open|খুলো|খোলো|চালু করো)\s*(?:youtube|ইউটিউব)?$/i.test(text)) {
+          const cleanedQuery = text
+            .replace(/(?:ইউটিউবে|ইউটিউব-এ|ইউটিউব|youtube-এ|youtube এ|on youtube|youtube|চালাও|প্লে করো|শোনাও|গান|play|song)/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (cleanedQuery.length > 1) {
+            return {
+              reply: `এখনি ইউটিউবে ${cleanedQuery} চালাচ্ছি!`,
+              run: () => playSongDirectly(cleanedQuery),
+            };
+          }
+        }
+
+        // 9. Direct App Launching (open / ওপেন / চালু / খুলো)
+        const appPatterns = [
+          { key: 'imo', label: 'imo', re: /(?:imo|ইমো)/i },
+          { key: 'youtube', label: 'YouTube', re: /(?:youtube|ইউটিউব)/i },
+          { key: 'whatsapp', label: 'WhatsApp', re: /(?:whatsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ)/i },
+          { key: 'messenger', label: 'Messenger', re: /(?:messenger|মেসেঞ্জার)/i },
+          { key: 'facebook', label: 'Facebook', re: /(?:facebook|ফেসবুক)/i },
+          { key: 'telegram', label: 'Telegram', re: /(?:telegram|টেলিগ্রাম)/i },
+          { key: 'instagram', label: 'Instagram', re: /(?:instagram|ইনস্টাগ্রাম)/i },
+          { key: 'camera', label: 'Camera', re: /(?:camera|ক্যামেরা)/i },
+          { key: 'settings', label: 'Settings', re: /(?:settings|সেটিংস)/i },
+          { key: 'maps', label: 'Maps', re: /(?:maps|ম্যাপস)/i },
+          { key: 'spotify', label: 'Spotify', re: /(?:spotify|স্পটিফাই)/i },
+          { key: 'gmail', label: 'Gmail', re: /(?:gmail|জিমেইল)/i },
+          { key: 'phone', label: 'Dialer', re: /(?:dialer|ডায়ালার|ডায়ালার)/i },
+          { key: 'sms', label: 'Messages', re: /(?:sms|মেসেজ)/i },
+        ];
+        const hasOpenVerb = /(?:open|launch|start|ওপেন|চালু|খুলো|খোলো|অন করো)/i.test(text);
+        if (hasOpenVerb) {
+          const foundApp = appPatterns.find((a) => a.re.test(text));
+          if (foundApp) {
+            return {
+              reply: `${foundApp.label} ওপেন করছি!`,
+              run: () => openAppSafe(foundApp.key),
+            };
+          }
+        }
+
+        return null;
+      }
+
       // ---------- Server REST JSON Chat Client (Strict 8s Timeout) ----------
       async function sendToGeminiRest(userText, imageInline = null) {
         if (!userText && !imageInline) return;
@@ -2641,24 +2983,17 @@
           state.activeRestAbort = null;
         }
 
-        // Fast instant close / return home command
-        if (!imageInline && CLOSE_MEDIA_RE.test(String(userText).trim())) {
-          closeCurrentApp();
-          appendChatMessage('model', 'বন্ধ করে দিয়েছি!');
-          speakText('বন্ধ করে দিয়েছি!');
-          return;
-        }
-
-        // Creator Attribution fast guarantee
-        if (!imageInline && CREATOR_ASK_RE.test(userText)) {
-          const isBn = isBengaliText(userText) || /tomake|ke|baniyeche/i.test(userText);
-          const creatorReply = isBn
-            ? 'আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!'
-            : 'I was created and developed by my boss RJ JIHAD!';
-          appendChatMessage('model', creatorReply);
-          state.happyUntil = performance.now() + 2600;
-          speakText(creatorReply);
-          return;
+        // 0ms Instant Local Fast-Path with Parallel Speech & Action
+        if (!imageInline) {
+          const fastMatch = tryInstantLocalFastPath(userText);
+          if (fastMatch) {
+            // Trigger action and speech in the exact same tick (0ms delay)
+            fastMatch.run();
+            if (fastMatch.happy) state.happyUntil = performance.now() + 2600;
+            appendChatMessage('model', fastMatch.reply, '0ms Fast-Path');
+            speakText(fastMatch.reply);
+            return;
+          }
         }
 
         const parts = [];
@@ -2677,7 +3012,7 @@
         try {
           await runRestTurnLoop();
         } catch (err) {
-          const msg = err instanceof Error ? err.message : 'Unable to connect to Aether server.';
+          const msg = err instanceof Error ? err.message : 'Unable to connect to Kyra server.';
           appendChatMessage('model', msg, 'Error');
           showSubtitle(msg, 5500);
           setCoreMode('idle');
@@ -3027,30 +3362,64 @@
           state.micListening = false;
           state.isListening = false;
           const clean = finalTranscript.trim();
+          const awakeNow = Date.now() < state.wakeWindowUntil;
+
           if (!clean) {
             if (state.coreMode === 'listening') setCoreMode('idle');
+            if (awakeNow || (state.settings.autoListen && !state.micPausedByUser)) {
+              scheduleZeroTapRestart(280);
+            }
+            return;
+          }
+
+          const { hasWakeWord, command } = parseWakeWordInput(clean);
+
+          // Strict Wake-Word Lock: ignore all speech unless "Kyra"/"কাইরা" is spoken or 10s awake window is active
+          if (!hasWakeWord && !awakeNow) {
+            if (state.coreMode === 'listening') setCoreMode('idle');
+            showSubtitle("Say 'কাইরা' or 'Kyra' to wake", 1600);
             if (state.settings.autoListen && !state.micPausedByUser) {
               scheduleZeroTapRestart(320);
             }
             return;
           }
 
-          if (STOP_LISTEN_RE.test(clean)) {
+          // Pure wake word spoken alone ("কাইরা" / "Kyra") -> reply & open 10s listening window
+          if (hasWakeWord && !command) {
+            appendChatMessage('user', clean, 'Wake Word');
+            state.happyUntil = performance.now() + 2000;
+            const wakeReply = 'জি বস, বলুন!';
+            appendChatMessage('model', wakeReply, 'Awake 10s');
+            speakText(wakeReply, () => {
+              openWakeWindow(10000);
+              scheduleZeroTapRestart(180);
+            });
+            return;
+          }
+
+          const effectiveCmd = hasWakeWord ? command : clean;
+          if (hasWakeWord) {
+            openWakeWindow(10000);
+          }
+
+          if (STOP_LISTEN_RE.test(effectiveCmd)) {
             state.micPausedByUser = true;
             state.settings.autoListen = false;
+            state.wakeWindowUntil = 0;
+            syncWakeWordBadge();
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             syncAutoListenPill();
             appendChatMessage('user', clean, 'Voice');
-            const pauseReply = isBengaliText(clean)
-              ? 'ঠিক আছে, আমি চুপ করছি। ডাকলে আবার শুনবো!'
-              : 'Okay, pausing listening. Tap the mic whenever you want me back!';
+            const pauseReply = isBengaliText(effectiveCmd)
+              ? 'ঠিক আছে বস, ডাকলে আবার শুনবো!'
+              : 'Okay boss, say Kyra whenever you need me!';
             appendChatMessage('model', pauseReply);
             speakText(pauseReply);
             return;
           }
 
-          appendChatMessage('user', clean, 'Voice');
-          sendToGeminiRest(clean);
+          appendChatMessage('user', effectiveCmd, hasWakeWord ? 'Voice (Kyra)' : 'Voice (Awake)');
+          sendToGeminiRest(effectiveCmd);
         };
 
         try {
@@ -3248,12 +3617,44 @@
         if (disp) disp.textContent = calcExpr;
       }
 
-      // ---------- Server Status Check ----------
-      function checkServerEngine() {
+      // ---------- Server & Native Bridge Status Check ----------
+      function updateBridgeAccessStatus() {
         const bridgeLabel = document.getElementById('bridgeStatusLabel');
-        if (bridgeLabel) {
-          bridgeLabel.textContent = window.AndroidBridge ? 'AndroidBridge Ready' : 'Web Fallback Mode';
+        const accessBadge = document.getElementById('bridgeAccessBadge');
+        const accessDot = document.getElementById('bridgeAccessDot');
+        const grantBtn = document.getElementById('btnGrantFullAccess');
+
+        const hasBridge = Boolean(window.AndroidBridge);
+        let fullAccess = false;
+        if (hasBridge && typeof window.AndroidBridge.isFullAccessGranted === 'function') {
+          try { fullAccess = Boolean(window.AndroidBridge.isFullAccessGranted()); } catch {}
         }
+
+        if (bridgeLabel) {
+          bridgeLabel.textContent = hasBridge ? 'AndroidBridge Ready' : 'Web Intent Mode';
+        }
+        if (accessBadge && accessDot) {
+          if (fullAccess) {
+            accessDot.className = 'h-2 w-2 rounded-full bg-emerald-400 shrink-0';
+            accessBadge.textContent = 'Native Phone Bridge (Accessibility): Connected';
+            accessBadge.className = 'text-[11px] text-emerald-200 truncate';
+            if (grantBtn) grantBtn.textContent = 'Access Granted';
+          } else if (hasBridge) {
+            accessDot.className = 'h-2 w-2 rounded-full bg-amber-400 shrink-0';
+            accessBadge.textContent = 'Native Phone Bridge (Accessibility): Permission Needed';
+            accessBadge.className = 'text-[11px] text-amber-200 truncate';
+            if (grantBtn) grantBtn.textContent = 'Grant Full Phone Access';
+          } else {
+            accessDot.className = 'h-2 w-2 rounded-full bg-sky-400 shrink-0';
+            accessBadge.textContent = 'Native Phone Bridge (Accessibility): Web Intents Active';
+            accessBadge.className = 'text-[11px] text-slate-300 truncate';
+            if (grantBtn) grantBtn.textContent = 'Grant Full Phone Access';
+          }
+        }
+      }
+
+      function checkServerEngine() {
+        updateBridgeAccessStatus();
         fetch('/api/gemini/status')
           .then((r) => r.json())
           .then((d) => {
@@ -3304,7 +3705,7 @@
         isPwaStandalone = true;
         deferredPwaPrompt = null;
         updatePwaInstallUI();
-        showToast('AETHER installed to Home Screen!');
+        showToast('KYRA installed to Home Screen!');
       });
 
       function buildAndroidProjectFiles() {
@@ -3460,6 +3861,31 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun callNumber(phone: String) {
+            val clean = phone.replace(Regex("[^0-9+]"), "")
+            if (clean.isNotEmpty()) {
+                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+
+        @JavascriptInterface
+        fun isFullAccessGranted(): Boolean {
+            return AutoActionService.instance != null
+        }
+
+        @JavascriptInterface
+        fun requestFullAccess() {
+            runOnUiThread {
+                if (AutoActionService.instance == null) {
+                    Toast.makeText(this@MainActivity, "Enable KYRA Accessibility Service for full phone control", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } else {
+                    Toast.makeText(this@MainActivity, "Full Phone Bridge already active!", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun setAlarm(minutes: Double, label: String) {
             val seconds = (minutes * 60).toInt().coerceAtLeast(1)
             val intent = Intent(AlarmClock.ACTION_SET_TIMER).apply {
@@ -3609,7 +4035,7 @@ class AutoActionService : AccessibilityService() {
 
     <application
         android:allowBackup="true"
-        android:label="AETHER"
+        android:label="KYRA"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar"
         android:usesCleartextTraffic="true">
@@ -3699,11 +4125,11 @@ dependencies {
 
         const stringsXml = `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AETHER</string>
+    <string name="app_name">KYRA</string>
 </resources>
 `;
 
-        const workflowYml = `name: Build AETHER AndroidBridge APK
+        const workflowYml = `name: Build KYRA AndroidBridge APK
 
 on:
   push:
@@ -3727,19 +4153,19 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: aether-androidbridge-debug
+          name: kyra-androidbridge-debug
           path: app/build/outputs/apk/debug/*.apk
 `;
 
-        const readmeMd = `# AETHER AndroidBridge APK (by RJ JIHAD)
+        const readmeMd = `# KYRA AndroidBridge APK (by RJ Jihad)
 
 Pre-configured live server URL: ${appUrl}
 
 ## Build Your APK Automatically on GitHub
 1. Create a new GitHub repository and push all files in this archive.
-2. Open the **Actions** tab on GitHub and run **Build AETHER AndroidBridge APK**.
+2. Open the **Actions** tab on GitHub and run **Build KYRA AndroidBridge APK**.
 3. Download the generated \`app-debug.apk\` artifact and install it on your Android phone.
-4. Enable **AETHER** inside Android **Settings > Accessibility** for hands-free app switching, scrolling, tapping, and auto-posting.
+4. Enable **KYRA** inside Android **Settings > Accessibility** for hands-free app switching, scrolling, tapping, and auto-posting.
 `;
 
         return {
@@ -3851,25 +4277,26 @@ Pre-configured live server URL: ${appUrl}
         // Avatar Click -> Sweet Wave + Greeting
         const waveAndGreet = () => {
           state.happyUntil = performance.now() + 2400;
-          const greeting = 'হ্যালো! আমি ইথার। আমাকে তৈরি করেছেন আরজে জিহাদ! বলুন কীভাবে সাহায্য করতে পারি?';
+          const greeting = 'হ্যালো! আমি কাইরা। আমাকে তৈরি করেছেন আমার বস RJ Jihad! বলুন কীভাবে সাহায্য করতে পারি?';
           appendChatMessage('model', greeting);
           speakText(greeting);
         };
         document.getElementById('animeAvatarSvg')?.addEventListener('click', waveAndGreet);
 
-        // Floating Pill Controls
-        document.getElementById('btnAutoListenPill')?.addEventListener('click', () => {
+        // Floating Pill Controls + Wake Banner
+        const toggleWakeListening = () => {
           unlockAudioPlayback(false);
           if (!state.settings.autoListen || state.micPausedByUser) {
             state.settings.autoListen = true;
             state.micPausedByUser = false;
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             syncAutoListenPill();
-            showToast('Auto-Listen ON');
+            showToast("Wake-Word Listening ON (Say 'কাইরা' or 'Kyra')");
             startZeroTapListening();
           } else {
             state.settings.autoListen = false;
             state.micPausedByUser = true;
+            state.wakeWindowUntil = 0;
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             if (state.recognition) {
               try { state.recognition.abort(); } catch {}
@@ -3879,13 +4306,21 @@ Pre-configured live server URL: ${appUrl}
             state.isListening = false;
             setCoreMode('idle');
             syncAutoListenPill();
-            showToast('Auto-Listen OFF');
+            showToast('Wake-Word Listening OFF');
           }
-        });
+        };
+        document.getElementById('btnAutoListenPill')?.addEventListener('click', toggleWakeListening);
+        document.getElementById('wakeWordStatusBtn')?.addEventListener('click', toggleWakeListening);
 
         document.getElementById('btnVoiceOrb')?.addEventListener('click', handleMicOrbToggle);
         document.getElementById('btnPillCamera')?.addEventListener('click', () => openVisionModal('camera'));
         document.getElementById('btnHistoryUpload')?.addEventListener('click', () => openVisionModal('upload'));
+
+        // Creator Showcase Card Close
+        document.getElementById('btnCloseCreatorCard')?.addEventListener('click', dismissCreatorShowcaseCard);
+        document.getElementById('creatorShowcaseModal')?.addEventListener('click', (e) => {
+          if (e.target?.id === 'creatorShowcaseModal') dismissCreatorShowcaseCard();
+        });
 
         // Settings Modal Openers (Corner + Pill)
         const openSettings = () => {
@@ -3897,12 +4332,47 @@ Pre-configured live server URL: ${appUrl}
           document.getElementById('settingRate').value = String(state.settings.rate);
           document.getElementById('rateValueLabel').textContent = Number(state.settings.rate).toFixed(2);
           document.getElementById('settingAutoListen').checked = Boolean(state.settings.autoListen);
+          applyCreatorPortraitToImages();
           document.getElementById('settingsModal')?.classList.remove('hidden');
         };
         document.getElementById('btnCornerSettings')?.addEventListener('click', openSettings);
         document.getElementById('btnPillSettings')?.addEventListener('click', openSettings);
         document.getElementById('btnCloseSettings')?.addEventListener('click', () => {
           document.getElementById('settingsModal')?.classList.add('hidden');
+        });
+
+        document.getElementById('creatorPortraitFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const rawDataUrl = String(reader.result || '');
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 480;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * scale));
+              c.height = Math.max(1, Math.round(img.height * scale));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              const compressed = c.toDataURL('image/jpeg', 0.88);
+              try {
+                localStorage.setItem(STORAGE_KEYS.PORTRAIT, compressed);
+              } catch {}
+              applyCreatorPortraitToImages();
+              showToast('Creator portrait updated!');
+            };
+            img.src = rawDataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btnResetCreatorPortrait')?.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEYS.PORTRAIT);
+          } catch {}
+          applyCreatorPortraitToImages();
+          showToast('Reset to default RJ Jihad portrait');
         });
 
         document.getElementById('settingPitch')?.addEventListener('input', (e) => {
@@ -3914,7 +4384,7 @@ Pre-configured live server URL: ${appUrl}
         document.getElementById('btnTestVoice')?.addEventListener('click', () => {
           state.settings.pitch = Number(document.getElementById('settingPitch').value);
           state.settings.rate = Number(document.getElementById('settingRate').value);
-          speakText('হ্যালো! আমি ইথার। আমাকে তৈরি করেছেন আরজে জিহাদ। Hi, I am speaking in a sweet voice!');
+          speakText('হ্যালো! আমি কাইরা। আমাকে তৈরি করেছেন আমার বস RJ Jihad!');
         });
         document.getElementById('btnSaveSettings')?.addEventListener('click', () => {
           state.settings.engineMode = document.getElementById('settingEngine').value;
@@ -3941,8 +4411,17 @@ Pre-configured live server URL: ${appUrl}
           const txt = input?.value.trim();
           if (!txt) return;
           input.value = '';
-          appendChatMessage('user', txt, 'Text');
-          sendToGeminiRest(txt);
+          const parsed = parseWakeWordInput(txt);
+          if (parsed.hasWakeWord && !parsed.command) {
+            appendChatMessage('user', txt, 'Wake');
+            appendChatMessage('model', 'জি বস, বলুন!');
+            openWakeWindow(10000);
+            speakText('জি বস, বলুন!');
+            return;
+          }
+          const cmd = parsed.hasWakeWord ? parsed.command : txt;
+          appendChatMessage('user', cmd, 'Text');
+          sendToGeminiRest(cmd);
         });
 
         document.querySelectorAll('.quick-prompt-btn').forEach((btn) => {
@@ -3960,6 +4439,18 @@ Pre-configured live server URL: ${appUrl}
           const log = document.getElementById('tabPanelChat');
           if (log) log.innerHTML = '';
           appendChatMessage('model', 'Conversation cleared! Speak anytime.');
+        });
+
+        document.getElementById('btnGrantFullAccess')?.addEventListener('click', () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.requestFullAccess === 'function') {
+            try {
+              window.AndroidBridge.requestFullAccess();
+              setTimeout(updateBridgeAccessStatus, 1200);
+              return;
+            } catch {}
+          }
+          showToast('Install the AndroidBridge APK (below) to enable Accessibility full phone access.');
+          document.getElementById('installAndroidCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
 
         // Notes & Timers
@@ -3982,10 +4473,6 @@ Pre-configured live server URL: ${appUrl}
         document.querySelectorAll('.app-chip').forEach((chip) => {
           chip.addEventListener('click', () => {
             const app = chip.getAttribute('data-app');
-            if (app === 'whatsapp') {
-              document.getElementById('waModal')?.classList.remove('hidden');
-              return;
-            }
             const res = openAppSafe(app);
             if (res.ok) logActionEntry(`Opened ${res.opened}`);
           });
@@ -4083,7 +4570,7 @@ Pre-configured live server URL: ${appUrl}
           if (body) {
             body.innerHTML = isIOS
               ? '<p>1. Tap the <strong>Share</strong> icon in Safari toolbar.</p><p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>'
-              : '<p>Open your browser menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong> to run AETHER fullscreen.</p>';
+              : '<p>Open your browser menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong> to run KYRA fullscreen.</p>';
           }
           document.getElementById('iosInstallModal')?.classList.remove('hidden');
         });
@@ -4174,6 +4661,7 @@ Pre-configured live server URL: ${appUrl}
       function boot() {
         if (window.lucide) window.lucide.createIcons();
         applyOutfitTheme(state.settings.outfitTheme);
+        applyCreatorPortraitToImages();
         initBokehCanvas();
         startAvatarAnimationLoop();
         checkServerEngine();
@@ -4188,11 +4676,12 @@ Pre-configured live server URL: ${appUrl}
         state.micListening = false;
         state.settings.autoListen = false;
         state.micPausedByUser = true;
+        state.wakeWindowUntil = 0;
         setCoreMode('idle');
         syncAutoListenPill();
 
-        appendChatMessage('model', 'হ্যালো! আমি ইথার। কথা বলতে মাইকে ট্যাপ করুন অথবা নিচে লিখুন ✨');
-        showSubtitle('হ্যালো! আমি ইথার — কথা বলতে মাইকে ট্যাপ করুন ✨', 3600);
+        appendChatMessage('model', 'হ্যালো! আমি কাইরা। আমাকে ডাকতে বলুন "কাইরা" বা "Kyra" ✨');
+        showSubtitle('হ্যালো! আমি কাইরা — বলতে পারেন "কাইরা" বা "Kyra" ✨', 3600);
 
         // Unlock audio playback on very first user gesture (Mobile Chrome / iOS Safari fix)
         const firstTapUnlock = () => unlockAudioPlayback(false);

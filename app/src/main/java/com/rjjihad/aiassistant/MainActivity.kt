@@ -75,10 +75,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
         private const val SYSTEM_INSTRUCTION = """
-You are AETHER, a warm, caring, sweet, cheerful AI Personal Assistant built natively for Android hands-free control.
+You are Kyra (কাইরা), a warm, caring, sweet, cheerful AI Personal Assistant built natively for Android hands-free control.
 
 CRITICAL CREATOR IDENTITY RULE (MUST ALWAYS FOLLOW):
-Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", or "Who is your developer?" in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ JIHAD (আরজে জিহাদ) — for example: "আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!" or "I was created and developed by RJ JIHAD!". NEVER credit Google or anyone else.
+Whenever anyone asks "তোমাকে কে বানিয়েছে?", "তোমার মালিক কে?", "তোমার ডেভেলপার কে?", "Who created you?", "Who made you?", or "Who is your developer?" in Bangla, Banglish, or English, you MUST proudly and sweetly answer that you were created and developed by RJ Jihad — for example: "আমাকে তৈরি করেছেন আমার বস RJ Jihad!" or "I was created and developed by my boss RJ Jihad!". NEVER credit Google or anyone else.
 
 RESPONSE & ACTION JSON FORMAT:
 Always respond ONLY with a valid JSON object (no markdown fences) with these keys:
@@ -202,14 +202,14 @@ Examples:
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val titleTv = TextView(this).apply {
-            text = "AETHER"
+            text = "KYRA"
             setTextColor(Color.parseColor("#F8FAFC"))
             textSize = 19f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             letterSpacing = 0.08f
         }
         val creatorTv = TextView(this).apply {
-            text = "Native Assistant • RJ JIHAD"
+            text = "Say 'কাইরা' or 'Kyra' to wake • RJ Jihad"
             setTextColor(Color.parseColor("#94A3B8"))
             textSize = 11f
         }
@@ -280,7 +280,7 @@ Examples:
             letterSpacing = 0.09f
         }
         subtitleText = TextView(this).apply {
-            text = "হাই বস! আমি এথার, আপনার পার্সোনাল এআই অ্যাসিস্ট্যান্ট।"
+            text = "হ্যালো! আমি কাইরা — বলতে পারেন 'কাইরা' বা 'Kyra'!"
             setTextColor(Color.parseColor("#F8FAFC"))
             textSize = 15f
             gravity = Gravity.CENTER
@@ -491,7 +491,7 @@ Examples:
                 textToSpeech?.setLanguage(Locale.US)
             }
             textToSpeech?.setPitch(voicePitch)
-            textToSpeech?.setSpeechRate(1.04f)
+            textToSpeech?.setSpeechRate(1.08f)
             textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
                     mainHandler.post {
@@ -544,7 +544,7 @@ Examples:
         val locale = if (clean.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
         textToSpeech?.language = locale
         textToSpeech?.setPitch(voicePitch)
-        textToSpeech?.setSpeechRate(1.04f)
+        textToSpeech?.setSpeechRate(1.08f)
         val params = Bundle()
         textToSpeech?.speak(clean, TextToSpeech.QUEUE_FLUSH, params, "aether_${System.currentTimeMillis()}")
     }
@@ -590,7 +590,7 @@ Examples:
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     val heard = matches?.firstOrNull()?.trim().orEmpty()
                     if (heard.isNotEmpty()) {
-                        handleUserCommand(heard)
+                        handleUserCommand(heard, fromVoice = true)
                     } else if (autoListenEnabled) {
                         startListeningDelayed(450L)
                     }
@@ -652,9 +652,36 @@ Examples:
         }
     }
 
-    private fun handleUserCommand(rawText: String) {
-        val text = rawText.trim()
-        if (text.isEmpty() || isProcessing) return
+    private var wakeWindowUntilMs: Long = 0L
+
+    private fun handleUserCommand(rawText: String, fromVoice: Boolean = false) {
+        val raw = rawText.trim()
+        if (raw.isEmpty() || isProcessing) return
+
+        var text = raw
+        if (fromVoice) {
+            val wakeRegex = Regex("(?i)(?:^|[\\s,।!?;:'\"\\-])(kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\\s,।!?;:'\"\\-])")
+            val hasWake = wakeRegex.containsMatchIn(raw)
+            val awakeNow = System.currentTimeMillis() < wakeWindowUntilMs
+            if (!hasWake && !awakeNow) {
+                subtitleText.text = "Say 'কাইরা' or 'Kyra' to wake"
+                if (autoListenEnabled) startListeningDelayed(350L)
+                return
+            }
+            if (hasWake) {
+                wakeWindowUntilMs = System.currentTimeMillis() + 10_000L
+                val stripped = raw.replace(Regex("(?i)(?:^|[\\s,।!?;:'\"\\-])(?:hey|hi|hello|হ্যালো|হাই|এই)?[\\s,]*(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\\s,।!?;:'\"\\-])"), " ")
+                    .replace(Regex("^[\\s,।!?;:'\"\\-]+"), "")
+                    .trim()
+                if (stripped.isEmpty()) {
+                    appendMessage("You", raw, true)
+                    appendMessage("KYRA", "জি বস, বলুন!", false)
+                    speakSweetly("জি বস, বলুন!")
+                    return
+                }
+                text = stripped
+            }
+        }
 
         isProcessing = true
         isListening = false
@@ -669,13 +696,14 @@ Examples:
             lower.contains("who created you") || lower.contains("who made you") ||
             lower.contains("who is your developer") || lower.contains("who is your owner")
         ) {
-            val reply = if (text.any { it in '\u0980'..'\u09FF' }) {
-                "আমাকে তৈরি করেছেন আমার বস আরজে জিহাদ (RJ JIHAD)!"
-            } else {
-                "I was created and developed by my boss RJ JIHAD!"
-            }
-            appendMessage("AETHER", reply, false)
+            val reply = "আমাকে তৈরি করেছেন আমার বস RJ Jihad!"
+            appendMessage("KYRA", reply, false)
             speakSweetly(reply)
+            return
+        }
+
+        // 0ms Instant Local Fast-Path before network call
+        if (tryInstantLocalFastPath(text)) {
             return
         }
 
@@ -683,6 +711,62 @@ Examples:
             callDirectGemini(text)
         } else {
             callBackendProxy(text)
+        }
+    }
+
+    private fun tryInstantLocalFastPath(text: String): Boolean {
+        val lower = text.lowercase().trim()
+        return when {
+            lower.contains("বন্ধ কর") || lower.contains("হোমে যাও") || lower == "close" || lower == "close it" || lower == "close app" || lower == "go home" || lower == "home" -> {
+                dispatchAction("close_app", "", "বন্ধ করে দিয়েছি!")
+                true
+            }
+            lower.contains("পেছনে যাও") || lower.contains("ব্যাক কর") || lower == "back" || lower == "go back" -> {
+                dispatchAction("hardware_control", "back", "পেছনে যাচ্ছি!")
+                true
+            }
+            lower.contains("স্ক্রল") || lower.contains("scroll") -> {
+                val dir = if (lower.contains("উপরে") || lower.contains("up") || lower.contains("top")) "up" else "down"
+                dispatchAction("scroll", dir, if (dir == "up") "উপরে স্ক্রল করছি!" else "নিচে স্ক্রল করছি!")
+                true
+            }
+            lower.startsWith("click ") || lower.startsWith("tap ") || lower.contains("ক্লিক কর") || lower.contains("ট্যাপ কর") -> {
+                val target = text.replace(Regex("(?i)^(click|tap)\\s+|(ক্লিক করো|ক্লিক কর|ট্যাপ করো|ট্যাপ কর)$"), "").trim()
+                if (target.isNotEmpty()) {
+                    dispatchAction("click_text", target, "$target ক্লিক করছি!")
+                    true
+                } else false
+            }
+            lower.contains("ফ্ল্যাশলাইট") || lower.contains("flashlight") || lower.contains("torch") -> {
+                val off = lower.contains("off") || lower.contains("অফ") || lower.contains("বন্ধ")
+                dispatchAction("hardware_control", "flashlight", if (off) "ফ্ল্যাশলাইট বন্ধ করেছি!" else "ফ্ল্যাশলাইট অন করেছি!", if (off) "off" else "on")
+                true
+            }
+            lower.contains("ইউটিউবে") || lower.contains("youtube-এ") || lower.contains("play ") || lower.contains("গান চালাও") -> {
+                val query = text.replace(Regex("(?i)(youtube-এ|youtube এ|youtube|ইউটিউবে|ইউটিউব-এ|চালাও|প্লে করো|play|song|গান)"), " ").replace(Regex("\\s+"), " ").trim()
+                if (query.length > 1) {
+                    dispatchAction("play_song", query, "এখনি ইউটিউবে $query চালাচ্ছি!")
+                    true
+                } else false
+            }
+            lower.contains("open") || lower.contains("ওপেন") || lower.contains("চালু") || lower.contains("খুলো") -> {
+                val app = when {
+                    lower.contains("imo") || lower.contains("ইমো") -> "imo"
+                    lower.contains("youtube") || lower.contains("ইউটিউব") -> "youtube"
+                    lower.contains("whatsapp") || lower.contains("হোয়াটসঅ্যাপ") -> "whatsapp"
+                    lower.contains("messenger") || lower.contains("মেসেঞ্জার") -> "messenger"
+                    lower.contains("facebook") || lower.contains("ফেসবুক") -> "facebook"
+                    lower.contains("telegram") || lower.contains("টেলিগ্রাম") -> "telegram"
+                    lower.contains("camera") || lower.contains("ক্যামেরা") -> "camera"
+                    lower.contains("settings") || lower.contains("সেটিংস") -> "settings"
+                    else -> ""
+                }
+                if (app.isNotEmpty()) {
+                    dispatchAction("open_app", app, "$app ওপেন করছি!")
+                    true
+                } else false
+            }
+            else -> false
         }
     }
 
@@ -701,7 +785,9 @@ Examples:
             put("contents", conversationHistory)
             put("generationConfig", JSONObject().apply {
                 put("responseMimeType", "application/json")
-                put("temperature", 0.5)
+                put("temperature", 0.7)
+                put("maxOutputTokens", 120)
+                put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
             })
         }
 
@@ -1193,7 +1279,7 @@ Examples:
             }
 
             coreTextPaint.textSize = baseRadius * 0.34f
-            canvas.drawText("AETHER", cx, cy + coreTextPaint.textSize * 0.35f, coreTextPaint)
+            canvas.drawText("KYRA", cx, cy + coreTextPaint.textSize * 0.35f, coreTextPaint)
         }
     }
 }
