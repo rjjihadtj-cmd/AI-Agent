@@ -1318,6 +1318,7 @@
 
       const MALE_VOICE_RE = /(\b(male|man|boy|david|mark|george|daniel|james|alex|richard|paul|ryan|christopher|ravi|hemant|prabhat|bashkar|arjun|pradeep|madhur|rishi|guy|thomas|fred|oliver|william|aaron|reed|rocko|eddy|grandpa|jacques)\b|bn-(?:bd|in)-x-(?:ban|bng)|bng-local|ban-local)/i;
       const STOP_LISTEN_RE = /(চুপ করো|চুপ থাকো|শোনা বন্ধ করো|বন্ধ হও|stop listening|mute mic|be quiet|pause listening)/i;
+      const SLEEP_SESSION_RE = /(?:(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)[\s,।!\-]*?(?:ঘুমাও|ঘুমান|ঘুমা|sleep|go to sleep|sleep mode)|^(?:ঘুমাও|ঘুমান|ঘুমা|kyra sleep|sleep mode|go to sleep)$)/i;
       const BARGE_IN_STOP_RE = /(?:(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)[\s,।!\-]*?(?:থামো|থামুন|থাম|চুপ|স্টপ|stop|quiet|cancel|shut up)|^(?:থামো|থামুন|থাম|স্টপ|stop|stop speaking)$)/i;
       const CLOSE_MEDIA_RE = /^(বন্ধ করো|বন্ধ করে দাও|অ্যাপ বন্ধ করো|হোমে যাও|হোম স্ক্রিনে যাও|close|close it|close card|close youtube|close video|close app|stop video|go home|back home)$/i;
       const CREATOR_ASK_RE = /(তোমাকে কে বানিয়েছে|তোমাকে কে বানিয়েছে|কে বানিয়েছে তোমাকে|কে বানিয়েছে তোমাকে|তোমাকে কে তৈরি করেছে|তোমার মালিক কে|তোমার ডেভেলপার কে|who created you|who made you|who built you|who is your developer|who is your creator|tomake ke baniyeche|tomar malik ke)/i;
@@ -1337,6 +1338,7 @@
         gestureTimer: null,
         micPausedByUser: true,
         bargeInArmed: false,
+        isSessionAwake: false,
         wakeWindowUntil: 0,
         wakeCountdownTimer: null,
         creatorCardTimer: null,
@@ -1726,29 +1728,39 @@
       function syncWakeWordBadge() {
         const btn = document.getElementById('wakeWordStatusBtn');
         if (!btn) return;
-        const remMs = state.wakeWindowUntil - Date.now();
-        if (remMs > 0) {
-          const secs = Math.ceil(remMs / 1000);
-          btn.textContent = `Awake (${secs}s) — বলুন...`;
-          btn.className = 'text-[11px] font-medium tracking-wide text-emerald-200 bg-emerald-500/15 border border-emerald-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap tabular-nums';
+        if (state.isSessionAwake) {
+          btn.textContent = 'Active — শুনছি বলুন...';
+          btn.className = 'text-[11px] font-medium tracking-wide text-emerald-200 bg-emerald-500/15 border border-emerald-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap';
         } else {
           btn.textContent = "Say 'কাইরা' or 'Kyra' to wake";
           btn.className = 'text-[11px] font-medium tracking-wide text-sky-200/85 hover:text-white bg-slate-900/55 border border-sky-300/20 hover:border-sky-300/45 rounded-lg px-3 py-1 transition whitespace-nowrap';
         }
       }
 
-      function openWakeWindow(durationMs = 10000) {
-        state.wakeWindowUntil = Date.now() + durationMs;
-        syncWakeWordBadge();
+      function enterSessionWakeMode() {
         clearInterval(state.wakeCountdownTimer);
-        state.wakeCountdownTimer = setInterval(() => {
-          if (Date.now() >= state.wakeWindowUntil) {
-            state.wakeWindowUntil = 0;
-            clearInterval(state.wakeCountdownTimer);
-            state.wakeCountdownTimer = null;
-          }
-          syncWakeWordBadge();
-        }, 400);
+        state.wakeCountdownTimer = null;
+        state.isSessionAwake = true;
+        state.wakeWindowUntil = Number.MAX_SAFE_INTEGER;
+        state.settings.autoListen = true;
+        state.micPausedByUser = false;
+        state.bargeInArmed = true;
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+        requestScreenWakeLock();
+        startPersistentMediaSession();
+        syncWakeWordBadge();
+      }
+
+      function exitSessionWakeMode() {
+        clearInterval(state.wakeCountdownTimer);
+        state.wakeCountdownTimer = null;
+        state.isSessionAwake = false;
+        state.wakeWindowUntil = 0;
+        syncWakeWordBadge();
+      }
+
+      function openWakeWindow() {
+        enterSessionWakeMode();
       }
 
       function syncAutoListenPill() {
@@ -2314,9 +2326,9 @@
         }
       }
 
-      function scheduleZeroTapRestart(delayMs = 280) {
+      function scheduleZeroTapRestart(delayMs = 250) {
         clearTimeout(state.restartListenTimer);
-        const awakeActive = Date.now() < state.wakeWindowUntil;
+        const awakeActive = state.isSessionAwake;
         const canBargeIn = (state.ttsSpeaking || state.isSpeaking) && state.bargeInArmed;
         if (!awakeActive && !canBargeIn && (!state.settings.autoListen || state.micPausedByUser)) return;
 
@@ -2326,10 +2338,10 @@
 
         state.restartListenTimer = setTimeout(() => {
           if (state.isProcessing) {
-            scheduleZeroTapRestart(320);
+            scheduleZeroTapRestart(250);
             return;
           }
-          const stillAwake = Date.now() < state.wakeWindowUntil;
+          const stillAwake = state.isSessionAwake;
           const stillBargeIn = (state.ttsSpeaking || state.isSpeaking) && state.bargeInArmed;
           if ((stillAwake || stillBargeIn || (state.settings.autoListen && !state.micPausedByUser)) && !state.micListening) {
             startZeroTapListening(stillAwake || stillBargeIn);
@@ -2373,7 +2385,7 @@
             setCoreMode('speaking');
             scheduleSpeechGestures();
 
-            if ((state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) && !state.micListening) {
+            if ((state.bargeInArmed || state.isSessionAwake || (state.settings.autoListen && !state.micPausedByUser)) && !state.micListening) {
               scheduleZeroTapRestart(220);
             }
 
@@ -2472,7 +2484,7 @@
         setCoreMode('speaking');
         scheduleSpeechGestures();
 
-        if ((state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) && !state.micListening) {
+        if ((state.bargeInArmed || state.isSessionAwake || (state.settings.autoListen && !state.micPausedByUser)) && !state.micListening) {
           scheduleZeroTapRestart(240);
         }
 
@@ -2664,7 +2676,7 @@
             });
             navigator.mediaSession.playbackState = 'playing';
             navigator.mediaSession.setActionHandler('play', () => {
-              openWakeWindow(10000);
+              enterSessionWakeMode();
               startZeroTapListening(true);
             });
             navigator.mediaSession.setActionHandler('pause', () => {
@@ -3343,15 +3355,13 @@
         logActionEntry(`Notification (${app}): ${who}`);
         appendChatMessage('model', announcement, `${app} Notification`);
         state.happyUntil = performance.now() + 2400;
-        openWakeWindow(15000);
+        enterSessionWakeMode();
 
         const busyNow = state.isProcessing || state.isSpeaking || state.ttsSpeaking || Date.now() < state.speechCooldownUntil;
         if (!busyNow && (state.ttsUnlocked || state.audioUnlocked)) {
           speakText(announcement, () => {
-            openWakeWindow(15000);
-            state.micPausedByUser = false;
-            state.bargeInArmed = true;
-            scheduleZeroTapRestart(480);
+            enterSessionWakeMode();
+            scheduleZeroTapRestart(250);
           });
         } else {
           state.pendingBatteryAlert = announcement;
@@ -3474,8 +3484,10 @@
         }
       }
 
-      function playSongDirectly(query = '') {
-        const cleanQuery = String(query || '').trim() || 'top music';
+      function launchYouTubeAndAutoPlay(cleanQuery) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.startBackgroundService === 'function') {
+          try { window.AndroidBridge.startBackgroundService(); } catch {}
+        }
 
         if (window.AndroidBridge && typeof window.AndroidBridge.playSongDirectly === 'function') {
           try {
@@ -3485,12 +3497,44 @@
           } catch {}
         }
 
+        if (window.AndroidBridge && typeof window.AndroidBridge.openApp === 'function') {
+          try {
+            window.AndroidBridge.openApp('YouTube');
+            logActionEntry(`AndroidBridge.openApp("YouTube") + 1800ms autoClick("${cleanQuery}")`);
+            setTimeout(() => {
+              try {
+                if (typeof window.AndroidBridge.autoClickFirstVideo === 'function') {
+                  window.AndroidBridge.autoClickFirstVideo(cleanQuery);
+                }
+              } catch {}
+            }, 1800);
+            return { ok: true, playing: cleanQuery, nativeBridge: true, autoClickFallback: true };
+          } catch {}
+        }
+
         const vndUri = `vnd.youtube://results?search_query=${encodeURIComponent(cleanQuery)}`;
         const intentUri = `intent://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}#Intent;package=com.google.android.youtube;scheme=https;end`;
         launchAndroidUri(vndUri, intentUri);
 
         logActionEntry(`Direct YouTube: ${cleanQuery}`);
         return { ok: true, playing: cleanQuery, vndUri, intentUri };
+      }
+
+      function playSongDirectly(query = '', withSweetIntro = false) {
+        const cleanQuery = String(query || '').trim() || 'top music';
+        if (withSweetIntro) {
+          const introReply = `এক্ষুনি ইউটিউবে ${cleanQuery} চালিয়ে দিচ্ছি বস~`;
+          appendChatMessage('model', introReply, 'YouTube Auto-Play');
+          state.happyUntil = performance.now() + 2200;
+          speakText(introReply, () => {
+            if (state.isSessionAwake) scheduleZeroTapRestart(250);
+          });
+          setTimeout(() => {
+            launchYouTubeAndAutoPlay(cleanQuery);
+          }, 260);
+          return { ok: true, playing: cleanQuery, introSpoken: true };
+        }
+        return launchYouTubeAndAutoPlay(cleanQuery);
       }
 
       function openAppSafe(appName, extraQuery = '') {
@@ -4308,14 +4352,28 @@
           };
         }
 
-        // 1b. Voice Interrupt / Stop Speaking command
+        // 1b. Sleep Wake-Session ("কাইরা, ঘুমাও" / "Kyra sleep")
+        if (SLEEP_SESSION_RE.test(text)) {
+          const sleepReply = isBengaliText(text)
+            ? 'ঠিক আছে বস, ঘুমাতে গেলাম! আবার ডাকলে "কাইরা" বলুন।'
+            : 'Okay boss, going to sleep! Just say Kyra whenever you need me.';
+          return {
+            reply: sleepReply,
+            run: () => {
+              exitSessionWakeMode();
+              logActionEntry('Wake-Session Sleep');
+            },
+          };
+        }
+
+        // 1c. Voice Interrupt / Stop Speaking command
         if (BARGE_IN_STOP_RE.test(text)) {
           return {
             reply: '',
             silent: true,
             run: () => {
               stopAllSpeech();
-              openWakeWindow(10000);
+              enterSessionWakeMode();
               showSubtitle('থামলাম বস, বলুন...', 2200);
               logActionEntry('Voice Barge-In Stop');
             },
@@ -4655,7 +4713,7 @@
           };
         }
 
-        // 8. Direct YouTube Song / Video Auto-Play
+        // 8. Direct YouTube Song / Video Auto-Play (Speak sweetly first, then auto-open & auto-click first video)
         const isPlayCmd = /(?:ইউটিউবে|ইউটিউব-এ|youtube-এ|youtube এ|গান|play\s+|চালাও|শোনাও)/i.test(text);
         if (isPlayCmd && !/(?:ওপেন|open|খুলো|খোলো|চালু করো)\s*(?:youtube|ইউটিউব)?$/i.test(text)) {
           const cleanedQuery = text
@@ -4664,8 +4722,8 @@
             .trim();
           if (cleanedQuery.length > 1) {
             return {
-              reply: `এখনি ইউটিউবে ${cleanedQuery} চালাচ্ছি!`,
-              run: () => playSongDirectly(cleanedQuery),
+              asyncHandover: true,
+              run: () => playSongDirectly(cleanedQuery, true),
             };
           }
         }
@@ -5171,7 +5229,7 @@
                 state.activeRestAbort = null;
               }
               state.isProcessing = false;
-              openWakeWindow(10000);
+              enterSessionWakeMode();
               setCoreMode('listening');
               showSubtitle('শুনছি বস, বলুন...', 2200);
               logActionEntry('Emergency Voice Stop (Barge-In)');
@@ -5201,8 +5259,8 @@
             showSubtitle('Allow microphone permission or use History & Tools text chat.', 5000);
             return;
           }
-          if (bargeInTriggered || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) {
-            scheduleZeroTapRestart(550);
+          if (bargeInTriggered || state.isSessionAwake || (state.settings.autoListen && !state.micPausedByUser)) {
+            scheduleZeroTapRestart(250);
           }
         };
 
@@ -5218,60 +5276,76 @@
           // Strict anti-echo & single-answer guard: discard any buffered speech if thinking, speaking, or cooling down
           if (state.isProcessing || state.ttsSpeaking || state.isSpeaking || Date.now() < state.speechCooldownUntil) {
             finalTranscript = '';
-            if (state.bargeInArmed || (state.settings.autoListen && !state.micPausedByUser) || Date.now() < state.wakeWindowUntil) {
-              scheduleZeroTapRestart(480);
+            if (state.bargeInArmed || state.isSessionAwake || (state.settings.autoListen && !state.micPausedByUser)) {
+              scheduleZeroTapRestart(250);
             }
             return;
           }
 
           const clean = finalTranscript.trim();
-          const awakeNow = Date.now() < state.wakeWindowUntil;
+          const awakeNow = state.isSessionAwake;
 
           if (!clean) {
             if (state.coreMode === 'listening') setCoreMode('idle');
             if (awakeNow || (state.settings.autoListen && !state.micPausedByUser)) {
-              scheduleZeroTapRestart(320);
+              scheduleZeroTapRestart(250);
             }
             return;
           }
 
           const { hasWakeWord, command } = parseWakeWordInput(clean);
 
-          // Strict Wake-Word Lock: ignore all speech unless "Kyra"/"কাইরা" is spoken or 10s awake window is active
+          // Strict Wake-Word Lock: ignore speech until woken once, then stay continuously awake
           if (!hasWakeWord && !awakeNow) {
             if (state.coreMode === 'listening') setCoreMode('idle');
             showSubtitle("Say 'কাইরা' or 'Kyra' to wake", 1600);
             if (state.settings.autoListen && !state.micPausedByUser) {
-              scheduleZeroTapRestart(320);
+              scheduleZeroTapRestart(250);
             }
             return;
           }
 
-          // Pure wake word spoken alone ("কাইরা" / "Kyra") -> reply & open 10s listening window after 450ms cooldown
+          // Explicit Sleep Session command ("কাইরা, ঘুমাও" / "Kyra sleep")
+          if (SLEEP_SESSION_RE.test(clean) || SLEEP_SESSION_RE.test(command)) {
+            exitSessionWakeMode();
+            appendChatMessage('user', clean, 'Sleep');
+            const sleepReply = isBengaliText(clean)
+              ? 'ঠিক আছে বস, ঘুমাতে গেলাম! আবার ডাকলে "কাইরা" বলুন।'
+              : 'Okay boss, going to sleep! Just say Kyra whenever you need me.';
+            appendChatMessage('model', sleepReply);
+            speakText(sleepReply, () => {
+              if (state.settings.autoListen && !state.micPausedByUser) {
+                scheduleZeroTapRestart(250);
+              }
+            });
+            return;
+          }
+
+          // Pure wake word spoken alone ("কাইরা" / "Kyra") -> latch Persistent Wake-Session ON
           if (hasWakeWord && !command) {
             appendChatMessage('user', clean, 'Wake Word');
             state.happyUntil = performance.now() + 2000;
-            const wakeReply = 'জি বস, বলুন!';
-            appendChatMessage('model', wakeReply, 'Awake 10s');
-            openWakeWindow(10000);
+            const wakeReply = 'জি বস, শুনছি বলুন!';
+            appendChatMessage('model', wakeReply, 'Session Active');
+            enterSessionWakeMode();
             speakText(wakeReply, () => {
-              openWakeWindow(10000);
-              scheduleZeroTapRestart(480);
+              if (state.isSessionAwake) {
+                scheduleZeroTapRestart(250);
+              }
             });
             return;
           }
 
           const effectiveCmd = hasWakeWord ? command : clean;
-          if (hasWakeWord) {
-            openWakeWindow(10000);
+          if (hasWakeWord || !state.isSessionAwake) {
+            enterSessionWakeMode();
           }
 
           if (STOP_LISTEN_RE.test(effectiveCmd)) {
             state.micPausedByUser = true;
             state.bargeInArmed = false;
             state.settings.autoListen = false;
-            state.wakeWindowUntil = 0;
-            syncWakeWordBadge();
+            exitSessionWakeMode();
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             syncAutoListenPill();
             appendChatMessage('user', clean, 'Voice');
@@ -5283,7 +5357,7 @@
             return;
           }
 
-          appendChatMessage('user', effectiveCmd, hasWakeWord ? 'Voice (Kyra)' : 'Voice (Awake)');
+          appendChatMessage('user', effectiveCmd, hasWakeWord ? 'Voice (Kyra)' : 'Voice (Active)');
           sendToGeminiRest(effectiveCmd);
         };
 
@@ -5293,7 +5367,11 @@
           state.micListening = false;
           state.isListening = false;
           if (!state.ttsSpeaking && !state.isSpeaking) setCoreMode('idle');
-          showSubtitle('Tap mic again to start voice recognition.', 3500);
+          if (state.isSessionAwake) {
+            scheduleZeroTapRestart(250);
+          } else {
+            showSubtitle('Tap mic again to start voice recognition.', 3500);
+          }
         }
       }
 
@@ -5315,15 +5393,14 @@
 
         if (state.coreMode === 'speaking' || state.coreMode === 'gesturing') {
           stopAllSpeech();
-          state.micPausedByUser = false;
-          state.bargeInArmed = true;
-          openWakeWindow(10000);
+          enterSessionWakeMode();
           scheduleZeroTapRestart(200);
           return;
         }
 
         if (state.isListening || state.micListening) {
           state.micPausedByUser = true;
+          exitSessionWakeMode();
           stopGeminiLiveMic();
           if (state.recognition) {
             try { state.recognition.stop(); } catch {}
@@ -5331,8 +5408,12 @@
           state.micListening = false;
           state.isListening = false;
           setCoreMode('idle');
+          syncAutoListenPill();
           return;
         }
+
+        enterSessionWakeMode();
+        syncAutoListenPill();
 
         if (state.settings.engineMode === 'live') {
           try {
@@ -6483,24 +6564,14 @@ Pre-configured live server URL: ${appUrl}
         };
         document.getElementById('animeAvatarSvg')?.addEventListener('click', waveAndGreet);
 
-        // Floating Pill Controls + Wake Banner
+        // Floating Pill Controls + Persistent Wake-Session Toggle
         const toggleWakeListening = () => {
           unlockAudioPlayback(false);
-          if (!state.settings.autoListen || state.micPausedByUser) {
-            state.settings.autoListen = true;
-            state.micPausedByUser = false;
-            state.bargeInArmed = true;
-            saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-            syncAutoListenPill();
-            requestScreenWakeLock();
-            startPersistentMediaSession();
-            showToast("Wake-Word Listening ON (Say 'কাইরা' or 'Kyra')");
-            startZeroTapListening();
-          } else {
+          if (state.isSessionAwake || (state.settings.autoListen && !state.micPausedByUser)) {
             state.settings.autoListen = false;
             state.micPausedByUser = true;
             state.bargeInArmed = false;
-            state.wakeWindowUntil = 0;
+            exitSessionWakeMode();
             saveJson(STORAGE_KEYS.SETTINGS, state.settings);
             releaseScreenWakeLock();
             if (state.recognition) {
@@ -6511,7 +6582,12 @@ Pre-configured live server URL: ${appUrl}
             state.isListening = false;
             setCoreMode('idle');
             syncAutoListenPill();
-            showToast('Wake-Word Listening OFF');
+            showToast('Sleep Mode — Say or tap Kyra to wake');
+          } else {
+            enterSessionWakeMode();
+            syncAutoListenPill();
+            showToast('Active — শুনছি বলুন...');
+            startZeroTapListening(true);
           }
         };
         document.getElementById('btnAutoListenPill')?.addEventListener('click', toggleWakeListening);
@@ -6642,9 +6718,9 @@ Pre-configured live server URL: ${appUrl}
           const parsed = parseWakeWordInput(txt);
           if (parsed.hasWakeWord && !parsed.command) {
             appendChatMessage('user', txt, 'Wake');
-            appendChatMessage('model', 'জি বস, বলুন!');
-            openWakeWindow(10000);
-            speakText('জি বস, বলুন!');
+            appendChatMessage('model', 'জি বস, শুনছি বলুন!');
+            enterSessionWakeMode();
+            speakText('জি বস, শুনছি বলুন!');
             return;
           }
           const cmd = parsed.hasWakeWord ? parsed.command : txt;
@@ -6963,6 +7039,7 @@ Pre-configured live server URL: ${appUrl}
         state.settings.autoListen = false;
         state.micPausedByUser = true;
         state.bargeInArmed = false;
+        state.isSessionAwake = false;
         state.wakeWindowUntil = 0;
         setCoreMode('idle');
         syncAutoListenPill();

@@ -11,6 +11,9 @@ import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
@@ -23,6 +26,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -39,6 +43,7 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
         private const val CHANNEL_ID = "kyra_bg_agent_channel"
         private const val NOTIF_ID = 4091
         private val WAKE_RE = Regex("(?i)(?:^|[\\s,।!?;:'\"\\-])(kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)(?=$|[\\s,।!?;:'\"\\-])")
+        private val SLEEP_RE = Regex("(?i)(?:ঘুমাও|ঘুমান|sleep|go to sleep|sleep mode)")
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -49,7 +54,8 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
     private var isListening = false
-    private var awakeUntilMs = 0L
+    private var sessionAwake = false
+    private var duckFocusRequest: AudioFocusRequest? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -73,7 +79,9 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         isRunning = false
+        sessionAwake = false
         mainHandler.removeCallbacksAndMessages(null)
+        abandonDuckAudioFocus()
         try { speechRecognizer?.destroy() } catch (_: Exception) {}
         try {
             textToSpeech?.stop()
@@ -152,13 +160,14 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
             session.setPlaybackState(state)
             session.setCallback(object : MediaSession.Callback() {
                 override fun onPlay() {
-                    awakeUntilMs = System.currentTimeMillis() + 10_000L
-                    speakSweetly("জি বস, বলুন!")
-                    scheduleListen(200L)
+                    sessionAwake = true
+                    speakSweetly("জি বস, শুনছি বলুন!")
+                    scheduleListen(250L)
                 }
 
                 override fun onPause() {
                     textToSpeech?.stop()
+                    abandonDuckAudioFocus()
                 }
             })
             session.isActive = true
@@ -230,9 +239,9 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
                     }
                     MotionEvent.ACTION_UP -> {
                         if (!moved) {
-                            awakeUntilMs = System.currentTimeMillis() + 10_000L
-                            speakSweetly("জি বস, বলুন!")
-                            scheduleListen(200L)
+                            sessionAwake = true
+                            speakSweetly("জি বস, শুনছি বলুন!")
+                            scheduleListen(250L)
                         }
                         true
                     }
@@ -247,10 +256,52 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             ttsReady = true
+            textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) { abandonDuckAudioFocus() }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { abandonDuckAudioFocus() }
+                override fun onError(utteranceId: String?, errorCode: Int) { abandonDuckAudioFocus() }
+                override fun onStop(utteranceId: String?, interrupted: Boolean) { abandonDuckAudioFocus() }
+            })
             applySweetFemaleVoice(Locale("bn", "BD"))
             textToSpeech?.setPitch(1.32f)
             textToSpeech?.setSpeechRate(0.98f)
         }
+    }
+
+    private fun requestDuckAudioFocus() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(attrs)
+                    .setWillPauseWhenDucked(false)
+                    .build()
+                duckFocusRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun abandonDuckAudioFocus() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                duckFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+                duckFocusRequest = null
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(null)
+            }
+        } catch (_: Exception) {}
     }
 
     private fun applySweetFemaleVoice(locale: Locale) {
@@ -274,6 +325,7 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
 
     private fun speakSweetly(text: String) {
         if (!ttsReady || text.isBlank()) return
+        requestDuckAudioFocus()
         val locale = if (text.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
         applySweetFemaleVoice(locale)
         textToSpeech?.setPitch(1.32f)
@@ -292,7 +344,7 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
                 override fun onEndOfSpeech() { isListening = false }
                 override fun onError(error: Int) {
                     isListening = false
-                    scheduleListen(900L)
+                    scheduleListen(if (sessionAwake) 250L else 600L)
                 }
                 override fun onResults(results: Bundle?) {
                     isListening = false
@@ -300,7 +352,7 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
                     if (heard.isNotEmpty()) {
                         processBackgroundVoice(heard)
                     }
-                    scheduleListen(450L)
+                    scheduleListen(250L)
                 }
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -321,27 +373,34 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
                 rec.startListening(intent)
             } catch (_: Exception) {
                 isListening = false
+                if (sessionAwake) scheduleListen(250L)
             }
         }, delayMs)
     }
 
     private fun processBackgroundVoice(raw: String) {
         val hasWake = WAKE_RE.containsMatchIn(raw)
-        val awake = System.currentTimeMillis() < awakeUntilMs
-        if (!hasWake && !awake) return
+        if (!hasWake && !sessionAwake) return
 
-        awakeUntilMs = System.currentTimeMillis() + 10_000L
         val cmd = raw.replace(Regex("(?i)(?:hey|hi|hello|হ্যালো|হাই)?[\\s,]*(?:kyra|kaira|কাইরা|কায়রা|কায়রা|খাইরা)"), " ").trim()
+        if (SLEEP_RE.containsMatchIn(raw) || SLEEP_RE.containsMatchIn(cmd)) {
+            sessionAwake = false
+            speakSweetly("ঠিক আছে বস, ঘুমাতে গেলাম!")
+            return
+        }
+
+        sessionAwake = true
         if (cmd.isEmpty()) {
-            speakSweetly("জি বস, বলুন!")
+            speakSweetly("জি বস, শুনছি বলুন!")
             return
         }
 
         val lower = cmd.lowercase()
         val svc = AutoActionService.instance
         when {
-            lower.contains("থামো") || lower.contains("stop") -> {
+            lower.contains("থামো") || lower == "stop" -> {
                 textToSpeech?.stop()
+                abandonDuckAudioFocus()
             }
             lower.contains("হোম") || lower == "home" || lower == "go home" -> {
                 svc?.performGlobalByName("home")
@@ -371,6 +430,13 @@ class KyraOverlayService : Service(), TextToSpeech.OnInitListener {
                 }
                 svc?.scrollScreen(dir)
                 speakSweetly("স্ক্রল করছি!")
+            }
+            lower.contains("চালাও") || lower.contains("শোনাও") || lower.startsWith("play ") -> {
+                val songQuery = cmd.replace(Regex("(?i)(?:ইউটিউবে|ইউটিউব|youtube|গান|চালাও|শোনাও|প্লে করো|play|song)"), " ").trim()
+                if (songQuery.isNotEmpty() && svc != null) {
+                    speakSweetly("এক্ষুনি ইউটিউবে $songQuery চালিয়ে দিচ্ছি বস~")
+                    svc.playSongDirectly(songQuery)
+                }
             }
             lower.contains("ওপেন") || lower.contains("open") -> {
                 val clean = cmd.replace(Regex("(?i)(open|ওপেন|করো|কর|খুলো|খোলো)"), " ").trim()

@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -18,6 +20,7 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -56,6 +59,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var webView: WebView
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var duckFocusRequest: AudioFocusRequest? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -90,13 +94,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         activeActivity = this
         if (this::webView.isInitialized) {
             webView.onResume()
+            webView.resumeTimers()
         }
     }
 
     override fun onPause() {
-        if (this::webView.isInitialized) {
-            webView.onPause()
-        }
+        // Keep WebView JS & SpeechRecognition timers alive while YouTube/music runs in foreground
         super.onPause()
     }
 
@@ -111,6 +114,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             activeActivity = null
         }
         mainHandler.removeCallbacksAndMessages(null)
+        abandonDuckAudioFocus()
         try {
             tts?.stop()
             tts?.shutdown()
@@ -124,10 +128,52 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             ttsReady = true
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) { abandonDuckAudioFocus() }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { abandonDuckAudioFocus() }
+                override fun onError(utteranceId: String?, errorCode: Int) { abandonDuckAudioFocus() }
+                override fun onStop(utteranceId: String?, interrupted: Boolean) { abandonDuckAudioFocus() }
+            })
             applySweetFemaleVoice(Locale("bn", "BD"))
             tts?.setPitch(1.32f)
             tts?.setSpeechRate(0.98f)
         }
+    }
+
+    private fun requestDuckAudioFocus() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(attrs)
+                    .setWillPauseWhenDucked(false)
+                    .build()
+                duckFocusRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun abandonDuckAudioFocus() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                duckFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+                duckFocusRequest = null
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(null)
+            }
+        } catch (_: Exception) {}
     }
 
     private fun applySweetFemaleVoice(locale: Locale) {
@@ -248,13 +294,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 val ytIntent = Intent(Intent.ACTION_SEARCH).apply {
                     setPackage("com.google.android.youtube")
                     putExtra(android.app.SearchManager.QUERY, songQuery.trim())
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
                 startActivity(ytIntent)
                 true
             } catch (_: Exception) {
                 AutoActionService.launchInstalledApp(this@MainActivity, "youtube")
             }
+        }
+
+        @JavascriptInterface
+        fun autoClickFirstVideo(songQuery: String): Boolean {
+            return AutoActionService.instance?.autoClickFirstVideo(songQuery) ?: false
         }
 
         @JavascriptInterface
@@ -546,6 +597,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         fun speakSweetly(text: String): Boolean {
             if (!ttsReady || text.isBlank()) return false
             mainHandler.post {
+                requestDuckAudioFocus()
                 val locale = if (text.any { it in '\u0980'..'\u09FF' }) Locale("bn", "BD") else Locale.US
                 applySweetFemaleVoice(locale)
                 tts?.setPitch(1.32f)

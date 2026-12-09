@@ -230,10 +230,14 @@ class AutoActionService : AccessibilityService() {
             startActivity(ytIntent)
 
             mainHandler.postDelayed({
-                if (!clickTopYouTubeVideoNode()) {
-                    tapTopYouTubeResultFallback()
+                if (!autoClickFirstVideo(cleanQuery)) {
+                    mainHandler.postDelayed({
+                        if (!autoClickFirstVideo(cleanQuery)) {
+                            tapTopYouTubeResultFallback()
+                        }
+                    }, 950L)
                 }
-            }, 2600L)
+            }, 1800L)
             true
         } catch (_: Exception) {
             try {
@@ -244,6 +248,7 @@ class AutoActionService : AccessibilityService() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 startActivity(webYt)
+                mainHandler.postDelayed({ autoClickFirstVideo(cleanQuery) }, 1800L)
                 true
             } catch (_: Exception) {
                 launchInstalledApp("youtube")
@@ -251,10 +256,16 @@ class AutoActionService : AccessibilityService() {
         }
     }
 
-    private fun clickTopYouTubeVideoNode(): Boolean {
+    fun autoClickFirstVideo(songQuery: String = ""): Boolean {
         val root = rootInActiveWindow ?: return false
-        if (root.packageName?.toString() != "com.google.android.youtube") return false
-        val node = findFirstPlayableYouTubeNode(root, 0)
+        val pkg = root.packageName?.toString().orEmpty()
+        if (pkg.isNotEmpty() && !pkg.contains("youtube", ignoreCase = true)) {
+            return false
+        }
+        val queryTokens = songQuery.lowercase()
+            .split(Regex("\\s+"))
+            .filter { it.length >= 3 }
+        val node = findFirstPlayableYouTubeNode(root, 0, queryTokens)
         return if (node != null) {
             clickNodeOrParent(node)
         } else {
@@ -262,20 +273,80 @@ class AutoActionService : AccessibilityService() {
         }
     }
 
-    private fun findFirstPlayableYouTubeNode(node: AccessibilityNodeInfo?, depth: Int): AccessibilityNodeInfo? {
-        if (node == null || depth > 14) return null
-        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+    private fun isYouTubeExcludedContainer(node: AccessibilityNodeInfo): Boolean {
+        val cls = node.className?.toString()?.lowercase().orEmpty()
         val resId = node.viewIdResourceName?.substringAfterLast("/")?.lowercase().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim()?.lowercase().orEmpty()
+        val txt = node.text?.toString()?.trim()?.lowercase().orEmpty()
+
+        // Skip search bars, toolbars, filter chip strips, and tabs
+        if (cls.contains("edittext") || cls.contains("horizontalscrollview")) return true
+        if (resId.contains("search") || resId.contains("chip") || resId.contains("filter") ||
+            resId.contains("toolbar") || resId.contains("top_bar") || resId.contains("ad_badge") ||
+            resId.contains("promoted") || resId.contains("tab")
+        ) {
+            return true
+        }
+        val chipLabels = setOf("all", "shorts", "videos", "unwatched", "watched", "recently uploaded", "live", "filters", "explore")
+        if (txt in chipLabels || desc in chipLabels) return true
+        if (txt == "sponsored" || desc == "sponsored" || desc.startsWith("sponsored ") || txt == "ad" || desc.startsWith("ad ")) {
+            return true
+        }
+        return false
+    }
+
+    private fun nodeTreeHasSponsoredLabel(node: AccessibilityNodeInfo?, depth: Int = 0): Boolean {
+        if (node == null || depth > 4) return false
+        val txt = node.text?.toString()?.trim()?.lowercase().orEmpty()
+        val desc = node.contentDescription?.toString()?.trim()?.lowercase().orEmpty()
+        val resId = node.viewIdResourceName?.substringAfterLast("/")?.lowercase().orEmpty()
+        if (txt == "sponsored" || txt == "ad" || desc.startsWith("sponsored") || resId.contains("ad_badge") || resId.contains("promoted")) {
+            return true
+        }
+        for (i in 0 until node.childCount) {
+            if (nodeTreeHasSponsoredLabel(node.getChild(i), depth + 1)) return true
+        }
+        return false
+    }
+
+    private fun findFirstPlayableYouTubeNode(
+        node: AccessibilityNodeInfo?,
+        depth: Int,
+        queryTokens: List<String> = emptyList()
+    ): AccessibilityNodeInfo? {
+        if (node == null || depth > 16) return null
+        if (isYouTubeExcludedContainer(node)) return null
+
+        val desc = node.contentDescription?.toString()?.trim().orEmpty()
+        val descLower = desc.lowercase()
+        val txt = node.text?.toString()?.trim().orEmpty()
+        val txtLower = txt.lowercase()
+        val resId = node.viewIdResourceName?.substringAfterLast("/")?.lowercase().orEmpty()
+
         val rect = Rect()
         node.getBoundsInScreen(rect)
-        val inFeedArea = rect.top > (resources.displayMetrics.heightPixels * 0.18f) && rect.height() > 90
+        val screenH = resources.displayMetrics.heightPixels
+        val inFeedArea = rect.top > (screenH * 0.17f) && rect.bottom < (screenH * 0.94f) && rect.height() > 110
+
         if (inFeedArea && node.isVisibleToUser && node.isClickable) {
-            if (resId.contains("thumbnail") || desc.contains("minutes") || desc.contains("seconds") || desc.contains("views") || desc.length > 18) {
+            if (nodeTreeHasSponsoredLabel(node)) return null
+            val looksLikeVideo = resId.contains("thumbnail") ||
+                resId.contains("video_info") ||
+                resId.contains("title") ||
+                descLower.contains("minutes") ||
+                descLower.contains("seconds") ||
+                descLower.contains("views") ||
+                descLower.contains("ago") ||
+                descLower.contains("play video") ||
+                (queryTokens.isNotEmpty() && queryTokens.any { t -> descLower.contains(t) || txtLower.contains(t) }) ||
+                desc.length > 22 ||
+                txt.length > 18
+            if (looksLikeVideo) {
                 return node
             }
         }
         for (i in 0 until node.childCount) {
-            val match = findFirstPlayableYouTubeNode(node.getChild(i), depth + 1)
+            val match = findFirstPlayableYouTubeNode(node.getChild(i), depth + 1, queryTokens)
             if (match != null) return match
         }
         return null
