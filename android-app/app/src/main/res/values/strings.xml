@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KYRA</string>
+    <string name="accessibility_service_description">Allows KYRA AI Assistant to open apps, auto-play YouTube songs, dismiss prompts, read on-screen text, and perform voice-driven taps and gestures.</string>
+    <string name="notification_listener_description">Allows KYRA AI Assistant to read incoming messages hands-free and reply by voice.</string>
+</resources>

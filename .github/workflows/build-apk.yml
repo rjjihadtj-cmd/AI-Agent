@@ -1,4 +1,4 @@
-name: Build AETHER Native Android APK
+name: Build KYRA Android APK
 
 on:
   push:
@@ -10,6 +10,9 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,20 +23,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle 8.4
-        uses: gradle/actions/setup-gradle@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.4'
+          gradle-version: '8.5'
 
       - name: Generate Gradle Wrapper & Build Debug APK
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          gradle wrapper --gradle-version 8.4
+          gradle wrapper --gradle-version 8.5
           ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AETHER-Native-Assistant-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: KYRA-Android-APK
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
